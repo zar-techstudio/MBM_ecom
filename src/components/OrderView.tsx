@@ -8,6 +8,7 @@ import { openRazorpay, type PayInfo } from "@/lib/razorpay";
 import { shop, toSaved } from "@/lib/shop-store";
 import { formatINR, imageUrl } from "@/lib/site";
 import { SignIn } from "./SignIn";
+import { ThankYou } from "./ThankYou";
 
 const STEPS = ["Confirmed", "Packed", "Shipped", "Delivered"];
 const stepOf = (s: Order["status"]) =>
@@ -21,7 +22,7 @@ const when = (iso: string) =>
 export function OrderView({ code }: { code: string }) {
   const params = useSearchParams();
   const router = useRouter();
-  const { status } = useAccount();
+  const { status, me } = useAccount();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(params.get("payerror"));
   const [needSignIn, setNeedSignIn] = useState(false);
@@ -120,7 +121,7 @@ export function OrderView({ code }: { code: string }) {
             {order.status === "awaiting_payment" && checking ? "Confirming your payment…" : STATUS_TEXT[order.status]}
           </h1>
           {fresh && (order.status === "paid" || order.status === "placed") ? (
-            <p className="ord-thanks">Thank you! We&rsquo;ve received your order and will message you on WhatsApp as it moves.</p>
+            <ThankYou order={order} name={order.address?.name || me?.name || null} />
           ) : null}
           {order.status === "awaiting_payment" && !checking ? (
             <p className="co-small">

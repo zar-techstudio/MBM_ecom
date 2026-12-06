@@ -36,6 +36,13 @@ function categoryArt(c: Category) {
 }
 
 /* Custom tailoring, step by step (line icons drawn to match the gold outlines). */
+/** The arrow in the Dock knob and the Arrow Reveal dot (motion.css). */
+const ARROW = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
 const TAILORING_STEPS = [
   {
     label: "Select fabric",
@@ -177,11 +184,9 @@ export default async function HomePage() {
           <div className="hero-grid">
             <div className="hero-content">
               <div className="hero-eyebrow">
-                <span>MENSWEAR</span>
+                <span>HYDERABAD</span>
                 <span className="divider-dash" />
-                <span>TAILORING</span>
-                <span className="divider-dash" />
-                <span>HYDERABAD SINCE 1895</span>
+                <span>SINCE 1895</span>
               </div>
               <div className="hero-title-group">
                 <h1 className="sr-only">{SITE_NAME}</h1>
@@ -214,17 +219,20 @@ export default async function HomePage() {
                 crafted for every chapter of your life.
               </p>
               <div className="hero-actions">
+                {/* Dock: the label pill and a gold arrow knob; the pill stretches round the knob */}
                 <Link
                   href="/shop"
-                  className="btn-primary"
+                  className="btn-primary btn-dock"
                   id="exploreCollectionBtn"
                 >
-                  <span>Explore Collection</span>
-                  <span className="btn-arrow">&rarr;</span>
+                  <span className="dock-label">Explore Collection</span>
+                  <span className="dock-knob" aria-hidden="true">{ARROW}</span>
                 </Link>
-                <Link href="/mahib" className="btn-outline" id="watchFilmBtn">
+                {/* Arrow Reveal: the arrow pops out only on hover (desktop) or on screen (phones) */}
+                <ShimmerLink href="/mahib" className="btn-outline btn-reveal" id="watchFilmBtn">
                   <span>Discover MAHIB</span>
-                </Link>
+                  <span className="reveal-dot" aria-hidden="true">{ARROW}</span>
+                </ShimmerLink>
               </div>
               <HeroCycler />
             </div>
@@ -374,9 +382,7 @@ export default async function HomePage() {
             <div />
             <div className="mahib-editorial-col">
               <div className="mahib-pillars">
-                <span>IN-HOUSE LABEL</span>
                 <span>HAND-EMBROIDERED</span>
-                <span>COMPLETE LOOKS</span>
                 <span>SAFA TO MOJRI</span>
               </div>
               <Link
@@ -391,7 +397,6 @@ export default async function HomePage() {
                     alt="MAHIB couture sherwani detail"
                     loading="lazy"
                   />
-                  <div className="mahib-arrow-badge">&rarr;</div>
                 </div>
               </Link>
             </div>
@@ -430,10 +435,10 @@ export default async function HomePage() {
                 Explore a curated range of premium fabrics in rich textures,
                 elegant patterns and timeless colours.
               </p>
-              <Link href={fabricsHref} className="btn-fabrics">
+              <ShimmerLink href={fabricsHref} className="btn-fabrics btn-reveal">
                 <span>Explore Fabrics</span>
-                <span>&rarr;</span>
-              </Link>
+                <span className="reveal-dot" aria-hidden="true">{ARROW}</span>
+              </ShimmerLink>
             </div>
             <div />
             <div className="fabrics-editorial-col">
@@ -441,9 +446,7 @@ export default async function HomePage() {
                 <span>COTTON</span>
                 <span>SILK</span>
                 <span>LINEN</span>
-                <span>JACQUARD</span>
-                <span>BLENDS</span>
-                <span>&amp; MORE</span>
+                <span>JACQUARD &amp; MORE</span>
               </div>
             </div>
           </div>
@@ -462,10 +465,10 @@ export default async function HomePage() {
               <h2 className="featured-title">FEATURED PRODUCTS</h2>
               <span className="heading-line" />
             </div>
-            <Link href="/shop" className="view-all-link">
+            <ShimmerLink href="/shop" className="view-all-link btn-reveal">
               <span>View All</span>
-              <span>&rarr;</span>
-            </Link>
+              <span className="reveal-dot" aria-hidden="true">{ARROW}</span>
+            </ShimmerLink>
           </div>
           {featured.length ? (
             <FeaturedRail products={featured} />
@@ -506,19 +509,19 @@ export default async function HomePage() {
                 <br />
                 Our craftsmanship.
               </p>
-              <a
+              {/* Stitch: a dashed gold thread sews itself round the button once it is on screen;
+                  the WhatsApp disc floods the button green on hover or tap */}
+              <ShimmerLink
                 href={tailoringHref}
-                className="btn-tailoring"
-                target="_blank"
-                rel="noopener noreferrer"
+                className="btn-tailoring btn-stitch"
+                external
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="btn-wa">
                   <path d="M12 3.2a8.7 8.7 0 0 0-7.5 13.1L3.3 20.8l4.6-1.2A8.7 8.7 0 1 0 12 3.2z" />
                   <path d="M8.9 7.9c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.4l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .6.6 1 1.4 1.8 2.4 2.3.3.2.4.1.6-.1l.6-.7c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.2.4.4 0 .5-.2 1.1-.6 1.4-.5.4-1.4.7-2.3.5-1-.2-2.4-.8-3.7-2-1.3-1.2-2.1-2.6-2.3-3.5-.2-.9 0-1.7.4-2.1z" />
                 </svg>
                 <span>Book on WhatsApp</span>
-                <span>&rarr;</span>
-              </a>
+              </ShimmerLink>
             </div>
             <div />
             <ol className="tailoring-steps" aria-label="How it works">

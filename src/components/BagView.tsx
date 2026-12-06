@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import type { Look, PointsRules, ProductCard } from "@/lib/catalogue";
 import { shop, useShop, type BagLine } from "@/lib/shop-store";
-import { formatINR, imageUrl, priceText, whatsappLink } from "@/lib/site";
+import { FREE_DELIVERY_FROM_PAISE, formatINR, imageUrl, priceText, whatsappLink } from "@/lib/site";
 import { pickable, priceOf, useLive, type Live } from "@/lib/use-live";
 import { EarnPoints } from "./EarnPoints";
 import { AddToBag } from "./ProductCard";
@@ -247,8 +247,9 @@ export function BagView({
               </div>
               <div className="bx-sum-row">
                 <span title="Worked out from your address at checkout">Delivery {I.info}</span>
-                <span>Calculated at checkout</span>
+                <span>{ready && subtotal >= FREE_DELIVERY_FROM_PAISE ? "Free" : "Calculated at checkout"}</span>
               </div>
+              {ready && subtotal > 0 ? <FreeDeliveryBar subtotal={subtotal} /> : null}
               <div className="bx-sum-row is-total">
                 <span>Total</span>
                 <span>{ready ? formatINR(subtotal) : "…"}</span>
@@ -284,6 +285,30 @@ export function BagView({
         <CompleteYourLook looks={looks} inBag={bag.map((l) => l.slug)} suggest={suggest} href={browseHref} />
       </div>
     </main>
+  );
+}
+
+/** How far the bag is from free delivery: a gold bar that fills, then a tick once it is reached. */
+function FreeDeliveryBar({ subtotal }: { subtotal: number }) {
+  const left = FREE_DELIVERY_FROM_PAISE - subtotal;
+  const done = left <= 0;
+  return (
+    <div className={`bx-free${done ? " is-done" : ""}`} role="status">
+      <p>
+        {done ? (
+          <>
+            <b>You&rsquo;ve got free delivery</b> across India
+          </>
+        ) : (
+          <>
+            Add <b>{formatINR(left)}</b> more for free delivery across India
+          </>
+        )}
+      </p>
+      <span className="bx-free-track" aria-hidden="true">
+        <span style={{ width: `${Math.min(100, (subtotal / FREE_DELIVERY_FROM_PAISE) * 100)}%` }} />
+      </span>
+    </div>
   );
 }
 

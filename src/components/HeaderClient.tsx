@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FeelTheFabric } from "./FeelTheFabric";
 import { ShopIcons } from "./ShopIcons";
 
@@ -81,6 +81,39 @@ export function HeaderClient({
   const [menu, setMenu] = useState<string | null>(null);
   const path = usePathname();
 
+  // Desktop: one panel backdrop glides and resizes from menu to menu (owner's "morphing
+  // navigation" reel). The panels lose their own background (motion.css, "has-morph") and this
+  // layer follows the open one; it waits a moment before hiding so moving from Shop to MAHIB glides.
+  const navRef = useRef<HTMLElement>(null);
+  const morphRef = useRef<HTMLDivElement>(null);
+  const morphShown = useRef(false);
+  useEffect(() => navRef.current?.classList.add("has-morph"), []);
+  useLayoutEffect(() => {
+    const morph = morphRef.current;
+    const panel = navRef.current?.querySelector<HTMLElement>(".nav-drop.open .nav-panel");
+    if (!morph) return;
+    if (!menu || !panel) {
+      const t = window.setTimeout(() => {
+        morph.style.opacity = "0";
+        morphShown.current = false;
+      }, 140);
+      return () => window.clearTimeout(t);
+    }
+    const drop = panel.parentElement as HTMLElement;
+    const x = drop.offsetLeft + drop.offsetWidth / 2 - panel.offsetWidth / 2;
+    const y = drop.offsetTop + panel.offsetTop;
+    const glide = morphShown.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    morph.style.transition = glide ? "" : "none";
+    morph.style.transform = `translate(${x}px, ${y}px)`;
+    morph.style.width = `${panel.offsetWidth}px`;
+    morph.style.height = `${panel.offsetHeight}px`;
+    morph.classList.toggle("is-dark", panel.classList.contains("nav-panel-mahib"));
+    if (!glide) void morph.offsetWidth; // apply the jump before fading in
+    morph.style.transition = "";
+    morph.style.opacity = "1";
+    morphShown.current = true;
+  }, [menu]);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
@@ -142,7 +175,8 @@ export function HeaderClient({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/header_navbar.webp" alt="MAQDOOM'S BIG MALL" className="header-logo-img" />
           </Link>
-          <nav className="main-nav" aria-label="Primary Navigation">
+          <nav className="main-nav" aria-label="Primary Navigation" ref={navRef}>
+            <div className="nav-morph" ref={morphRef} aria-hidden="true" />
             {nav.map((item) =>
               item.children?.length ? (
                 <div

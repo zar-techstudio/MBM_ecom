@@ -404,6 +404,23 @@ export function CheckoutView() {
               {error}
             </p>
           ) : null}
+          {/* Reassurance at the moment of paying (owner's checkout reel); only what is true. */}
+          <ul className="co-trust">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5" y="10.5" width="14" height="10" rx="2" />
+                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+              </svg>
+              Secure payment by Razorpay
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9z" />
+                <path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" />
+              </svg>
+              Arrived damaged? We replace or refund
+            </li>
+          </ul>
           <p className="co-small co-terms">
             <svg className="bx-info" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />

@@ -56,6 +56,13 @@ export function sectionPath(section: "main" | "mahib", category?: string) {
 }
 
 /** The showroom (from the ERP's bill details). Used by the footer, contact page and policies. */
+/**
+ * Free delivery across India from this bag total (owner: ₹10,000). The bag shows progress towards it
+ * before checkout; at checkout the ERP's quote (`free_delivery_from_paise`) has the final say, so
+ * keep the ERP's delivery setting at the same amount (WEBSITE.md 6).
+ */
+export const FREE_DELIVERY_FROM_PAISE = 1_000_000;
+
 export const STORE = {
   name: "MAQDOOM'S Big Mall",
   legalName: "BIG BOSS CLOTHIERS",

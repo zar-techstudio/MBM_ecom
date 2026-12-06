@@ -101,7 +101,7 @@ Checked against the owner's launch checklist on the live site (crawl of all 51 s
 | Question | Decision |
 |---|---|
 | Cash on delivery | **Yes** (turn it on in the ERP's checkout settings) |
-| Free delivery amount | To be confirmed with the Owner |
+| Free delivery amount | **₹10,000** across India (6 Dec 2026). The bag uses `FREE_DELIVERY_FROM_PAISE` in `src/lib/site.ts`; the ERP's delivery setting must say the same (section 6, item 15) |
 | Online exchanges | **None** (damaged or wrong items replaced or refunded; unboxing video within 48 hours); showroom: 2 days |
 | Loyalty | **Both showroom and online**, linked by mobile number |
 | Sign-in | Mobile (WhatsApp or SMS code) or email (email code) |
@@ -143,7 +143,11 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
   link previews on WhatsApp and social apps keep the Maqdoom's BIG MALL name image
   (`opengraph-image.jpg`, `twitter-image.jpg`). Only these two images are used for icons.
 - **Phone tab bar** (`TabBar`, phones up to 860 px): Home · Shop · MAHIB · Bag (with count) ·
-  Account along the bottom, the current one in maroon with a gold underline. Not shown on product,
+  Account along the bottom. The current tab's icon sits in a gold disc inside a round bubble that
+  rises out of the bar on a curved stem (owner's reel, 6 Dec 2026); tapping another tab dips the
+  bubble into the bar, slides it across and pops it up there with a small bounce, and the bar's tint
+  shifts a little (MAHIB blush, Bag and Account warm sand). The floating WhatsApp button and toasts
+  sit above the bubble. Not shown on product,
   bag, checkout, review and invoice pages (they have their own buy bar). On the home page it slides
   up once the shopper scrolls, so the full-screen hero keeps both buttons. Floating WhatsApp,
   toasts and the "Added to your bag" panel sit above it (`has-tabbar` on `<html>`). From the
@@ -154,8 +158,14 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
   header back and tucks the tab bar away (`chrome-up` on `<html>`); near the top both show. The
   MAHIB tab and menu icon is the ornament above the "i" in the MAHIB logo.
 - **Phone header:** menu on the left, logo, search, wishlist, bag (count shown, also 0). Desktop:
-  menus, Feel the Fabric, search, wishlist, account, bag.
-- **Phone menu:** slides in from the left; Shop and MAHIB as cards with icons that open and close;
+  menus, Feel the Fabric, search, wishlist, account, bag. Desktop drop-downs share one backdrop
+  that glides and resizes from Shop to MAHIB (turning dark on the way); the header lands with a
+  small bounce when it comes back on scrolling up.
+- **Motion (6 Dec 2026, owner's reels):** all in `src/app/motion.css`, loaded last; everything
+  sits still with "reduce motion" on.
+- **Phone menu:** slides in from the left in layers: a gold layer first, then the ivory menu over it
+  (its gold edge stays showing), then the groups and rows ease in one after another (6 Dec 2026);
+  Shop and MAHIB as cards with icons that open and close;
   rows for Custom Tailoring, My Account & Orders, Wishlist, Contact & Store; WhatsApp button.
 - **Footer:** address with map pin, phone, hours, Instagram, Shop / Help / About. On the home page
   it is light with the showroom line drawing in gold; on phones it is compact (logo | details |
@@ -165,6 +175,13 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
 - Every new page opens at the top; Back keeps your place.
 
 ### Home page
+Hero line "Hyderabad — Since 1895"; buttons (6 Dec 2026, owner's reels): **Explore Collection** is a
+Dock button (maroon label and a gold arrow knob; on hover or tap the label stretches round the
+knob); **Discover MAHIB**, **Explore Fabrics** and **View All** hide their arrow until hover on
+desktop (a round arrow pops out of the edge) or until on screen on phones; **Book on WhatsApp**
+(tailoring) has a dashed gold thread that sews itself round it once on screen, and its WhatsApp
+disc floods the button green on hover or tap. Fewer label rows: MAHIB shows Hand-embroidered ·
+Safa to Mojri; fabrics Cotton · Silk · Linen · Jacquard & more; no arrow badge on the MAHIB photo.
 Shorter hero (outfits change by themselves); maroon category ring with rounded cards and arrows;
 "Since 1895" story; MAHIB banner (its gold Explore MAHIB button has a light sweeping across it and
 a white-gold streak running round its edge, only while on screen and not with reduced motion);
@@ -208,7 +225,8 @@ newest); custom tailoring with step icons; Recently viewed.
 - Bag and wishlist on the device without an account; merged into the account on sign-in and kept
   in sync.
 - **Bag:** a card per piece (size drop-down, quantity, Save for Later, Remove), live prices and
-  stock, Order Summary with Proceed to Checkout, trust row, Complete Your Look / You May Also Like;
+  stock, Order Summary with a free-delivery bar ("Add ₹X more for free delivery across India",
+  then a green tick and Delivery "Free" from ₹10,000) and Proceed to Checkout, trust row, Complete Your Look / You May Also Like;
   empty bag with Recently Viewed and suggestions. Fits phones down to 340 px.
 - **Sign-in:** a mobile number or an email and a one-time code; WhatsApp or SMS for a mobile
   (switches to SMS by itself when a number is not on WhatsApp), email for an email; only the ways
@@ -216,7 +234,14 @@ newest); custom tailoring with step icons; Recently viewed.
 - **Checkout:** 1-2-3 tracker; step 1 sign-in, and a mobile confirmed before ordering (an email
   sign-in adds one; "Your showroom account is now linked" when it matches showroom bills); step 2
   saved or new address (state decides GST); step 3 online or cash on delivery; order card with
-  coupon, points, delivery, GST, total, all from the ERP's quote.
+  coupon, points, delivery, GST, total, all from the ERP's quote. Under the Pay button: "Secure
+  payment by Razorpay" and "Arrived damaged? We replace or refund" (only true lines; online orders
+  are not exchanged, so no "easy returns").
+- **Product page:** a line under the price: Free delivery over ₹10,000 · Secure payment · Since 1895.
+- **Order placed** (`ThankYou`): the round emblem rises in a gold ring that draws itself, a gold
+  thread stitches a tick and gold dust settles (about 2 s), then a message with the first name that
+  fits what was bought (wedding wear, MAHIB, fabric, anything else) and "We'll message you on
+  WhatsApp as your order moves". No delivery date yet (the ERP sends none).
 - **Orders:** status in plain words, progress, tracking, Pay now while awaiting payment, cancel
   before packing, Buy again, printable GST invoice once shipped. `/orders` opens the list.
 - **Account:** orders, loyalty points (balance, value, history), WhatsApp switches (order updates,
@@ -378,11 +403,13 @@ listed with `npx wrangler secret list --name mbm-website`; keep `.env` and the W
 - `OrderPanel`, `SizeGuide`, `NotifyBack`, `CompleteTheLook`, `PhotoActions`, `ProductRail`.
 - `BagView`, `CheckoutView`, `SignIn`, `AddressForm`, `OrderView`, `InvoiceView`, `AccountView`.
 - Reviews: `ReviewView`, `ProductReviews`, `Stars`.
-- `SiteChrome` (header, footer), `HeaderClient` (menus, phone menu), `ShopIcons` (search, photo
+- `SiteChrome` (header, footer), `HeaderClient` (menus, gliding desktop panel, phone menu),
+  `TabBar` (phone tab bar and its bubble), `ShimmerLink` (link with "is-live" while on screen),
+  `ThankYou` (order placed), `ShopIcons` (search, photo
   search), `SearchBar`, `ScrollToTop`, `IntroSplash`.
 - Styles: `design.css` (original design), `globals.css`, `refine.css`, `shop.css` (checkout,
   orders, account), `home.css` (home page), `screens.css` (bag, checkout, phone menu and header,
-  listing head), `src/app/mahib/mahib.css` (runway).
+  listing head), `motion.css` (6 Dec 2026 motion pass, bag free-delivery bar, trust lines, thank-you), `src/app/mahib/mahib.css` (runway).
 - Artwork in `public/images`: `mall-line.svg` (showroom drawing), `marble.svg`, `drape.svg`,
   `intro.webm` / `intro.mp4`.
 
@@ -468,7 +495,10 @@ the existing storefront functions (same names and arguments).
    Website: "Most buyers say: true to size" next to the sizes.
 15. **Free-delivery amount for the bag:** send `free_delivery_from_paise` with the public settings
    (not only in the checkout quote), so the bag can show "₹X away from free delivery" before an
-   address is entered. Needs the owner's free-delivery amount first (section 3).
+   address is entered. The owner chose **₹10,000** (6 Dec 2026): set it in the ERP's delivery
+   settings now; the bag uses ₹10,000 from `src/lib/site.ts` until the settings send it.
+   **Expected delivery date:** send one with each order (or delivery days per state) so the
+   order-placed screen can say "Arrives by …".
 16. **Loyalty: scale and completeness (26 Nov 2026; design: https://claude.ai/artifact/9ffQD6jzoPtJmTpDZuMyKj).**
    Keep the 12 Nov rules (1 pt per ₹100 paid, 1 pt = ₹1, bills from ₹1,000, up to 10%, 12 months).
    - **Data (bank-account pattern):** keep `loyalty_ledger` as the never-edited history; add

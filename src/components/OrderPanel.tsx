@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { PointsRules, ProductCard, SizeOption } from "@/lib/catalogue";
 import { announceAdded, shop, toSaved } from "@/lib/shop-store";
-import { formatINR, whatsappLink } from "@/lib/site";
+import { FREE_DELIVERY_FROM_PAISE, formatINR, whatsappLink } from "@/lib/site";
 import { EarnPoints } from "./EarnPoints";
 import { NotifyBack } from "./NotifyBack";
 import { saving } from "./ProductCard";
@@ -101,6 +101,13 @@ ${url}`);
         ) : null}
       </p>
       {kind === "garment" && !soldOut ? <EarnPoints amountPaise={choice?.price_paise ?? card.price_min_paise} rules={points} /> : null}
+      {kind === "garment" && !soldOut ? (
+        <p className="sf-trust">
+          <span>Free delivery over {formatINR(FREE_DELIVERY_FROM_PAISE)}</span>
+          <span>Secure payment</span>
+          <span>Since 1895</span>
+        </p>
+      ) : null}
       {kind === "fabric" ? (
         <p className="sf-order-note">Fabric is cut to your length in the showroom. Ask us for shades, width and pricing.</p>
       ) : null}
