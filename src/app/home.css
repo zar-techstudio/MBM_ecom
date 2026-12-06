@@ -578,6 +578,24 @@ body:has(main.home) .sf-footer-copy { color: var(--text-muted); border-color: rg
 }
 .home .btn-mahib.is-live::after { animation: mahib-shimmer 4.2s ease-in-out 0.6s infinite; }
 @keyframes mahib-shimmer { 0%, 62% { transform: translateX(-130%); } 92%, 100% { transform: translateX(130%); } }
+/* border chase (owner): a bright streak running round the edge; a 2px ring cut out with a mask */
+@property --mahib-chase { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.home .btn-mahib::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 2.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--mahib-chase), rgba(112, 74, 18, 0.45) 0 55%, rgba(255, 240, 196, 0.75) 72%, #ffffff 84% 88%, rgba(112, 74, 18, 0.45) 93% 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 3px rgba(255, 246, 214, 0.9));
+  pointer-events: none;
+}
+.home .btn-mahib.is-live::before { animation: mahib-chase 3.2s linear infinite; }
+@keyframes mahib-chase { to { --mahib-chase: 360deg; } }
 .btn-mahib-arrow { display: inline-block; transition: transform 0.25s var(--ease-luxury); }
 @media (hover: hover) {
   .home .btn-mahib:hover {
@@ -595,7 +613,9 @@ body:has(main.home) .sf-footer-copy { color: var(--text-muted); border-color: rg
   .home .btn-mahib { display: flex; width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home .btn-mahib.is-live::after { animation: none; }
+  .home .btn-mahib.is-live::after,
+  .home .btn-mahib.is-live::before { animation: none; }
+  .home .btn-mahib::before { display: none; }
 }
 /* Featured row: slightly smaller cards (owner): 4 across on desktop, 2 plus a peek on phones */
 @media (min-width: 901px) { .home .fr-row { grid-auto-columns: calc((100% - 3 * 1.25rem) / 4); gap: 1.25rem; } }

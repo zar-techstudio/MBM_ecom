@@ -166,7 +166,9 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
 
 ### Home page
 Shorter hero (outfits change by themselves); maroon category ring with rounded cards and arrows;
-"Since 1895" story; MAHIB banner; **Shop by ceremony** (one fixed gold arch on a marble stage with
+"Since 1895" story; MAHIB banner (its gold Explore MAHIB button has a light sweeping across it and
+a white-gold streak running round its edge, only while on screen and not with reduced motion);
+**Shop by ceremony** (one fixed gold arch on a marble stage with
 a marble floor and fabric drapes; the looks swap every 5 seconds; pieces, total, Shop the look, Add
 to wishlist); fabrics; **Featured** (arch-topped cards, the pieces staff pick in the ERP, else the
 newest); custom tailoring with step icons; Recently viewed.
