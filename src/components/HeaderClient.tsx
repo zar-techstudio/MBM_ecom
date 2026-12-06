@@ -168,9 +168,9 @@ export function HeaderClient({
     <>
       <header className={`site-header${scrolled ? " scrolled" : ""}`} id="siteHeader">
         <div className="container nav-inner">
-          <Link href="/" className="brand-link" aria-label="MAQDOOM'S BIG MALL Home">
+          <Link href="/" className="brand-link" aria-label="MAQDOOM’S BIG MALL Home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/header_navbar.webp" alt="MAQDOOM'S BIG MALL" className="header-logo-img" />
+            <img src="/images/header_navbar.webp" alt="MAQDOOM’S BIG MALL" className="header-logo-img" />
           </Link>
           <nav className="main-nav" aria-label="Primary Navigation" ref={navRef}>
             <div className="nav-morph" ref={morphRef} aria-hidden="true" />
@@ -248,7 +248,7 @@ export function HeaderClient({
         <div className="drawer-panel dm">
           <div className="drawer-header dm-head">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/header_navbar.webp" alt="MAQDOOM'S BIG MALL" className="dm-logo" />
+            <img src="/images/header_navbar.webp" alt="MAQDOOM’S BIG MALL" className="dm-logo" />
             <button className="dm-close" aria-label="Close menu" onClick={() => setOpen(false)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />

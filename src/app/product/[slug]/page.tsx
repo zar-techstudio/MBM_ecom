@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   if (!p) return {};
   const image = imageUrl(p.thumbnail ?? p.images[0], "large");
   const description = p.seo_description || p.description?.slice(0, 160) || `${p.title} at ${SITE_NAME}.`;
-  // The layout adds " | MAQDOOM'S BIG MALL"; drop it if staff or AI already typed the store name.
+  // The layout adds " | MAQDOOM’S BIG MALL"; drop it if staff or AI already typed the store name.
   const title = (p.seo_title || p.title).replace(/\s*[|\-–—:]\s*maqdoom['’]?s(\s+big\s+mall)?\s*$/i, "").trim() || p.title;
   return {
     title,

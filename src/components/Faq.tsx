@@ -5,11 +5,11 @@ import { STORE, STORE_ADDRESS } from "@/lib/site";
  * Keep every answer true; change it here if a policy changes. */
 const FAQ: { q: string; a: string }[] = [
   {
-    q: "Where is MAQDOOM'S Big Mall?",
+    q: "Where is MAQDOOM’S Big Mall?",
     a: `Our showroom is at ${STORE_ADDRESS}, near Charminar in Hyderabad's Old City. ${STORE.hours}.`,
   },
   {
-    q: "How long has MAQDOOM'S been dressing grooms?",
+    q: "How long has MAQDOOM’S been dressing grooms?",
     a: "Since 1895, when the Maqdoom family opened its doors in Hyderabad. For over 130 years we have dressed the city's grooms for Nikah, reception and walima.",
   },
   {

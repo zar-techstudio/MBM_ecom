@@ -178,6 +178,9 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
   image) points to `public/images/search-1x1.jpg`, `-4x3.jpg`, `-16x9.jpg`: the Maqdoom's BIG MALL
   name on cream, as in WhatsApp link previews, made from `opengraph-image.jpg` (it used to be the
   empty sky photo `hero_bg.webp`). Google updates it on its next visit (days to weeks).
+- **Apostrophe in MAQDOOM’S** (6 Dec 2026): written with the curly ’ everywhere in the code
+  (`SITE_NAME`, `STORE.name`, descriptions, alt texts). A straight ' is sent as `&#x27;` inside
+  page tags, and Google showed it as "MAQDOOM&#39;S" in results; ’ needs no coding. Keep using ’.
 - **Error screen** (`ErrorScreen`, used by `src/app/error.tsx` and `global-error.tsx`; 6 Dec 2026):
   the emblem in a dashed gold ring, a snagged gold thread, "Even the finest thread snags sometimes."
   with plain words, Reload, Go to the homepage, WhatsApp and the phone number; its own words when

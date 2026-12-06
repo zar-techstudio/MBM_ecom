@@ -27,7 +27,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["300", "400", "
 /* Search wording (titles and descriptions): what local buyers type, e.g. "sherwani shop in Hyderabad",
  * "wedding sherwani near Charminar", "groom wear Hyderabad". Only true facts about the showroom. */
 const DESCRIPTION =
-  "Wedding sherwanis, kurtas, indo-westerns, safas and fabrics with same-day tailoring at MAQDOOM'S Big Mall, near Charminar, Hyderabad, since 1895. Shop online, delivered across India.";
+  "Wedding sherwanis, kurtas, indo-westerns, safas and fabrics with same-day tailoring at MAQDOOM’S Big Mall, near Charminar, Hyderabad, since 1895. Shop online, delivered across India.";
 
 /** Pages are built on each visit (the catalogue is kept in memory for a minute, see src/lib/catalogue.ts),
  * so new and sold-out products show without a rebuild. */

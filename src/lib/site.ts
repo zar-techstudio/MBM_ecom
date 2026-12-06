@@ -1,4 +1,4 @@
-export const SITE_NAME = "MAQDOOM'S BIG MALL";
+export const SITE_NAME = "MAQDOOM’S BIG MALL";
 /**
  * The public address of the site, used for share previews (WhatsApp, Google), the sitemap and
  * canonical links. Set NEXT_PUBLIC_SITE_URL once a custom domain is live; until then Vercel's own
@@ -64,7 +64,7 @@ export const FREE_DELIVERY_FROM_PAISE = 1_000_000;
 
 /** The showroom (from the ERP's bill details). Used by the footer, contact page and policies. */
 export const STORE = {
-  name: "MAQDOOM'S Big Mall",
+  name: "MAQDOOM’S Big Mall",
   legalName: "BIG BOSS CLOTHIERS",
   gstin: "36AIAPM2102M2ZI",
   street: "22-7-176, Moghalpura, Charminar East",
@@ -73,7 +73,7 @@ export const STORE = {
   phoneHref: "tel:+919610415415",
   hours: "Open every day, 9 am – 11 pm",
   instagram: [
-    { label: "MAQDOOM'S Big Mall on Instagram", handle: "@maqdooms_bigmall", href: "https://www.instagram.com/maqdooms_bigmall/" },
+    { label: "MAQDOOM’S Big Mall on Instagram", handle: "@maqdooms_bigmall", href: "https://www.instagram.com/maqdooms_bigmall/" },
     { label: "MAHIB on Instagram", handle: "@mahib_by_moghnymaqdoom", href: "https://www.instagram.com/mahib_by_moghnymaqdoom/" },
   ],
 };

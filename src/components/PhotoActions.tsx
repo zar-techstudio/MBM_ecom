@@ -9,7 +9,7 @@ import { WishHeart } from "./WishHeart";
 export function PhotoActions({ product, url }: { product: ProductCard; url: string }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
-    const data = { title: product.title, text: `${product.title} at MAQDOOM'S Big Mall`, url };
+    const data = { title: product.title, text: `${product.title} at MAQDOOM’S Big Mall`, url };
     try {
       if (navigator.share) return await navigator.share(data);
       await navigator.clipboard.writeText(url);
