@@ -113,8 +113,8 @@ const HOME_LD = {
       alternateName: ["Maqdoom's Big Mall", "Maqdooms Big Mall"],
       url: SITE_URL,
       logo: `${SITE_URL}/images/header_navbar.webp`,
-      // Google's picture of the shop: the model in the maroon suit at Charminar, in the three shapes
-      // Google asks for (square, 4:3, 16:9), made from the hero photo and cutout.
+      // Google's picture of the shop: the Maqdoom's BIG MALL name, as in link previews (owner), in the
+      // three shapes Google asks for (square, 4:3, 16:9), made from opengraph-image.jpg.
       image: ["1x1", "4x3", "16x9"].map((s) => `${SITE_URL}/images/search-${s}.jpg`),
       description: "Premium Indian menswear, fine fabrics and bespoke tailoring near Charminar, Hyderabad, since 1895.",
       telephone: STORE.phone.replace(/\s/g, ""),

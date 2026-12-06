@@ -174,10 +174,10 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
 - **Intro video** on phones, once per device on the home page (1.2 MB WebM, MP4 for older iPhones;
   skipped on slow data or reduced motion; Skip button).
 - Every new page opens at the top; Back keeps your place.
-- **Picture in Google results** (6 Dec 2026): the home page's store data (`ClothingStore` image)
-  points to `public/images/search-1x1.jpg`, `-4x3.jpg`, `-16x9.jpg`: the model in the maroon suit at
-  Charminar, made from `hero_bg.webp` and `hero_section_person_b_1.2.webp` (it used to be the empty
-  sky photo). Google updates it on its next visit (days to weeks).
+- **Picture in Google results** (6 Dec 2026, owner): the home page's store data (`ClothingStore`
+  image) points to `public/images/search-1x1.jpg`, `-4x3.jpg`, `-16x9.jpg`: the Maqdoom's BIG MALL
+  name on cream, as in WhatsApp link previews, made from `opengraph-image.jpg` (it used to be the
+  empty sky photo `hero_bg.webp`). Google updates it on its next visit (days to weeks).
 - **Error screen** (`ErrorScreen`, used by `src/app/error.tsx` and `global-error.tsx`; 6 Dec 2026):
   the emblem in a dashed gold ring, a snagged gold thread, "Even the finest thread snags sometimes."
   with plain words, Reload, Go to the homepage, WhatsApp and the phone number; its own words when
