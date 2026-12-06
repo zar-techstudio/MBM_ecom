@@ -376,7 +376,6 @@
 @media (max-width: 640px) {
   .shop-icon-wish { display: none; } /* in the menu on phones */
   .shop-icon { width: 36px; height: 36px; }
-  .fabric-btn-short { display: none; } /* Feel the Fabric becomes an icon to make room */
 }
 
 /* ---------- Search ---------- */

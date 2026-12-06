@@ -159,7 +159,7 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
   header back and tucks the tab bar away (`chrome-up` on `<html>`); near the top both show. The
   MAHIB tab and menu icon is the ornament above the "i" in the MAHIB logo.
 - **Phone header:** menu on the left, logo, search, wishlist, bag (count shown, also 0). Desktop:
-  menus, Feel the Fabric, search, wishlist, account, bag. Desktop drop-downs share one backdrop
+  menus, search, wishlist, account, bag (the Feel the Fabric button was removed, 6 Dec 2026). Desktop drop-downs share one backdrop
   that glides and resizes from Shop to MAHIB (turning dark on the way); the header lands with a
   small bounce when it comes back on scrolling up.
 - **Motion (6 Dec 2026, owner's reels):** all in `src/app/motion.css`, loaded last; everything

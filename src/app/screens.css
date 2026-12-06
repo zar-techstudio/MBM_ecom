@@ -19,7 +19,6 @@
   .site-header .mobile-menu-btn { order: -1; margin-right: 0.35rem; }
   .site-header .brand-link { margin-right: auto; }
   .site-header .shop-icon-wish { display: grid; }
-  .site-header .fabric-btn { order: 0; margin-right: 0.25rem; }
 }
 .shop-count { background: var(--sx-maroon); color: #fff; }
 .shop-count.is-zero { display: none; }
@@ -732,7 +731,6 @@ html.chrome-hidden .sf-bag-summary, html.chrome-hidden .co-summary { top: 1rem; 
   /* make room: page bottom, WhatsApp button, toasts and the added panel sit above the bar */
   html.has-tabbar body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
   html.has-tabbar .wa-float { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 0.75rem); }
-  html.has-tabbar .fabric-toast { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 0.75rem); }
   html.has-tabbar .added { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 340px) { .tabbar-label { font-size: 0.62rem; letter-spacing: 0.02em; } }

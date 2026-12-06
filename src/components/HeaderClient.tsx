@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FeelTheFabric } from "./FeelTheFabric";
 import { ShopIcons } from "./ShopIcons";
 
 export type NavLink = { href: string; label: string };
@@ -66,15 +65,13 @@ const DM_ICON = {
   ),
 };
 
-/** Header with drop-down menus, the Feel the Fabric button, the phone menu and the WhatsApp button. */
+/** Header with drop-down menus, the phone menu and the WhatsApp button. */
 export function HeaderClient({
   nav,
   whatsappHref,
-  fabricsHref,
 }: {
   nav: NavItem[];
   whatsappHref: string;
-  fabricsHref: string;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -228,7 +225,6 @@ export function HeaderClient({
             )}
           </nav>
           <div className="nav-actions">
-            <FeelTheFabric fabricsHref={fabricsHref} />
             <ShopIcons />
             <button className="icon-btn mobile-menu-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

@@ -23,7 +23,6 @@ export async function SiteHeader() {
   return (
     <HeaderClient
       nav={nav}
-      fabricsHref={fabricsHref}
       whatsappHref={whatsappLink(settings.whatsapp_number, `Hello ${SITE_NAME}, I have a question.`)}
     />
   );

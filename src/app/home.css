@@ -9,14 +9,6 @@
   --maroon-ink: #2c0a10;
 }
 
-/* Header: "Feel the Fabric" in maroon (every page). */
-.fabric-btn {
-  background: linear-gradient(135deg, #5a1722 0%, #7a2533 55%, #5a1722 100%);
-  color: #f4e6c8;
-  border-color: rgba(197, 168, 105, 0.55);
-  box-shadow: 0 6px 18px rgba(110, 31, 42, 0.25);
-}
-.fabric-btn:hover { box-shadow: 0 10px 24px rgba(110, 31, 42, 0.35); }
 
 /* Shared: small gold label with a thin line after it. */
 .home-label-lined { display: flex; align-items: center; gap: 1rem; }
