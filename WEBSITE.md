@@ -174,6 +174,13 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
 - **Intro video** on phones, once per device on the home page (1.2 MB WebM, MP4 for older iPhones;
   skipped on slow data or reduced motion; Skip button).
 - Every new page opens at the top; Back keeps your place.
+- **Error screen** (`ErrorScreen`, used by `src/app/error.tsx` and `global-error.tsx`; 6 Dec 2026):
+  the emblem in a dashed gold ring, a snagged gold thread, "Even the finest thread snags sometimes."
+  with plain words, Reload, Go to the homepage, WhatsApp and the phone number; its own words when
+  offline. **Each deploy deletes the previous version's code files**, so a tab opened before a deploy
+  broke the next time it needed one (seen as "This page couldn't load", e.g. switching to phone view
+  in Inspect). The error screen now spots that case and reloads the page by itself once (at most
+  every 30 seconds); if it happens again it says "The site has been updated" with a Reload button.
 
 ### Home page
 Hero line "Hyderabad — Since 1895"; pill-shaped buttons (6 Dec 2026, owner's reels; on phones the hero

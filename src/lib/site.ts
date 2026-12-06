@@ -55,7 +55,6 @@ export function sectionPath(section: "main" | "mahib", category?: string) {
   return category ? `${base}/${category}` : base;
 }
 
-/** The showroom (from the ERP's bill details). Used by the footer, contact page and policies. */
 /**
  * Free delivery across India from this bag total (owner: ₹10,000). The bag shows progress towards it
  * before checkout; at checkout the ERP's quote (`free_delivery_from_paise`) has the final say, so
@@ -63,6 +62,7 @@ export function sectionPath(section: "main" | "mahib", category?: string) {
  */
 export const FREE_DELIVERY_FROM_PAISE = 1_000_000;
 
+/** The showroom (from the ERP's bill details). Used by the footer, contact page and policies. */
 export const STORE = {
   name: "MAQDOOM'S Big Mall",
   legalName: "BIG BOSS CLOTHIERS",

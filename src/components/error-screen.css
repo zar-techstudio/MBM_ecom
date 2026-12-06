@@ -1,0 +1,45 @@
+/* Error screen (ErrorScreen). Self-contained: global-error.tsx renders without the site's styles,
+   so colours and fonts are spelled out here with safe fallbacks. */
+.es {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  padding: clamp(2rem, 8vh, 5rem) 16px;
+  background: radial-gradient(120% 70% at 50% 0%, #fbf0d9 0%, #fdfbf7 65%);
+  color: #2a211b;
+  font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+.es-card { width: 100%; max-width: 30rem; text-align: center; }
+.es-mark { position: relative; display: block; width: 84px; height: 84px; margin: 0 auto; }
+.es-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.es-mark circle { fill: none; stroke: #b38e46; stroke-width: 2.2; stroke-dasharray: 6 5; }
+.es-mark img { position: absolute; inset: 8px; width: 68px; height: 68px; border-radius: 50%; object-fit: cover; box-shadow: 0 6px 16px rgba(110, 74, 20, 0.22); }
+.es-thread { display: block; width: 150px; height: 22px; margin: 0.6rem auto 0.4rem; }
+.es-thread path { fill: none; stroke: #b38e46; stroke-width: 1.8; stroke-linecap: round; }
+.es-title { margin: 0.4rem 0 0.7rem; font-family: var(--font-serif-editorial, Georgia, "Times New Roman", serif); font-size: clamp(1.6rem, 6vw, 2.1rem); font-weight: 700; line-height: 1.15; color: #6e1f2a; }
+.es-text { margin: 0 auto 0.5rem; max-width: 34ch; font-size: 1rem; line-height: 1.55; color: #5c5148; }
+.es-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin: 1.4rem 0 1.1rem; }
+.es-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  border: 1px solid #6e1f2a;
+  background: transparent;
+  color: #6e1f2a;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.es-btn.is-main { background: #6e1f2a; color: #fdfbf7; }
+.es-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.es-help { margin: 0 0 1.6rem; font-size: 0.88rem; line-height: 1.5; color: #6b6258; }
+.es-help a { color: #6e1f2a; font-weight: 600; }
+.es-foot { margin: 0; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: #a0753a; }
+@media (max-width: 360px) { .es-btn { width: 100%; } }
