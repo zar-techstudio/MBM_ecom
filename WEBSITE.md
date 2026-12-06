@@ -143,11 +143,12 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
   link previews on WhatsApp and social apps keep the Maqdoom's BIG MALL name image
   (`opengraph-image.jpg`, `twitter-image.jpg`). Only these two images are used for icons.
 - **Phone tab bar** (`TabBar`, phones up to 860 px): Home · Shop · MAHIB · Bag (with count) ·
-  Account along the bottom. The current tab's icon sits in a gold disc inside a round bubble that
-  rises out of the bar on a curved stem (owner's reel, 6 Dec 2026); tapping another tab dips the
-  bubble into the bar, slides it across and pops it up there with a small bounce, and the bar's tint
-  shifts a little (MAHIB blush, Bag and Account warm sand). The floating WhatsApp button and toasts
-  sit above the bubble. Not shown on product,
+  Account in a floating rounded bar (12 px in from the sides, 10 px up; owner, 6 Dec 2026), the
+  current one in maroon with a gold underline. Tapping a tab lifts its icon into a gold disc inside
+  a round bubble that rises out of the bar on a curved stem (owner's reel); tapping another while it
+  is up dips it into the bar and slides it across; after about a second it sinks back into the bar.
+  The bar's tint shifts a little (MAHIB blush, Bag and Account warm sand). `--tabbar-h` (72 px) is
+  the room kept for it. Not shown on product,
   bag, checkout, review and invoice pages (they have their own buy bar). On the home page it slides
   up once the shopper scrolls, so the full-screen hero keeps both buttons. Floating WhatsApp,
   toasts and the "Added to your bag" panel sit above it (`has-tabbar` on `<html>`). From the
@@ -175,7 +176,8 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
 - Every new page opens at the top; Back keeps your place.
 
 ### Home page
-Hero line "Hyderabad — Since 1895"; buttons (6 Dec 2026, owner's reels): **Explore Collection** is a
+Hero line "Hyderabad — Since 1895"; pill-shaped buttons (6 Dec 2026, owner's reels; on phones the hero
+buttons sit inside 16 px gutters, and on the hero the WhatsApp button drops to the corner): **Explore Collection** is a
 Dock button (maroon label and a gold arrow knob; on hover or tap the label stretches round the
 knob); **Discover MAHIB**, **Explore Fabrics** and **View All** hide their arrow until hover on
 desktop (a round arrow pops out of the edge) or until on screen on phones; **Book on WhatsApp**

@@ -70,9 +70,10 @@ function TabIcon({ tab }: { tab: Tab }) {
  * menu in the research reels: Spotify, Redbooth). Sets `has-tabbar` on <html> so floating buttons
  * and page bottoms make room (screens.css).
  *
- * The open tab's icon rides in a round bubble that rises out of the bar on a curved stem (owner's
- * reel). Tapping another tab dips the bubble into the bar, slides it across and pops it up there
- * with a small bounce; the bar's tint shifts a little per section (motion.css).
+ * Floating rounded bar (owner, 6 Dec 2026). Tapping a tab lifts its icon into a gold bubble that
+ * rises out of the bar on a curved stem (owner's reel); tapping another while it is up dips it
+ * into the bar and slides it across; after a moment it sinks back into the bar (motion.css). The
+ * current place is the maroon tab with a gold underline.
  */
 export function TabBar() {
   const path = usePathname() || "/";
@@ -95,62 +96,86 @@ export function TabBar() {
     return () => document.documentElement.classList.remove("has-tabbar");
   }, [show]);
 
-  // The bubble moves the moment a tab is tapped, not when the next page arrives.
+  // The tint and the maroon tab follow a tap at once, not when the next page arrives.
   const current = TABS.findIndex((t) => t.match.test(path));
   const [tapped, setTapped] = useState<{ index: number; from: string } | null>(null);
   const index = tapped && tapped.from === path ? tapped.index : current;
 
+  // The bubble: up on a tap, down again after a moment.
+  const [pop, setPop] = useState<number | null>(null);
+  const [sinking, setSinking] = useState(false);
+  const timers = useRef<number[]>([]);
+  const clear = () => {
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+  };
+  useEffect(() => clear, []);
+  const tap = (i: number) => {
+    setTapped({ index: i, from: path });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    clear();
+    setPop(i);
+    setSinking(false);
+    timers.current = [
+      window.setTimeout(() => setSinking(true), 1100),
+      window.setTimeout(() => {
+        setPop(null);
+        setSinking(false);
+      }, 1450),
+    ];
+  };
+
   const bubble = useRef<HTMLSpanElement>(null);
-  const last = useRef(index);
+  const last = useRef<number | null>(null);
   useLayoutEffect(() => {
     const el = bubble.current;
     const from = last.current;
-    last.current = index;
-    if (!el || from < 0 || index < 0 || from === index) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    last.current = pop;
+    if (!el || from == null || pop == null || from === pop) return;
     // dip into the bar, glide across stretched, rise at the new tab with a little bounce
     const at = (i: number, extra = "") => `translateX(${i * 100}%) ${extra}`;
-    const mid = (from + index) / 2;
+    const mid = (from + pop) / 2;
     el.animate(
       [
         { transform: at(from) },
         { transform: at(from, "translateY(30%) scale(0.72, 0.6)"), offset: 0.22 },
         { transform: at(mid, "translateY(36%) scale(1.25, 0.55)"), offset: 0.5 },
-        { transform: at(index, "translateY(-6%) scale(0.96, 1.06)"), offset: 0.82 },
-        { transform: at(index) },
+        { transform: at(pop, "translateY(-6%) scale(0.96, 1.06)"), offset: 0.82 },
+        { transform: at(pop) },
       ],
       { duration: 560, easing: "cubic-bezier(0.33, 1, 0.68, 1)" },
     );
-  }, [index]);
+  }, [pop]);
 
   if (!show) return null;
   const on = TABS[index];
+  const up = pop == null ? null : TABS[pop];
   return (
-    <nav
-      className={`tabbar tone-${on?.tone ?? "ivory"}${home && !scrolled ? " is-tucked" : ""}${on ? " has-bubble" : ""}`}
-      aria-label="Main"
-    >
-      {on ? (
-        <span ref={bubble} className="tabbar-bubble" style={{ transform: `translateX(${index * 100}%)` }} aria-hidden="true">
-          <svg className="tabbar-stem" viewBox="0 0 80 53" preserveAspectRatio="none">
-            <path className="tabbar-stem-fill" d="M0 53V52C20 52 31 50 31 39.9A20 20 0 1 1 49 39.9C49 50 60 52 80 52V53Z" />
-            <path className="tabbar-stem-edge" d="M0 52C20 52 31 50 31 39.9A20 20 0 1 1 49 39.9C49 50 60 52 80 52" />
-          </svg>
-          <span className="tabbar-bubble-icon" key={on.href}>
-            <TabIcon tab={on} />
-            {on.href === "/bag" && pieces ? <span className="tabbar-count">{pieces > 9 ? "9+" : pieces}</span> : null}
+    <nav className={`tabbar tone-${on?.tone ?? "ivory"}${home && !scrolled ? " is-tucked" : ""}`} aria-label="Main">
+      {up ? (
+        <span ref={bubble} className="tabbar-bubble" style={{ transform: `translateX(${pop! * 100}%)` }} aria-hidden="true">
+          <span className={`tabbar-bubble-in${sinking ? " is-sinking" : ""}`}>
+            <svg className="tabbar-stem" viewBox="0 0 80 53" preserveAspectRatio="none">
+              <path className="tabbar-stem-fill" d="M0 53V52C20 52 31 50 31 39.9A20 20 0 1 1 49 39.9C49 50 60 52 80 52V53Z" />
+              <path className="tabbar-stem-edge" d="M0 52C20 52 31 50 31 39.9A20 20 0 1 1 49 39.9C49 50 60 52 80 52" />
+            </svg>
+            <span className="tabbar-bubble-icon" key={up.href}>
+              <TabIcon tab={up} />
+              {up.href === "/bag" && pieces ? <span className="tabbar-count">{pieces > 9 ? "9+" : pieces}</span> : null}
+            </span>
           </span>
         </span>
       ) : null}
       {TABS.map((t, i) => {
         const active = i === index;
+        const lifted = i === pop;
         return (
           <Link
             key={t.href}
             href={t.href}
-            className={`tabbar-tab${active ? " is-on" : ""}`}
+            className={`tabbar-tab${active ? " is-on" : ""}${lifted ? " is-lifted" : ""}`}
             aria-current={t.match.test(path) ? "page" : undefined}
-            onClick={() => setTapped({ index: i, from: path })}
+            onClick={() => tap(i)}
           >
             <span className="tabbar-icon">
               <TabIcon tab={t} />

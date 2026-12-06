@@ -4,23 +4,45 @@
    Loaded last. Everything here sits still with "reduce motion" on.
    ========================================================================== */
 
-/* ---------- Phone tab bar: the open tab's icon in a bubble on a curved stem ---------- */
+/* ---------- Phone tab bar: a floating rounded bar; a tapped tab's icon rises in a gold bubble on a
+   curved stem, then sinks back into the bar (TabBar) ---------- */
 @media (max-width: 860px) {
-  :root { --tabbar-rise: 47px; }
-  .tabbar { --tb-bg: rgb(253, 251, 247); background: var(--tb-bg); transition: transform 0.3s var(--ease-luxury), background-color 0.45s ease; }
+  /* --tabbar-h is the room kept for the bar (60 px bar + 12 px gap below it) */
+  :root { --tabbar-h: 72px; --tabbar-rise: 47px; }
+  .tabbar {
+    --tb-bg: rgb(253, 251, 247);
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    height: 60px;
+    padding-bottom: 0;
+    border: 1px solid #e3d3b4;
+    border-radius: 30px;
+    background: var(--tb-bg);
+    box-shadow: 0 10px 28px rgba(40, 25, 10, 0.16), 0 2px 6px rgba(40, 25, 10, 0.06);
+    transition: transform 0.35s var(--ease-luxury), background-color 0.45s ease;
+  }
   .tabbar.tone-mahib { --tb-bg: rgb(246, 234, 230); }
   .tabbar.tone-sand { --tb-bg: rgb(248, 241, 230); }
+  .tabbar-tab:active { background: none; }
+  .tabbar.is-tucked, html.chrome-up .tabbar { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom))); }
   .tabbar-bubble {
     position: absolute;
     left: 0;
     bottom: calc(100% - 1px);
     width: 20%;
     height: var(--tabbar-rise);
+    pointer-events: none;
+  }
+  .tabbar-bubble-in {
+    position: absolute;
+    inset: 0;
     display: flex;
     justify-content: center;
-    pointer-events: none;
     transform-origin: 50% 100%;
+    animation: tb-rise 0.48s cubic-bezier(0.34, 1.45, 0.64, 1) both;
   }
+  .tabbar-bubble-in.is-sinking { animation: tb-sink 0.34s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
   .tabbar-stem {
     position: absolute;
     top: 0;
@@ -32,7 +54,7 @@
     filter: drop-shadow(0 -2px 6px rgba(60, 40, 15, 0.16));
   }
   .tabbar-stem-fill { fill: var(--tb-bg); transition: fill 0.45s ease; }
-  .tabbar-stem-edge { fill: none; stroke: #d9c5a0; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .tabbar-stem-edge { fill: none; stroke: #e3d3b4; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
   /* the gold disc inside the stem's ring, centred on the ring (viewBox 22 of 53) */
   .tabbar-bubble-icon {
     position: relative;
@@ -46,24 +68,18 @@
     background: linear-gradient(150deg, #d7b778 0%, #b38e46 55%, #8f6a2c 100%);
     color: #fffaf0;
     box-shadow: 0 2px 6px rgba(110, 74, 20, 0.35), inset 0 1px 0 rgba(255, 246, 220, 0.6);
-    animation: tb-pop 0.34s 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation: tb-pop 0.3s 0.12s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
   .tabbar-bubble-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .tabbar-bubble-icon .mahib-mark { width: 18px; height: 18px; }
   .tabbar-bubble-icon .tabbar-count { top: -6px; right: -10px; box-shadow: 0 0 0 2px var(--tb-bg); }
-  .tabbar-tab.is-on .tabbar-icon { visibility: hidden; }
-  .tabbar-tab.is-on .tabbar-label::after { display: none; }
-  .tabbar.has-bubble .tabbar-tab.is-on .tabbar-label { color: #6e1f2a; }
-  /* tucked away (home hero, scrolling up): the bubble goes down with the bar */
-  .tabbar.is-tucked, html.chrome-up .tabbar { transform: translateY(calc(100% + var(--tabbar-rise))); }
-  /* the help button and toasts clear the bubble */
-  html.has-tabbar:has(.tabbar.has-bubble:not(.is-tucked)) .wa-float,
-  html.has-tabbar:has(.tabbar.has-bubble:not(.is-tucked)) .fabric-toast { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--tabbar-rise) + 0.6rem); }
+  /* the lifted tab's own icon steps aside while its bubble is up */
+  .tabbar-tab .tabbar-icon { transition: opacity 0.2s ease; }
+  .tabbar-tab.is-lifted .tabbar-icon { opacity: 0; }
 }
+@keyframes tb-rise { from { opacity: 0.3; transform: translateY(60%) scale(0.5, 0.25); } to { opacity: 1; transform: none; } }
+@keyframes tb-sink { to { opacity: 0; transform: translateY(65%) scale(0.55, 0.2); } }
 @keyframes tb-pop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .tabbar-bubble-icon { animation: none; }
-}
 
 /* ---------- Dock (hero "Explore Collection"): a label pill and a gold arrow knob beside it; on
    hover or tap the pill stretches round the knob, which settles inside it as a ring ---------- */
@@ -296,4 +312,21 @@
   .ty-ring circle, .ty-thread path { animation: none; stroke-dashoffset: 0; }
   .ty-mark img, .ty-title, .ty-msg, .ty-next { animation: none; }
   .ty-dust { display: none; }
+}
+
+/* ---------- Pill buttons (owner, 6 Dec 2026): the reel buttons have fully rounded ends; the Dock
+   knob becomes a circle. On phones the hero buttons sit inside 16 px gutters instead of edge to edge. */
+.home .hero-actions #exploreCollectionBtn,
+.home .hero-actions #watchFilmBtn,
+.home .btn-fabrics.btn-reveal,
+.home .btn-stitch { border-radius: 999px !important; }
+.btn-stitch::before { border-radius: 999px !important; }
+@media (max-width: 768px) {
+  .home .hero-actions #exploreCollectionBtn,
+  .home .hero-actions #watchFilmBtn { width: calc(100% - 32px) !important; }
+  .home .hero-actions #watchFilmBtn { padding-right: 0.5rem; }
+}
+/* home hero (bar tucked away): the help button drops to the corner, clear of the hero buttons */
+@media (max-width: 860px) {
+  html.has-tabbar:has(.tabbar.is-tucked) .wa-float { bottom: calc(0.9rem + env(safe-area-inset-bottom)); }
 }
