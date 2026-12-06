@@ -147,6 +147,8 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
   current one in maroon with a gold underline. Tapping a tab lifts its icon into a gold disc inside
   a round bubble that rises out of the bar on a curved stem (owner's reel); tapping another while it
   is up dips it into the bar and slides it across; after about a second it sinks back into the bar.
+  Over Home and Account the bubble's outer side curves down into the bar's rounded end instead of
+  flaring out past it, and the WhatsApp button steps up while the bubble is over Bag or Account.
   The bar's tint shifts a little (MAHIB blush, Bag and Account warm sand). `--tabbar-h` (72 px) is
   the room kept for it. Not shown on product,
   bag, checkout, review and invoice pages (they have their own buy bar). On the home page it slides

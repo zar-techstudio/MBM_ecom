@@ -55,6 +55,17 @@ const TABS: Tab[] = [
   },
 ];
 
+/**
+ * The bubble's outline (viewBox 80 × 53, the bar's top edge at y 52): a ring on a neck that flares
+ * out along the bar. Over the first and last tabs the bar's rounded end curves away under the
+ * outer flare, so that side only gets a short fillet that meets the curve.
+ */
+function stemEdge(i: number) {
+  const left = i === 0 ? "M23 55C28 53 31 48 31 39.9" : "M0 52C20 52 31 50 31 39.9";
+  const right = i === TABS.length - 1 ? "C49 48 52 53 57 55" : "C49 50 60 52 80 52";
+  return `${left}A20 20 0 1 1 49 39.9${right}`;
+}
+
 function TabIcon({ tab }: { tab: Tab }) {
   return tab.icon ? (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -156,8 +167,8 @@ export function TabBar() {
         <span ref={bubble} className="tabbar-bubble" style={{ transform: `translateX(${pop! * 100}%)` }} aria-hidden="true">
           <span className={`tabbar-bubble-in${sinking ? " is-sinking" : ""}`}>
             <svg className="tabbar-stem" viewBox="0 0 80 53" preserveAspectRatio="none">
-              <path className="tabbar-stem-fill" d="M0 53V52C20 52 31 50 31 39.9A20 20 0 1 1 49 39.9C49 50 60 52 80 52V53Z" />
-              <path className="tabbar-stem-edge" d="M0 52C20 52 31 50 31 39.9A20 20 0 1 1 49 39.9C49 50 60 52 80 52" />
+              <path className="tabbar-stem-fill" d={`${stemEdge(pop!)}V55H0Z`} />
+              <path className="tabbar-stem-edge" d={stemEdge(pop!)} />
             </svg>
             <span className="tabbar-bubble-icon" key={up.href}>
               <TabIcon tab={up} />

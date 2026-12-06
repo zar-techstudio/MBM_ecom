@@ -330,3 +330,7 @@
 @media (max-width: 860px) {
   html.has-tabbar:has(.tabbar.is-tucked) .wa-float { bottom: calc(0.9rem + env(safe-area-inset-bottom)); }
 }
+/* while the bubble is up over Bag or Account, the help button steps up out of its way */
+@media (max-width: 860px) {
+  html:has(.tabbar-tab.is-lifted:nth-last-child(-n + 2)) .wa-float { transform: translateY(calc(-1 * var(--tabbar-rise) - 6px)); transition: transform 0.3s var(--ease-luxury); }
+}
