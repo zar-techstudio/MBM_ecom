@@ -550,6 +550,28 @@ the existing storefront functions (same names and arguments).
      (public; shows "Earn X points" on the product page and bag); `storefront_points` adds
      `pending, pending_until, next_expiry_at, next_expiry_points` (account page). The shopper
      rules page is `/policies/points`; keep the ERP's behaviour the same as it says.
+17. **International mobile numbers (owner, 7 Dec 2026).** Today sign-in, "mobile before checkout"
+   and orders accept only a 10-digit Indian mobile, and the website shows a fixed +91.
+   - **ERP:** accept and store mobiles as E.164 (`+971501234567`); `/api/shop/otp` takes
+     `{ target, channel, country? }` or a `+`-prefixed target; `storefront_verify_code`,
+     `storefront_verify_phone` and orders accept them; Indian numbers keep working as now (a bare
+     10-digit number is still +91). Send the code by WhatsApp abroad (SMS abroad is costly); list the
+     allowed countries in `storefront_sign_in_options()` → `countries: [{ code: "AE", dial: "+971",
+     name: "United Arab Emirates" }, …]` (India first, then the Gulf, UK, USA, Canada, Australia).
+     The showroom Counter and loyalty should find a customer by the full number.
+   - **Website (once the ERP sends `countries`):** a country picker beside the number (India by
+     default, flag + dial code), the number checked for that country, the full number shown on the
+     code screen, account and orders. Address form: country field for delivery abroad (Shiprocket's
+     export papers, already listed in the ERP's keys, are needed before shipping abroad).
+18. **Email sign-in codes on (owner, 7 Dec 2026).** Built on both sides and switched off: the live
+   `storefront_sign_in_options()` returns only `["whatsapp"]`. To switch on: `RESEND_API_KEY` in the
+   ERP, and the sending domain verified in Resend with its DNS records (SPF, DKIM, DMARC) added in
+   Cloudflare for maqdoomsbigmall.com, so codes come from e.g. `codes@maqdoomsbigmall.com` and
+   don't land in spam; then add `email` to the offered channels. Nothing changes on the website.
+   **Rules that stay (owner's direction):** loyalty and offers stay tied to the mobile number (the
+   showroom Counter finds customers by mobile); an email is only another way into the same
+   account; an order still needs a confirmed mobile (courier, WhatsApp updates, cash on delivery),
+   which for shoppers abroad will be their own country's number once item 17 is done.
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---
