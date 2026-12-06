@@ -345,7 +345,7 @@ listed with `npx wrangler secret list --name mbm-website`; keep `.env` and the W
   API (see `AGENTS.md`). After adding a route, run `npx next typegen` so `PageProps<…>` types exist.
 
 ### 5.4 How it works
-- **Freshness:** catalogue content is kept in memory for a minute, settings for an hour
+- **Freshness:** catalogue content and settings (WhatsApp number, points rules) are kept in memory for a minute
   (`remember()` in `src/lib/catalogue.ts`), so staff changes show within a minute without a
   deploy. Sizes and stock on product pages are read live.
 - **Search wording (28 Nov 2026):** titles and descriptions target what local buyers type:

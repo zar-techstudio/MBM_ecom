@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 /**
  * Read-only access to the shared ERP database through its public storefront
  * functions (see WEBSITE.md). Public key only; no table access.
- * Product content is kept in memory for a minute (settings for an hour); availability is read live.
+ * Product content and settings are kept in memory for a minute; availability is read live.
  */
 
 export type Section = "main" | "mahib";
@@ -94,7 +94,6 @@ function remember<T>(key: string, seconds: number, load: () => Promise<T>): Prom
   return value;
 }
 const MINUTE = 60;
-const HOUR = 3600;
 
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await client().rpc(fn, args);
@@ -169,5 +168,5 @@ export type PointsRules = { enabled: boolean; earn_per_paise: number; point_valu
 export type Settings = { whatsapp_number: string; points?: PointsRules | null };
 
 export async function getSettings(): Promise<Settings> {
-  return remember("settings", HOUR, () => call<Settings>("storefront_settings"));
+  return remember("settings", MINUTE, () => call<Settings>("storefront_settings"));
 }
