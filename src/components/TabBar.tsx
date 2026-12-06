@@ -136,6 +136,17 @@ export function TabBar() {
     ];
   };
 
+  // Tell the page (for the floating WhatsApp button, motion.css) when the bar is tucked away and
+  // when the bubble is up over Bag or Account; plain classes, so older phones get it too.
+  const tucked = show && home && !scrolled;
+  const lift = show && pop != null && pop >= TABS.length - 2;
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("tabbar-tucked", tucked);
+    root.classList.toggle("tabbar-lift", lift);
+    return () => root.classList.remove("tabbar-tucked", "tabbar-lift");
+  }, [tucked, lift]);
+
   const bubble = useRef<HTMLSpanElement>(null);
   const last = useRef<number | null>(null);
   useLayoutEffect(() => {

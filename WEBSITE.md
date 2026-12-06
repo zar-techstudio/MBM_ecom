@@ -149,7 +149,9 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
   is up dips it into the bar and slides it across; after about a second it sinks back into the bar.
   Over Home and Account the bubble's outer side curves down into the bar's rounded end instead of
   flaring out past it, and the WhatsApp button steps up while the bubble is over Bag or Account.
-  The bar's tint shifts a little (MAHIB blush, Bag and Account warm sand). `--tabbar-h` (72 px) is
+  The bar's tint shifts a little (MAHIB blush, Bag and Account warm sand). The bar is solid (no blur, which only slowed scrolling on slower phones); it tells the page
+  when it is tucked away or lifting the bubble with plain classes on `<html>` (`tabbar-tucked`,
+  `tabbar-lift`), so the WhatsApp button moves out of the way on older phones too. `--tabbar-h` (72 px) is
   the room kept for it. Not shown on product,
   bag, checkout, review and invoice pages (they have their own buy bar). On the home page it slides
   up once the shopper scrolls, so the full-screen hero keeps both buttons. Floating WhatsApp,
@@ -201,8 +203,8 @@ desktop (a round arrow pops out of the edge) or until on screen on phones; **Boo
 disc floods the button green on hover or tap. Fewer label rows: MAHIB shows Hand-embroidered ·
 Safa to Mojri; fabrics Cotton · Silk · Linen · Jacquard & more; no arrow badge on the MAHIB photo.
 Shorter hero (outfits change by themselves); maroon category ring with rounded cards and arrows;
-"Since 1895" story; MAHIB banner (its gold Explore MAHIB button has a light sweeping across it and
-a white-gold streak running round its edge, only while on screen and not with reduced motion);
+"Since 1895" story; MAHIB banner (its gold Explore MAHIB button has a white-gold streak running round
+its edge (the light sweep across its face was dropped 7 Dec 2026: one effect per button), only while on screen and not with reduced motion);
 **Shop by ceremony** (one fixed gold arch on a marble stage with
 a marble floor and fabric drapes; the looks swap every 5 seconds; pieces, total, Shop the look, Add
 to wishlist); fabrics; **Featured** (arch-topped cards, the pieces staff pick in the ERP, else the

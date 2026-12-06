@@ -558,19 +558,8 @@ body:has(main.home) .sf-footer-copy { color: var(--text-muted); border-color: rg
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 245, 220, 0.6);
   transition: transform 0.25s var(--ease-luxury), box-shadow 0.25s ease, filter 0.25s ease;
 }
-/* light sweeping across, like gold thread catching the light: every few seconds, only on screen */
-.home .btn-mahib::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(105deg, transparent 30%, rgba(255, 252, 240, 0.85) 48%, transparent 66%);
-  transform: translateX(-130%);
-  pointer-events: none;
-}
-.home .btn-mahib.is-live::after { animation: mahib-shimmer 4.2s ease-in-out 0.6s infinite; }
-@keyframes mahib-shimmer { 0%, 62% { transform: translateX(-130%); } 92%, 100% { transform: translateX(130%); } }
-/* border chase (owner): a bright streak running round the edge; a 2px ring cut out with a mask */
+/* border chase (owner): a bright streak running round the edge; a 2px ring cut out with a mask.
+   The light sweep across the face was dropped (7 Dec 2026): one effect per button. */
 @property --mahib-chase { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 .home .btn-mahib::before {
   content: "";
@@ -605,7 +594,6 @@ body:has(main.home) .sf-footer-copy { color: var(--text-muted); border-color: rg
   .home .btn-mahib { display: flex; width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home .btn-mahib.is-live::after,
   .home .btn-mahib.is-live::before { animation: none; }
   .home .btn-mahib::before { display: none; }
 }

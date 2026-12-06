@@ -19,6 +19,9 @@
     border: 1px solid #e3d3b4;
     border-radius: 30px;
     background: var(--tb-bg);
+    /* the bar is solid now: the old frosted blur only cost scrolling time on slower phones */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow: 0 10px 28px rgba(40, 25, 10, 0.16), 0 2px 6px rgba(40, 25, 10, 0.06);
     transition: transform 0.35s var(--ease-luxury), background-color 0.45s ease;
   }
@@ -330,11 +333,14 @@
   .home .hero-actions #watchFilmBtn { width: calc(100% - 32px) !important; }
   .home .hero-actions #watchFilmBtn { padding-right: 0.5rem; }
 }
-/* home hero (bar tucked away): the help button drops to the corner, clear of the hero buttons */
+/* The help button and the tab bar (classes on <html> set by TabBar, so older phones without
+   :has() get it too): on the home hero, with the bar tucked away, it drops to the corner, clear of
+   the hero buttons; while the bubble is up over Bag or Account it steps up out of its way. */
 @media (max-width: 860px) {
-  html.has-tabbar:has(.tabbar.is-tucked) .wa-float { bottom: calc(0.9rem + env(safe-area-inset-bottom)); }
+  html.has-tabbar.tabbar-tucked .wa-float { bottom: calc(0.9rem + env(safe-area-inset-bottom)); }
+  html.tabbar-lift .wa-float { transform: translateY(calc(-1 * var(--tabbar-rise) - 6px)); transition: transform 0.3s var(--ease-luxury); }
 }
-/* while the bubble is up over Bag or Account, the help button steps up out of its way */
-@media (max-width: 860px) {
-  html:has(.tabbar-tab.is-lifted:nth-last-child(-n + 2)) .wa-float { transform: translateY(calc(-1 * var(--tabbar-rise) - 6px)); transition: transform 0.3s var(--ease-luxury); }
-}
+
+/* ---------- Listing pills: the focus ring sits just inside the pill (owner, 7 Dec 2026). Drawn
+   outside, the scrolling row cut it off at the top and bottom after choosing a price. ---------- */
+.sf-pill:focus-within { outline: 1.5px solid #c9a46a; outline-offset: -4px; }
