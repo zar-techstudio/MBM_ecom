@@ -264,6 +264,13 @@ newest); custom tailoring with step icons; Recently viewed.
   WhatsApp as your order moves". No delivery date yet (the ERP sends none).
 - **Orders:** status in plain words, progress, tracking, Pay now while awaiting payment, cancel
   before packing, Buy again, printable GST invoice once shipped. `/orders` opens the list.
+- **Member card** (`LoyaltyCard`, top of the account page; owner's design, 7 Dec 2026): a green card
+  with a gold edge, the owner's emblem and name images (`card-emblem.webp`, `card-name.webp`), "Since
+  1895", a Loyalty member badge, the member's name, points and what they're worth, points on the way,
+  and the showroom drawing in faint gold. Built in code and sized to the card's width. Its back
+  (tap to flip) has a QR for the showroom counter, the masked mobile and the member code; it only
+  appears once the ERP sends `member_code` (section 6, item 19). The QR is drawn with
+  `qrcode-generator`, loaded on the first flip.
 - **Account:** orders, loyalty points (balance, value, history), WhatsApp switches (order updates,
   reminders about my bag), profile (an email used to sign in is read-only), addresses, sign out.
 - After an order is placed, the ERP is asked to send the "order confirmed" WhatsApp at once.
@@ -574,6 +581,14 @@ the existing storefront functions (same names and arguments).
    showroom Counter finds customers by mobile); an email is only another way into the same
    account; an order still needs a confirmed mobile (courier, WhatsApp updates, cash on delivery),
    which for shoppers abroad will be their own country's number once item 17 is done.
+19. **Member code for the counter (owner, 7 Dec 2026).** The account page's member card has a back
+   with a QR for the showroom counter, shown only when `storefront_points` sends `member_code`
+   (e.g. `MQD-LY-008731`).
+   - **ERP:** give each customer a member code (not their mobile number); add `member_code` to
+     `storefront_points`; let the Counter's scanner find the customer by scanning it, so points go
+     on the bill.
+   - **Rule:** scanning only adds points. Using points at the counter still needs the one-time code
+     sent to the customer's phone, so a shared screenshot of the card can't spend points.
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---

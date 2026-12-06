@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { STATUS_TEXT, api, refreshMe, setMe, signOut, useAccount, type Address, type Me, type Order, type Points } from "@/lib/account";
 import { formatINR } from "@/lib/site";
 import { AddressForm } from "./AddressForm";
+import { LoyaltyCard } from "./LoyaltyCard";
 import { SignIn } from "./SignIn";
 
 /** My account: profile, addresses, orders, loyalty points (when available) and sign out. */
@@ -84,6 +85,17 @@ export function AccountView() {
           </button>
         </div>
 
+        {points ? (
+          <LoyaltyCard
+            name={me.name}
+            phone={me.phone}
+            points={points.balance}
+            worthPaise={points.balance * points.point_value_paise}
+            pending={points.pending}
+            pendingUntil={points.pending_until}
+            memberCode={points.member_code}
+          />
+        ) : null}
         {points ? <PointsBox p={points} /> : null}
 
         <section className="ord-box" id="orders">
@@ -224,18 +236,15 @@ const KIND: Record<Points["history"][number]["kind"], string> = {
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-/** Loyalty points: the same balance online and at the showroom. */
+/** Loyalty points: the same balance online and at the showroom. The balance and points on the way
+ * are on the member card above; this box has the rules, the next expiry and the history. */
 function PointsBox({ p }: { p: Points }) {
-  const worth = p.balance * p.point_value_paise;
   return (
     <section className="ord-box acc-points">
       <h2>Loyalty points</h2>
-      <p className="acc-points-bal">
-        <strong>{p.balance}</strong> points{worth ? <span> · worth {formatINR(worth)}</span> : null}
-      </p>
       {p.pending ? (
         <p className="acc-points-note">
-          + {p.pending} points waiting{p.pending_until ? `, usable from ${day(p.pending_until)}` : ""} (after the return window)
+          Points on the way unlock after the return window{p.pending_until ? `, from ${day(p.pending_until)}` : ""}.
         </p>
       ) : null}
       {p.next_expiry_at && p.next_expiry_points ? (
