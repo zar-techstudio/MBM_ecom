@@ -26,7 +26,7 @@
 .rw-model.is-away { z-index: 1; opacity: 0; pointer-events: none; }
 /* The outfit: full height of its spot, width from the photo's own shape, standing on the floor.
    --fig-scale enlarges every outfit evenly from its feet (centre and sides keep their size difference). */
-.rw-fig { --fig-scale: 1.08; position: absolute; left: 50%; bottom: 0; height: 100%; aspect-ratio: var(--ar, 0.45); transform: translateX(-50%) scale(var(--fig-scale)); transform-origin: 50% 100%; pointer-events: none; }
+.rw-fig { --fig-scale: 1.18; position: absolute; left: 50%; bottom: 0; height: 100%; aspect-ratio: var(--ar, 0.45); transform: translateX(-50%) scale(var(--fig-scale)); transform-origin: 50% 100%; pointer-events: none; }
 .rw-fig > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .rw-fig.is-cut > img:first-child { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35)); }
 /* A normal photo (solid background) stands like a framed portrait in the niche. */

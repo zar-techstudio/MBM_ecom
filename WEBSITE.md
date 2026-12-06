@@ -219,7 +219,7 @@ newest); custom tailoring with step icons; Recently viewed.
   `public/images/mahib-bg-*.webp`; originals in `reference/mahib-bg/`. The photo and the outfits
   share one canvas with the photo's shape (`src/app/mahib/runway-photo.css`, positions measured
   from the photos), so outfits always stand in the niches; on wide screens the whole photo shows
-  (chandelier to floor); on narrower ones the curtains are cropped first. **If the photos are replaced, the niche positions must be measured again.** Every outfit is shown 8% larger than its niche spot, grown from its feet (`--fig-scale: 1.08` on `.rw-fig`; centre and sides keep their size difference).
+  (chandelier to floor); on narrower ones the curtains are cropped first. **If the photos are replaced, the niche positions must be measured again.** Every outfit is shown 18% larger than its niche spot, grown from its feet (`--fig-scale: 1.18` on `.rw-fig`; centre and sides keep their size difference).
   Outfit photos look best as cut-outs (transparent background); a normal photo is shown as a
   framed portrait in the niche.
 - Listing head: spaced label, large MAHIB, gold ornament, "Complete Looks. Timeless Details.",
