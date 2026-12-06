@@ -84,8 +84,9 @@
 @keyframes tb-sink { to { opacity: 0; transform: translateY(65%) scale(0.55, 0.2); } }
 @keyframes tb-pop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ---------- Dock (hero "Explore Collection"): a label pill and a gold arrow knob beside it; on
-   hover or tap the pill stretches round the knob, which settles inside it as a ring ---------- */
+/* ---------- Dock (hero "Explore Collection"): at rest the label pill holds the gold arrow knob
+   inside it as a ring; on hover or tap the pill pulls back and the knob stands free beside it
+   (owner, 7 Dec 2026: the reel's order reversed) ---------- */
 .home .hero-actions #exploreCollectionBtn.btn-dock {
   --dock-h: 3.05rem;
   --dock-gap: 5px;
@@ -103,7 +104,6 @@
   content: "";
   position: absolute;
   inset: 0;
-  right: calc(var(--dock-h) + var(--dock-gap));
   z-index: -1;
   border-radius: inherit;
   background: var(--maroon);
@@ -120,14 +120,15 @@
   border-radius: inherit;
   background: linear-gradient(150deg, #dcbd7f 0%, #b38e46 60%, #96712f 100%);
   color: var(--maroon);
+  transform: scale(0.78);
   transition: transform 0.5s var(--ease-luxury);
 }
 .btn-dock .dock-knob svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease-luxury); }
 .home .hero-actions #exploreCollectionBtn.btn-dock:hover,
 .home .hero-actions #exploreCollectionBtn.btn-dock:focus-visible,
 .home .hero-actions #exploreCollectionBtn.btn-dock:active { background: transparent; border-color: transparent; transform: none; }
-.btn-dock:hover::before, .btn-dock:focus-visible::before, .btn-dock:active::before { right: 0; background: var(--maroon-hover, #5a1822); }
-.btn-dock:hover .dock-knob, .btn-dock:focus-visible .dock-knob, .btn-dock:active .dock-knob { transform: scale(0.78); }
+.btn-dock:hover::before, .btn-dock:focus-visible::before, .btn-dock:active::before { right: calc(var(--dock-h) + var(--dock-gap)); background: var(--maroon-hover, #5a1822); }
+.btn-dock:hover .dock-knob, .btn-dock:focus-visible .dock-knob, .btn-dock:active .dock-knob { transform: none; }
 .btn-dock:hover .dock-knob svg, .btn-dock:focus-visible .dock-knob svg { transform: translateX(2px); }
 @media (max-width: 768px) {
   .home .hero-actions #exploreCollectionBtn.btn-dock { --dock-h: 49px; --dock-gap: 3px; }

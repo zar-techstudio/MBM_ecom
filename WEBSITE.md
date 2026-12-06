@@ -194,8 +194,8 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
 ### Home page
 Hero line "Hyderabad — Since 1895"; pill-shaped buttons (6 Dec 2026, owner's reels; on phones the hero
 buttons sit inside 16 px gutters, and on the hero the WhatsApp button drops to the corner): **Explore Collection** is a
-Dock button (maroon label and a gold arrow knob; on hover or tap the label stretches round the
-knob); **Discover MAHIB**, **Explore Fabrics** and **View All** hide their arrow until hover on
+Dock button (at rest the maroon pill holds the gold arrow knob inside it; on hover or tap the pill
+pulls back and the knob stands free beside it, the reel's order reversed at the owner's wish); **Discover MAHIB**, **Explore Fabrics** and **View All** hide their arrow until hover on
 desktop (a round arrow pops out of the edge) or until on screen on phones; **Book on WhatsApp**
 (tailoring) has a dashed gold thread that sews itself round it once on screen, and its WhatsApp
 disc floods the button green on hover or tap. Fewer label rows: MAHIB shows Hand-embroidered ·
