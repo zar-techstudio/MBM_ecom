@@ -1,0 +1,148 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { api, setMe, type Me } from "@/lib/account";
+import { usePoints } from "@/lib/account-data";
+import { formatINR } from "@/lib/site";
+import { AccountShell, Chevron, SignOutButton, shopWhatsApp } from "./AccountShell";
+
+/** My profile: details shown plainly with an Edit button, points at a glance, and the data controls. */
+export function ProfileView() {
+  return (
+    <AccountShell title="My profile" intro="Your details and your account.">
+      {(me) => <Profile me={me} />}
+    </AccountShell>
+  );
+}
+
+function Profile({ me }: { me: Me }) {
+  const points = usePoints(true);
+  const [form, setForm] = useState<{ name: string; email: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const mobile = me.phone ? `+91 ${me.phone.replace(/\D/g, "").slice(-10)}` : null;
+
+  const save = async () => {
+    if (!form) return;
+    setError(null);
+    setSaving(true);
+    try {
+      setMe(await api<Me>("profile", { name: form.name, email: me.email_verified ? null : form.email }));
+      setForm(null);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <section className="ac-section" aria-label="Personal details">
+        <div className="ac-section-head">
+          <h2>Personal details</h2>
+          {form ? null : (
+            <button type="button" className="ac-link" onClick={() => setForm({ name: me.name ?? "", email: me.email ?? "" })}>
+              Edit
+            </button>
+          )}
+        </div>
+        {form ? (
+          <form
+            className="ac-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void save();
+            }}
+          >
+            <label className="field">
+              <span>Name</span>
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value.slice(0, 80) })} autoComplete="name" required />
+            </label>
+            {me.email_verified ? (
+              <p className="field">
+                <span>Email</span>
+                <span className="acc-readonly">{me.email} · used to sign in, so it can’t be changed here</span>
+              </p>
+            ) : (
+              <label className="field">
+                <span>Email (optional, for invoices)</span>
+                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value.slice(0, 120) })} autoComplete="email" />
+              </label>
+            )}
+            <div className="ac-form-actions">
+              <button className="ac-btn" disabled={saving}>
+                {saving ? "Saving…" : "Save"}
+              </button>
+              <button type="button" className="ac-link is-quiet" onClick={() => setForm(null)}>
+                Cancel
+              </button>
+            </div>
+            {error ? <p className="ac-error">{error}</p> : null}
+          </form>
+        ) : (
+          <dl className="ac-details">
+            <div>
+              <dt>Name</dt>
+              <dd>{me.name || "—"}</dd>
+            </div>
+            <div>
+              <dt>Mobile</dt>
+              <dd>
+                {mobile ?? "Not added yet"}
+                {mobile && me.phone_verified !== false ? <span className="ac-chip is-good">Verified</span> : null}
+              </dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{me.email || "Not added (optional, for invoices)"}</dd>
+            </div>
+          </dl>
+        )}
+        <p className="ac-muted">Your mobile number links your online orders and showroom bills, and your points.</p>
+      </section>
+
+      {points ? (
+        <Link href="/account/rewards" className="ac-strip is-green">
+          <span>
+            <strong>{points.balance} points</strong>
+            <small>worth {formatINR(points.balance * points.point_value_paise)} · see your rewards</small>
+          </span>
+          <Chevron />
+        </Link>
+      ) : null}
+
+      <section className="ac-section" aria-label="Your data">
+        <h2>Your data</h2>
+        <ul className="ac-menu">
+          <li>
+            <Link href="/policies/privacy" className="ac-row">
+              <span className="ac-row-text">
+                <strong>Privacy policy</strong>
+                <span>What we keep, why, and who sees it</span>
+              </span>
+              <Chevron />
+            </Link>
+          </li>
+          <li>
+            <a
+              href={shopWhatsApp(`please delete my account and my data. My mobile number is ${mobile ?? "(not added)"}.`)}
+              className="ac-row"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="ac-row-text">
+                <strong className="is-danger">Delete my account</strong>
+                <span>Ask us on WhatsApp; we remove your account and data, except bills the law asks us to keep.</span>
+              </span>
+              <Chevron />
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <SignOutButton />
+    </>
+  );
+}

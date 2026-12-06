@@ -1,345 +1,270 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { STATUS_TEXT, api, refreshMe, setMe, signOut, useAccount, type Address, type Me, type Order, type Points } from "@/lib/account";
-import { formatINR } from "@/lib/site";
-import { AddressForm } from "./AddressForm";
+import type { ReactNode } from "react";
+import { STATUS_TEXT, type Order } from "@/lib/account";
+import { showroomBills, useOrders, usePoints } from "@/lib/account-data";
+import { formatINR, imageUrl } from "@/lib/site";
+import { useShop } from "@/lib/shop-store";
+import { AccountShell, Chevron, OrderSteps, SignOutButton, StatusChip, day, isOpen, shopWhatsApp } from "./account/AccountShell";
 import { LoyaltyCard } from "./LoyaltyCard";
-import { SignIn } from "./SignIn";
 
-/** My account: profile, addresses, orders, loyalty points (when available) and sign out. */
+const ICON = {
+  bag: <path d="M5.5 8h13l-1 12h-11zM9 8V6.5a3 3 0 0 1 6 0V8" />,
+  receipt: <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" />,
+  heart: <path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" />,
+  scissors: (
+    <>
+      <circle cx="6" cy="18" r="2.6" />
+      <circle cx="18" cy="18" r="2.6" />
+      <path d="M7.8 16 17 3M16.2 16 7 3" />
+    </>
+  ),
+  star: <path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z" />,
+  pin: (
+    <>
+      <path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </>
+  ),
+  chat: <path d="M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5" />,
+  user: (
+    <>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8v.1" />
+    </>
+  ),
+};
+
+const Icon = ({ d }: { d: ReactNode }) => (
+  <svg className="ac-ic" viewBox="0 0 24 24" aria-hidden="true">
+    {d}
+  </svg>
+);
+
+const thumb = (o: Order) => o.items.find((i) => i.product?.thumbnail)?.product?.thumbnail ?? null;
+
+/**
+ * My account (owner's plan, 7 Dec 2026): the member card, four quick tiles, the order on its way,
+ * the latest purchases (online orders and showroom bills together) and the rest one tap away.
+ * Each topic has its own page under /account.
+ */
 export function AccountView() {
-  const { status, me } = useAccount();
-  const [orders, setOrders] = useState<Order[] | null>(null);
-  const [points, setPoints] = useState<Points | null>(null);
-  const [editing, setEditing] = useState<Partial<Address> | null>(null);
-  const [profile, setProfile] = useState<{ name: string; email: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  return (
+    <AccountShell title="" back={false}>
+      {(me) => <Dashboard name={me.name} phone={me.phone} />}
+    </AccountShell>
+  );
+}
 
-  useEffect(() => {
-    if (status !== "signed") return;
-    let live = true;
-    api<Order[]>("orders")
-      .then((o) => live && setOrders(o ?? []))
-      .catch(() => live && setOrders([]));
-    api<Points>("points")
-      .then((p) => live && setPoints(p))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [status]);
-
-  if (status === "unknown")
-    return (
-      <main className="co">
-        <div className="container co-narrow">
-          <p className="co-small">Loading…</p>
-        </div>
-      </main>
-    );
-
-  if (status === "guest" || !me)
-    return (
-      <main className="co">
-        <div className="container co-narrow">
-          <h1 className="sf-bag-title">My account</h1>
-          <SignIn title="Sign in to see your orders" />
-          <p className="co-small">Your bag and wishlist come with you, and showroom purchases on the same number are linked.</p>
-        </div>
-      </main>
-    );
-
-  const saveProfile = async () => {
-    if (!profile) return;
-    setError(null);
-    try {
-      setMe(await api<Me>("profile", { name: profile.name, email: me?.email_verified ? null : profile.email }));
-      setProfile(null);
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  };
-
-  const remove = async (a: Address) => {
-    if (!window.confirm("Remove this address?")) return;
-    try {
-      await api("address-delete", { id: a.id });
-      await refreshMe();
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  };
+function Dashboard({ name, phone }: { name: string | null; phone: string | null }) {
+  const orders = useOrders(true);
+  const points = usePoints(true);
+  const { bag, wish } = useShop();
+  const first = name?.split(" ")[0];
+  const active = orders?.find((o) => isOpen(o.status)) ?? null;
+  const bills = showroomBills(points);
+  const recent = [
+    ...(orders ?? []).map((o) => ({ key: o.code, at: o.placed_at, order: o })),
+    ...bills.map((b) => ({ key: b.bill, at: b.at, bill: b })),
+  ]
+    .filter((r) => !(active && "order" in r && r.order?.code === active.code))
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 3);
 
   return (
-    <main className="co">
-      <div className="container co-narrow">
-        <div className="acc-head">
-          <div>
-            <span className="section-label">My account</span>
-            <h1 className="sf-bag-title">{me.name ? `Hello, ${me.name.split(" ")[0]}` : "Hello"}</h1>
-          </div>
-          <button type="button" className="co-link" onClick={() => void signOut()}>
-            Sign out
-          </button>
+    <>
+      <div className="ac-hello">
+        <div>
+          <h1 className="ac-title">{first ? `Hello, ${first}.` : "Hello."}</h1>
+          <p className="ac-intro">Welcome to your MAQDOOM’S account.</p>
         </div>
+        <span className="ac-avatar" aria-hidden="true">
+          {(first ?? "M").slice(0, 1).toUpperCase()}
+        </span>
+      </div>
 
-        {points ? (
+      {points ? (
+        <>
           <LoyaltyCard
-            name={me.name}
-            phone={me.phone}
+            name={name}
+            phone={phone}
             points={points.balance}
             worthPaise={points.balance * points.point_value_paise}
             pending={points.pending}
             pendingUntil={points.pending_until}
             memberCode={points.member_code}
           />
-        ) : null}
-        {points ? <PointsBox p={points} /> : null}
+          <Link href="/account/rewards" className="ac-btn is-gold ac-rewards-btn">
+            My rewards
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </Link>
+        </>
+      ) : null}
 
-        <section className="ord-box" id="orders">
-          <h2>Orders</h2>
-          {orders === null ? (
-            <p className="co-small">Loading…</p>
-          ) : orders.length ? (
-            <ul className="acc-orders">
-              {orders.map((o) => (
-                <li key={o.code}>
-                  <Link href={`/orders/${o.code}`}>
-                    <span>
-                      <strong>{o.code}</strong> ·{" "}
-                      {new Date(o.placed_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                      <br />
-                      <span className={`acc-status is-${o.status}`}>{STATUS_TEXT[o.status]}</span>
+      <nav className="ac-tiles" aria-label="Quick links">
+        <Link href="/account/purchases" className="ac-tile">
+          <Icon d={ICON.receipt} />
+          <strong>My purchases</strong>
+          <small>Online &amp; showroom</small>
+        </Link>
+        <Link href="/wishlist" className="ac-tile">
+          <Icon d={ICON.heart} />
+          <strong>Wishlist</strong>
+          <small>{wish.length ? `${wish.length} saved` : "Your favourites"}</small>
+        </Link>
+        <Link href="/bag" className="ac-tile">
+          <Icon d={ICON.bag} />
+          <strong>My bag</strong>
+          <small>{bag.length ? `${bag.reduce((n, l) => n + l.qty, 0)} in bag` : "Empty"}</small>
+        </Link>
+        <a href={shopWhatsApp("I'd like to book a custom tailoring appointment.")} className="ac-tile" target="_blank" rel="noopener noreferrer">
+          <Icon d={ICON.scissors} />
+          <strong>Tailoring</strong>
+          <small>Book on WhatsApp</small>
+        </a>
+      </nav>
+
+      {active ? (
+        <section className="ac-section" aria-label="Order on its way">
+          <div className="ac-section-head">
+            <h2>Your order</h2>
+            <StatusChip status={active.status} text={STATUS_TEXT[active.status]} />
+          </div>
+          <Link href={`/orders/${active.code}`} className="ac-order">
+            <OrderThumb src={thumb(active)} />
+            <span className="ac-order-text">
+              <strong>{active.items[0]?.title ?? `Order ${active.code}`}</strong>
+              <span>
+                {active.code} · {day(active.placed_at)}
+                {active.items.length > 1 ? ` · ${active.items.length} pieces` : ""}
+              </span>
+            </span>
+            <Chevron />
+          </Link>
+          <OrderSteps status={active.status} />
+        </section>
+      ) : null}
+
+      <section className="ac-section" aria-label="Recent purchases">
+        <div className="ac-section-head">
+          <h2>Recent purchases</h2>
+          {recent.length ? (
+            <Link href="/account/purchases" className="ac-more">
+              View all <Chevron />
+            </Link>
+          ) : null}
+        </div>
+        {orders === undefined && points === undefined ? (
+          <p className="ac-muted">Loading…</p>
+        ) : recent.length ? (
+          <ul className="ac-rows">
+            {recent.map((r) =>
+              "order" in r && r.order ? (
+                <li key={r.key}>
+                  <Link href={`/orders/${r.order.code}`} className="ac-row">
+                    <OrderThumb src={thumb(r.order)} />
+                    <span className="ac-row-text">
+                      <strong>Order {r.order.code}</strong>
+                      <span>
+                        Online · {day(r.order.placed_at)} · {formatINR(r.order.total_paise)}
+                      </span>
                     </span>
-                    <span>{formatINR(o.total_paise)} &rarr;</span>
+                    <StatusChip status={r.order.status} text={STATUS_TEXT[r.order.status]} />
                   </Link>
                 </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="co-small">
-              No online orders yet. <Link href="/shop">Start shopping</Link>
-            </p>
-          )}
-        </section>
+              ) : "bill" in r && r.bill ? (
+                <li key={r.key}>
+                  <Link href="/account/purchases?tab=showroom" className="ac-row">
+                    <span className="ac-thumb is-bill" aria-hidden="true">
+                      <Icon d={ICON.receipt} />
+                    </span>
+                    <span className="ac-row-text">
+                      <strong>Bill {r.bill.bill}</strong>
+                      <span>Showroom · {day(r.bill.at)}</span>
+                    </span>
+                    <span className="ac-pts">+{r.bill.points} pts</span>
+                  </Link>
+                </li>
+              ) : null,
+            )}
+          </ul>
+        ) : (
+          <div className="ac-empty">
+            <p>No purchases yet. Showroom bills on your number show here too, with the points they earned.</p>
+            <div className="ac-empty-actions">
+              <Link href="/shop" className="ac-btn">
+                Shop the collection
+              </Link>
+              <Link href="/mahib" className="ac-btn is-line">
+                Explore MAHIB
+              </Link>
+            </div>
+          </div>
+        )}
+      </section>
 
-        <WhatsAppPrefs />
-
-        <section className="ord-box">
-          <h2>Profile</h2>
-          {profile ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void saveProfile();
-              }}
-            >
-              <label className="field">
-                <span>Name</span>
-                <input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value.slice(0, 80) })} required />
-              </label>
-              {me.email_verified ? (
-                <p className="field">
-                  <span>Email</span>
-                  <span className="acc-readonly">{me.email} · used to sign in, so it can&rsquo;t be changed here</span>
-                </p>
-              ) : (
-                <label className="field">
-                  <span>Email (optional, for invoices)</span>
-                  <input type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value.slice(0, 120) })} />
-                </label>
-              )}
-              <div className="addr-actions">
-                <button className="co-btn">Save</button>
-                <button type="button" className="co-link" onClick={() => setProfile(null)}>
-                  Cancel
-                </button>
-              </div>
-            </form>
-          ) : (
-            <p className="co-small">
-              {me.name ?? "—"}
-              {me.phone ? ` · +91 ${me.phone.replace(/\D/g, "").slice(-10)}` : ""}
-              {me.email ? ` · ${me.email}` : ""}{" "}
-              <button type="button" className="co-link" onClick={() => setProfile({ name: me.name ?? "", email: me.email ?? "" })}>
-                Edit
-              </button>
-            </p>
-          )}
-        </section>
-
-        <section className="ord-box">
-          <h2>Addresses</h2>
-          {editing ? (
-            <AddressForm
-              initial={editing}
-              defaultName={me.name}
-              defaultPhone={me.phone ?? ""}
-              onSaved={() => setEditing(null)}
-              onCancel={() => setEditing(null)}
-            />
-          ) : (
-            <>
-              {me.addresses.length ? (
-                <ul className="acc-addresses">
-                  {me.addresses.map((a) => (
-                    <li key={a.id}>
-                      <span>
-                        <strong>{a.name}</strong> · {a.phone}
-                        {a.is_default ? <em> · default</em> : null}
-                        <br />
-                        {[a.line1, a.line2, a.landmark].filter(Boolean).join(", ")}, {a.city}, {a.state} {a.pincode}
-                      </span>
-                      <span className="acc-addr-actions">
-                        <button type="button" className="co-link" onClick={() => setEditing(a)}>
-                          Edit
-                        </button>
-                        <button type="button" className="co-link" onClick={() => void remove(a)}>
-                          Remove
-                        </button>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="co-small">No saved addresses yet.</p>
-              )}
-              <button type="button" className="co-link" onClick={() => setEditing({})}>
-                + Add an address
-              </button>
-            </>
-          )}
-        </section>
-        {error ? (
-          <p className="co-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <p className="co-small">
-          <Link href="/wishlist">My wishlist</Link> · <Link href="/bag">My bag</Link>
-        </p>
-      </div>
-    </main>
-  );
-}
-
-const KIND: Record<Points["history"][number]["kind"], string> = {
-  earn: "Earned",
-  take_back: "Taken back (return)",
-  use: "Used",
-  give_back: "Given back",
-  expire: "Expired",
-  adjust: "Adjusted",
-};
-
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-
-/** Loyalty points: the same balance online and at the showroom. The balance and points on the way
- * are on the member card above; this box has the rules, the next expiry and the history. */
-function PointsBox({ p }: { p: Points }) {
-  return (
-    <section className="ord-box acc-points">
-      <h2>Loyalty points</h2>
-      {p.pending ? (
-        <p className="acc-points-note">
-          Points on the way unlock after the return window{p.pending_until ? `, from ${day(p.pending_until)}` : ""}.
-        </p>
-      ) : null}
-      {p.next_expiry_at && p.next_expiry_points ? (
-        <p className="acc-points-note is-warn">
-          {p.next_expiry_points} points expire on {day(p.next_expiry_at)}. Use them before then.
-        </p>
-      ) : null}
-      <p className="co-small">
-        Earn 1 point for every {formatINR(p.earn_per_paise)} you spend, online or at the showroom. Use them at checkout
-        {p.min_bill_paise ? ` on orders from ${formatINR(p.min_bill_paise)}` : ""}
-        {p.max_share_bps ? `, for up to ${p.max_share_bps / 100}% of the order` : ""}.
-        {p.expiry_months ? ` Points last ${p.expiry_months} months.` : ""} <Link href="/policies/points">How points work</Link>
-      </p>
-      {p.history.length ? (
-        <ul className="acc-points-hist">
-          {p.history.slice(0, 12).map((h, i) => (
-            <li key={i}>
-              <span>
-                {KIND[h.kind] ?? h.kind}
-                {h.order ? ` · order ${h.order}` : h.bill ? ` · bill ${h.bill}` : ""}
-                <br />
-                <time dateTime={h.at}>{new Date(h.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time>
-              </span>
-              <span className={h.points < 0 ? "is-minus" : "is-plus"}>
-                {h.points > 0 ? "+" : ""}
-                {h.points}
-              </span>
-            </li>
-          ))}
+      <section className="ac-section" aria-label="Manage your account">
+        <h2>Manage your account</h2>
+        <ul className="ac-menu">
+          <MenuRow href="/account/rewards" icon={ICON.star} title="Rewards & points" sub="Points, what they’re worth, history" />
+          <MenuRow href="/account/addresses" icon={ICON.pin} title="Saved addresses" sub="Where we deliver your orders" />
+          <MenuRow href="/account/addresses#messages" icon={ICON.chat} title="WhatsApp messages" sub="Order updates and bag reminders" />
+          <MenuRow href="/account/profile" icon={ICON.user} title="Profile" sub="Name, mobile and email" />
+          <MenuRow href={shopWhatsApp("I need help with my account.")} icon={ICON.help} title="Help" sub="Chat with us on WhatsApp" external />
         </ul>
-      ) : null}
-    </section>
+      </section>
+
+      <SignOutButton />
+    </>
   );
 }
 
-/** Two switches: order updates on WhatsApp, and reminders about a bag left behind. */
-function WhatsAppPrefs() {
-  const [prefs, setPrefs] = useState<{ order_updates: boolean; offers: boolean } | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    api<{ order_updates: boolean; offers: boolean }>("wa-prefs")
-      .then((p) => live && setPrefs(p))
-      .catch(() => live && setPrefs(null));
-    return () => {
-      live = false;
-    };
-  }, []);
-  if (!prefs) return null;
-  const change = async (next: { order_updates: boolean; offers: boolean }) => {
-    const before = prefs;
-    setPrefs(next);
-    setSaving(true);
-    setError(null);
-    try {
-      setPrefs(await api<{ order_updates: boolean; offers: boolean }>("wa-prefs-set", next));
-    } catch (e) {
-      setPrefs(before);
-      setError((e as Error).message);
-    } finally {
-      setSaving(false);
-    }
-  };
+function MenuRow({ href, icon, title, sub, external }: { href: string; icon: ReactNode; title: string; sub: string; external?: boolean }) {
+  const inner = (
+    <>
+      <span className="ac-menu-ic">
+        <Icon d={icon} />
+      </span>
+      <span className="ac-row-text">
+        <strong>{title}</strong>
+        <span>{sub}</span>
+      </span>
+      <Chevron />
+    </>
+  );
   return (
-    <section className="ord-box acc-wa">
-      <h2>WhatsApp messages</h2>
-      <label className="acc-switch">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={prefs.order_updates}
-          disabled={saving}
-          onChange={(e) => void change({ ...prefs, order_updates: e.target.checked, offers: e.target.checked && prefs.offers })}
-        />
-        <span>
-          <strong>Order updates on WhatsApp</strong>
-          <small>Order confirmed, shipped with tracking, delivered. Off means no WhatsApp messages at all.</small>
-        </span>
-      </label>
-      <label className={`acc-switch${prefs.order_updates ? "" : " is-off"}`}>
-        <input
-          type="checkbox"
-          role="switch"
-          checked={prefs.offers}
-          disabled={saving || !prefs.order_updates}
-          onChange={(e) => void change({ ...prefs, offers: e.target.checked })}
-        />
-        <span>
-          <strong>Reminders about my bag</strong>
-          <small>A message if you leave pieces in your bag.</small>
-        </span>
-      </label>
-      <p className="co-small">You can also reply STOP on WhatsApp at any time.</p>
-      {error ? <p className="co-error">{error}</p> : null}
-    </section>
+    <li>
+      {external ? (
+        <a href={href} className="ac-row" target="_blank" rel="noopener noreferrer">
+          {inner}
+        </a>
+      ) : (
+        <Link href={href} className="ac-row">
+          {inner}
+        </Link>
+      )}
+    </li>
+  );
+}
+
+export function OrderThumb({ src }: { src: string | null }) {
+  return (
+    <span className="ac-thumb" aria-hidden="true">
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={imageUrl(src, "card") ?? ""} alt="" loading="lazy" />
+      ) : (
+        <Icon d={ICON.bag} />
+      )}
+    </span>
   );
 }

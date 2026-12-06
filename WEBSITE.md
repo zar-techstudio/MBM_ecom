@@ -271,8 +271,25 @@ newest); custom tailoring with step icons; Recently viewed.
   (tap to flip) has a QR for the showroom counter, the masked mobile and the member code; it only
   appears once the ERP sends `member_code` (section 6, item 19). The QR is drawn with
   `qrcode-generator`, loaded on the first flip.
-- **Account:** orders, loyalty points (balance, value, history), WhatsApp switches (order updates,
-  reminders about my bag), profile (an email used to sign in is read-only), addresses, sign out.
+- **Account pages** (owner's plan, 7 Dec 2026; ChatGPT's layout kept to what is real; reel rules:
+  8 / 16 / 24 spacing, 48 px buttons, no boxes in boxes, borderless lists, quick staggered entrance):
+  - `/account`: hello and initial, the member card and "My rewards", four tiles (My purchases,
+    Wishlist, My bag, Tailoring on WhatsApp), the order on its way with its steps, the latest three
+    purchases (online orders and showroom bills together), a "Manage your account" list, Sign out.
+  - `/account/rewards`: the card, the rule in one line, links into `/policies/points`
+    (sections have ids such as `#earning-points`), points summary, expiry, full history.
+  - `/account/purchases`: tabs All / Online orders / Showroom bills; orders on their way first with
+    steps; showroom bills come from the points history (bill number, date, points: the ERP sends no
+    amounts or items yet). `/orders` redirects here.
+  - `/account/addresses`: saved address cards (Default, Edit, Remove, Add new), the two WhatsApp
+    switches (`#messages`), Help (WhatsApp, call), Sign out.
+  - `/account/profile`: name, mobile (verified) and email shown plainly with Edit; points strip;
+    Privacy policy; "Delete my account" asks the shop on WhatsApp (the ERP has no delete yet).
+  - `/wishlist`: "My account" back link and category chips.
+  - Code: `src/components/account/*` (`AccountShell` frame and helpers, `account.css`),
+    `src/lib/account-data.ts` (orders and points read once and shared for a minute).
+  - Left out on purpose (not real yet): tailoring orders, measurements, showroom bill amounts and
+    items, stock levels, address labels, date of birth, password or Google sign-in.
 - After an order is placed, the ERP is asked to send the "order confirmed" WhatsApp at once.
 
 ### Loyalty and reviews

@@ -196,7 +196,7 @@ export default async function PolicyPage({ params }: PageProps<"/policies/[slug]
         <h1 className="sf-doc-title">{p.title}</h1>
         <p className="sf-doc-intro">{p.intro}</p>
         {p.sections.map((s) => (
-          <section key={s.h} className="sf-doc-section">
+          <section key={s.h} id={s.h.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="sf-doc-section">
             <h2>{s.h}</h2>
             {s.p.map((t) => (
               <p key={t}>{t}</p>

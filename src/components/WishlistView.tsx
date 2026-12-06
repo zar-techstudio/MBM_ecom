@@ -5,13 +5,17 @@ import { useState } from "react";
 import { announceAdded, shop, type SavedProduct, useShop } from "@/lib/shop-store";
 import { imageUrl, priceText } from "@/lib/site";
 import { pickable, useLive } from "@/lib/use-live";
+import "./account/account.css";
 
-/** Wishlist (saved on this device): add a piece to the bag in its size, or remove it. */
+/** Wishlist (saved on this device): add a piece to the bag in its size, or remove it; chips filter by category. */
 export function WishlistView() {
   const { wish } = useShop();
   const live = useLive(wish.map((w) => w.slug));
   const [choosing, setChoosing] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
+  const [cat, setCat] = useState<string | null>(null);
+  const cats = [...new Set(wish.map((w) => w.category).filter(Boolean))];
+  const shown = cat && cats.includes(cat) ? wish.filter((w) => w.category === cat) : wish;
 
   const add = (p: SavedProduct, size: string | null) => {
     shop.add(p, size);
@@ -25,18 +29,39 @@ export function WishlistView() {
     <main className="sf-listing">
       <section className="sf-page-head">
         <div className="container">
-          <div className="section-label">Saved on this device</div>
+          <Link href="/account" className="ac-back">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 12H5m6-6-6 6 6 6" />
+            </svg>
+            My account
+          </Link>
           <h1 className="sf-page-title">Wishlist</h1>
           <p className="sf-page-intro">
             {wish.length ? `${wish.length} saved ${wish.length === 1 ? "piece" : "pieces"}` : "Tap the heart on any piece to save it here."}
           </p>
+          {cats.length > 1 ? (
+            <div className="ac-tabs wish-tabs" role="tablist" aria-label="Show">
+              {[null, ...cats].map((c) => (
+                <button
+                  key={c ?? "all"}
+                  type="button"
+                  role="tab"
+                  aria-selected={(cat ?? null) === c}
+                  className={`ac-tab${(cat ?? null) === c ? " is-on" : ""}`}
+                  onClick={() => setCat(c)}
+                >
+                  {c ?? "All"} ({c ? wish.filter((w) => w.category === c).length : wish.length})
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
       </section>
       <section className="featured-section sf-listing-grid">
         <div className="container">
           {wish.length ? (
             <div className="pc-grid">
-              {wish.map((p) => {
+              {shown.map((p) => {
                 const l = live?.[p.slug];
                 const sizes = pickable(l);
                 const gone = live && (!l?.found || l.sold_out);
