@@ -54,8 +54,8 @@ Checked against the owner's launch checklist on the live site (crawl of all 51 s
 - **Fixed in this audit:** `www.maqdoomsbigmall.com` now redirects to `maqdoomsbigmall.com`
   (`worker.ts`); the 404 page is titled "Page not found" and is not indexed.
 - **Not set up (owner's choice):** Google Analytics / Tag Manager / Microsoft Clarity (only
-  Cloudflare's cookieless Web Analytics runs today, so no cookie banner is needed); Google Search
-  Console and Bing Webmaster Tools; uptime and error alerts for the website.
+  Cloudflare's cookieless Web Analytics runs today, so no cookie banner is needed); Bing Webmaster
+  Tools; uptime and error alerts for the website. (Google Search Console is now verified.)
 - **Still to do before launch:** the items in this section (keys, settings, clean start, policy
   approval, a full test order, real iPhone and Android).
 
@@ -86,7 +86,7 @@ Checked against the owner's launch checklist on the live site (crawl of all 51 s
    message, the invoice and the courier booking.
 5. Look at the site on a real iPhone and a real Android phone.
 6. Decide whether to hide the site from search engines until launch (it is open now).
-7. Later: Google Business profile and Search Console (product structured data is already on product
+7. Later: Google Business profile (claim started; product structured data is already on product
    pages); uptime and error alerts for the website (the ERP already has them); HSN codes per
    product for the GST invoice [ERP].
 
@@ -124,15 +124,20 @@ come first; after them the rest is work for the website session (W) and the ERP 
 4. **Google Cloud:** OAuth consent screen (name "MAQDOOM'S Big Mall", logo, home, privacy and
    terms links, domain maqdoomsbigmall.com), a Web OAuth client with the redirect link the website
    gives, then submit the branding for verification (so Google shows our name, not a Supabase
-   link). Send the client ID and secret.
+   link). **Done 7 Dec** on the shop Gmail (project `maqdooms`, branding verified and published,
+   see "Accounts" below). The client ID and secret are in the password manager, not sent in chat;
+   they go straight into the secrets when Google sign-in is built.
 5. **Razorpay:** finish KYC; live keys and the webhook secret on the ERP server.
 6. **Shiprocket:** account, pickup address, API user on the ERP server; pickup name and box size
    in the ERP.
 7. **Meta WhatsApp:** submit the remaining templates in the ERP's `docs/WHATSAPP_TEMPLATES.md`;
-   add a second admin to the Meta portfolio.
+   add a second admin to the Meta portfolio (**invite sent 7 Dec** to the shop Gmail; the owner
+   accepts with their own Facebook by 6 Jan 2027).
 8. **Sentry:** free account; send the project link (DSN).
 9. **Google Search Console** and **Google Business Profile:** verify; later send the Search
-   Console pages and queries export.
+   Console pages and queries export. Search Console: **verified** (studio owner, shop Gmail added
+   as owner 7 Dec). Business Profile: claim started on the shop Gmail, needs a video filmed at the
+   showroom (the listed landline is not in use).
 10. **Decide:** outfit-box and pay-online point rewards; welcome 100 points at sign-up or after the
     first paid bill (the ERP's rule today is after the first paid bill); whether the Counter takes
     Indian numbers only for new customers (foreign website customers can still be found);
