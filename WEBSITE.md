@@ -665,6 +665,16 @@ OTP-bombing fixes (captcha, limits, countries, sent-vs-verified alert), a 14-poi
 and uploads are all guarded), phone tests (airplane mode, biggest text, half-filled form, five fast
 taps, dark mode, swipe back, re-tap a tab, sheets, no zoom on fields, instant press) and launch
 tools (error reports, email sender, rate limits, session replays with consent).
+Second batch (17 videos, same day): "Get it by <date>" next to Add to bag (Baymard; Box Hill +7%;
+only a date we can keep); the card step in its own box with a padlock and one "Secure payment" line
+(19% leave over card trust); "You earned X points" on the order page; free-delivery progress in the
+phone's sticky bar; key facts as icons (fabric, craft, colour) and "Loved by N shoppers" (Allele);
+Blinkit-style bag (savings line, "goes well with", one-tap add); undo after removing from the bag;
+COD fewer returns to origin (WhatsApp "will you collect it?" confirmation, points for paying online
+instead of COD, risky-order flags, tracking updates; ERP); page titles rewritten from Search Console
+searches; local, image and AI-overview SEO. Not used: paywall bypass list (nothing paid behind a
+flag here; all checks are on the server), Google sign-in branding (no Google sign-in), email
+signatures, AI design patterns, GST micro-SaaS.
 
 **Ideas:** size finder, outfit builder, scratch-card welcome offer, family matching sets, gift
 cards, showroom fitting appointments, analytics with consent, `storefront_products_page` for very
