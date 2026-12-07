@@ -64,6 +64,23 @@ export function sectionPath(section: "main" | "mahib", category?: string) {
 }
 
 /**
+ * Search-engine titles for category pages, in the words shoppers search with (Search Console,
+ * Nov–Dec 2026: "pagdi design for wedding", "mojris", "indo western dress shop in hyderabad").
+ * A category not listed uses its ERP name. The page heading stays the ERP name.
+ */
+export const CATEGORY_TITLE: Record<string, string> = {
+  "mahib/outfits": "Groom Outfits & Wedding Looks",
+  "mahib/headwear": "Wedding Pagdi, Safa & Turbans",
+  "mahib/footwear": "Mojaris, Juttis & Wedding Footwear",
+  "mahib/jewellery": "Groom Jewellery & Brooches",
+  "shop/sherwanis": "Wedding Sherwanis for Men",
+  "shop/indo-western": "Indo-Western Outfits for Men",
+  "shop/bandhgala": "Bandhgala & Jodhpuri Suits",
+  "shop/kurta-pajama-set": "Kurta Pajama Sets for Men",
+  "shop/waistcoat": "Waistcoats & Nehru Jackets",
+};
+
+/**
  * Free delivery across India from this bag total (owner: ₹10,000). The bag shows progress towards it
  * before checkout; at checkout the ERP's quote (`free_delivery_from_paise`) has the final say, so
  * keep the ERP's delivery setting at the same amount (WEBSITE.md 6).
