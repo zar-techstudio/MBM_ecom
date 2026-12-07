@@ -679,6 +679,12 @@ listed with `npx wrangler secret list --name mbm-website`; keep `.env` and the W
   the code; there is no Sentry secret.
 - Artwork in `public/images`: `mall-line.svg` (showroom drawing), `marble.svg`, `drape.svg`,
   `intro.webm` / `intro.mp4`.
+- Account pages: `AccountShell` frames every page and holds `AccountNav` (the desktop menu on the
+  left); the pages are in `src/components/account/`.
+- **Customer emails (8 Dec 2026):** `emails/` holds the HTML the ERP sends, made by
+  `emails/build.mjs` (`node emails/build.mjs`; don't edit the html by hand); `emails/README.md`
+  lists each email's values. Their pictures are in `public/email/`, made by
+  `emails/pictures/make.mjs` from the site's logo files.
 
 ### 5.8 Testing notes
 - Sign-in codes in test mode: the code is shown in the ERP under Commerce → Orders → Customers &
@@ -880,6 +886,12 @@ Done: home featured for both sections (staff pick any piece; the website shows e
 ---
 
 ## 7. Ideas for later
+
+**WhatsApp messages in the email look (owner asked, 8 Dec 2026).** WhatsApp allows only text
+(bold, italic), one header picture, buttons and a footer line. Suggested: the maroon logo banner
+(1.91:1, about 800 × 418 px; the website can make it from `emails/pictures/`) as the header
+picture of the order messages (confirmed, dispatched, delivered). It means editing those approved
+templates (Meta reviews them again) and an ERP change to send the picture. Not started.
 
 **Principles** (from Amazon, Myntra, Flipkart, Blinkit, Zepto): browse freely, sign in only to
 pay; the phone number is the identity, the same customer as at the showroom; fewest steps to pay;
