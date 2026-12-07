@@ -60,6 +60,13 @@ const I = {
   ),
 };
 
+/** The MRP to cross out beside a price: only for a piece sold at one price in every size (as on the cards). */
+function mrpOf(l: Live | undefined, unit: number) {
+  const mrp = l?.mrp_paise;
+  const one = new Set(l?.sizes.map((s) => s.price_paise)).size === 1;
+  return mrp && one && mrp > unit ? mrp : null;
+}
+
 /** Why a line can't be ordered as it is, or null when it's fine. */
 function problem(line: BagLine, l: Live | undefined) {
   if (!l) return null;
@@ -106,6 +113,17 @@ export function BagView({
   const [removed, setRemoved] = useState<{ line: BagLine; index: number } | null>(null);
   const undoTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(undoTimer.current), []);
+  // The phone "To pay" bar shows while the summary's checkout button is out of sight.
+  const goRef = useRef<HTMLAnchorElement>(null);
+  const [goSeen, setGoSeen] = useState(true);
+  const filled = bag.length > 0;
+  useEffect(() => {
+    const el = goRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setGoSeen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [filled]);
   const removeLine = (line: BagLine) => {
     const index = bag.findIndex((l) => l.slug === line.slug && l.size === line.size);
     shop.remove(line.slug, line.size);
@@ -145,9 +163,8 @@ export function BagView({
   const blocked = rows.some((r) => r.issue);
   // "You save ₹X" against the MRP, only for pieces sold at one price in every size (as on the cards).
   const saved = okRows.reduce((n, r) => {
-    const mrp = r.l?.mrp_paise;
-    const one = new Set(r.l?.sizes.map((s) => s.price_paise)).size === 1;
-    return mrp && one && r.unit != null && mrp > r.unit ? n + (mrp - r.unit) * r.line.qty : n;
+    const mrp = r.unit != null ? mrpOf(r.l, r.unit) : null;
+    return mrp ? n + (mrp - r.unit!) * r.line.qty : n;
   }, 0);
 
   // Save sizes that were picked automatically (only one left), so checkout orders the right one.
@@ -207,6 +224,7 @@ export function BagView({
 
   const count = bag.reduce((n, l) => n + l.qty, 0);
   const off = !ready || blocked || !items;
+  const payBar = !goSeen;
   return (
     <main className="sf-bag bx">
       <div className="container bx-wrap">
@@ -218,10 +236,16 @@ export function BagView({
             Continue Shopping {I.arrow}
           </Link>
         </div>
+        {/* What the shopper saves, first thing on the page (owner's Zepto reference, 7 Dec 2026). */}
+        {ready && saved > 0 ? (
+          <p className="bx-saved-top" role="status">
+            You save <b>{formatINR(saved)}</b> on this order
+          </p>
+        ) : null}
         {undo}
         <div className="bx-grid">
           <ul className="bx-lines">
-            {rows.map(({ line, sizes, size, unit, issue }) => (
+            {rows.map(({ line, l, sizes, size, unit, issue }) => (
               <li key={`${line.slug}-${line.size ?? ""}`} className={`bx-line${issue ? " has-issue" : ""}`}>
                 <Link href={`/product/${line.slug}`} className="bx-line-img">
                   {line.thumbnail ? (
@@ -234,7 +258,10 @@ export function BagView({
                   <Link href={`/product/${line.slug}`} className="bx-line-name">
                     {line.title}
                   </Link>
-                  <span className="bx-line-price">{unit != null ? formatINR(unit * line.qty) : ""}</span>
+                  <span className="bx-line-price">
+                    {unit != null ? formatINR(unit * line.qty) : ""}
+                    {unit != null && mrpOf(l, unit) ? <s className="bx-line-mrp">{formatINR(mrpOf(l, unit)! * line.qty)}</s> : null}
+                  </span>
                   {/* Size and quantity on the left; Save for later and Remove beside them on the right. */}
                   <div className="bx-ctl">
                     {sizes.some((s) => s.size) ? (
@@ -277,6 +304,9 @@ export function BagView({
                 </div>
               </li>
             ))}
+            <li className="bx-forgot">
+              Forgot something? <Link href={browseHref}>Add more pieces</Link>
+            </li>
           </ul>
 
           <div className="bx-side">
@@ -299,13 +329,13 @@ export function BagView({
               </div>
               {ready && saved > 0 ? (
                 <p className="bx-saved">
-                  You save <b>{formatINR(saved)}</b> on MRP
+                  You save <b>{formatINR(saved)}</b> on MRP (was {formatINR(subtotal + saved)})
                 </p>
               ) : null}
               {ready ? <EarnPoints amountPaise={subtotal} rules={points} what="on this order" /> : null}
               {ready ? <OutfitBox categories={okRows.map((r) => r.line.category)} rules={points as (PointsRules & PointsExtras) | null} /> : null}
               {ready && deliveryReady && items ? <DeliveryCheck compact /> : null}
-              <Link href="/checkout" className={`bx-btn is-block${off ? " is-off" : ""}`} aria-disabled={off}>
+              <Link ref={goRef} href="/checkout" className={`bx-btn is-block${off ? " is-off" : ""}`} aria-disabled={off}>
                 {I.lock}
                 {blocked ? "Fix your bag to continue" : "Proceed to Checkout"} {I.arrow}
               </Link>
@@ -334,6 +364,19 @@ export function BagView({
         </div>
         <CompleteYourLook looks={looks} inBag={bag.map((l) => l.slug)} suggest={suggest} href={browseHref} />
       </div>
+      {/* Phones: the amount and the way on stay at the bottom while the summary's button is out of
+          sight (owner's Zepto reference, 7 Dec 2026); CSS shows it on phones only. */}
+      {payBar ? (
+        <div className="bx-paybar" role="region" aria-label="To pay">
+          <span className="bx-paybar-sum">
+            <small>To pay</small>
+            <b>{ready ? formatINR(subtotal) : "…"}</b>
+          </span>
+          <Link href="/checkout" className={`bx-paybar-go${off ? " is-off" : ""}`} aria-disabled={off}>
+            {blocked ? "Fix your bag" : "Checkout"} {I.arrow}
+          </Link>
+        </div>
+      ) : null}
     </main>
   );
 }

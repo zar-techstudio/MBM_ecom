@@ -391,6 +391,13 @@ newest); custom tailoring with step icons; Recently viewed.
   "Removed … Undo" bar at the bottom for 6 seconds (`shop.restore` puts the line back where it was).
   "You save ₹X on MRP" under the total when pieces have an MRP above their price (only pieces with
   one price in every size, as on the cards; `/api/products` now sends `mrp_paise`) (7 Dec 2026).
+  From the owner's references (Zepto bag and a form example, 7 Dec 2026; ideas only, the shop keeps
+  its own look): "You save ₹X on this order" at the top, the MRP crossed out beside each line's
+  price, "Forgot something? Add more pieces" under the lines, and on phones a "To pay ₹X ·
+  Checkout" bar fixed at the bottom while the summary's button is out of sight (the WhatsApp
+  button and the Undo bar move above it). Checkout has the same bar with the Pay / Place order
+  button once an address is chosen. The address form shows a short example under Mobile, House,
+  Landmark and PIN code.
 - **Sign-in (7 Dec 2026):** a mobile number or an email and a one-time code; WhatsApp for a mobile,
   email for an email (only when the ERP offers it). **No SMS** (owner), even if the ERP offers it.
   A country picker sits in front of the number, with the countries the ERP lists (India first);

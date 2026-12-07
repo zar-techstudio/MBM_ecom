@@ -94,11 +94,13 @@ export function AddressForm({
         </label>
         <label className="field">
           <span>Mobile</span>
+          <small className="field-hint">10 digits, for the courier</small>
           <input value={a.phone} onChange={set("phone")} type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={15} />
         </label>
       </div>
       <label className="field">
         <span>House / flat, street</span>
+        <small className="field-hint">e.g. 22-7-176, Moghalpura</small>
         <input value={a.line1} onChange={set("line1")} autoComplete="address-line1" required maxLength={120} />
       </label>
       <label className="field">
@@ -107,6 +109,7 @@ export function AddressForm({
       </label>
       <label className="field">
         <span>Landmark (optional)</span>
+        <small className="field-hint">e.g. near Charminar</small>
         <input value={a.landmark ?? ""} onChange={set("landmark")} maxLength={80} />
       </label>
       <div className="field-row field-row-3">
@@ -124,6 +127,7 @@ export function AddressForm({
         </label>
         <label className="field">
           <span>PIN code</span>
+          <small className="field-hint">6 digits</small>
           <input
             value={a.pincode}
             onChange={(e) => change((x) => ({ ...x, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) }))}

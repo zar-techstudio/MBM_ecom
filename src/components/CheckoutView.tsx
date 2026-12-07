@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, signOut, useAccount, type Order, type Quote } from "@/lib/account";
 import type { PointsRules } from "@/lib/catalogue";
 import type { BonusExtras, PointsExtras } from "@/lib/extras";
@@ -107,6 +107,19 @@ export function CheckoutView({ points = null }: { points?: PointsRules | null })
       setPlacing(false);
     }
   };
+
+  // Phones: a "To pay" bar with the Pay button while the summary's own button is out of sight.
+  const placeRef = useRef<HTMLButtonElement>(null);
+  const [placeSeen, setPlaceSeen] = useState(true);
+  const filled = bag.length > 0;
+  useEffect(() => {
+    const el = placeRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setPlaceSeen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [filled]);
+  const payLabel = placing ? "Placing your order…" : pay === "cod" ? "Place order" : `Pay ${q ? rupees(q.total_paise) : ""}`;
 
   if (!bag.length)
     return (
@@ -429,8 +442,8 @@ export function CheckoutView({ points = null }: { points?: PointsRules | null })
           ) : null}
           {quoteError ? <p className="co-error">{quoteError}</p> : null}
 
-          <button type="button" className="co-btn co-place" disabled={!canPlace} onClick={() => void place()}>
-            {placing ? "Placing your order…" : pay === "cod" ? "Place order" : `Pay ${q ? rupees(q.total_paise) : ""}`}
+          <button ref={placeRef} type="button" className="co-btn co-place" disabled={!canPlace} onClick={() => void place()}>
+            {payLabel}
           </button>
           {error ? (
             <p className="co-error" role="alert">
@@ -466,6 +479,17 @@ export function CheckoutView({ points = null }: { points?: PointsRules | null })
           </p>
         </aside>
       </div>
+      {phoneOk && address && !placeSeen ? (
+        <div className="bx-paybar" role="region" aria-label="To pay">
+          <span className="bx-paybar-sum">
+            <small>To pay</small>
+            <b>{q ? rupees(q.total_paise) : "…"}</b>
+          </span>
+          <button type="button" className="bx-paybar-go" disabled={!canPlace} onClick={() => void place()}>
+            {payLabel}
+          </button>
+        </div>
+      ) : null}
     </main>
   );
 }

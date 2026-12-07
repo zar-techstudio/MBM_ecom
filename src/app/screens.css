@@ -1284,3 +1284,41 @@ html.has-tabbar #siteFooter .sf-footer-copy { padding-bottom: 1rem !important; }
 /* Turnstile (sign-in): takes no room unless Cloudflare asks the visitor to tick a box */
 .signin-human:not(:empty) { margin-top: 12px; }
 .signin-human iframe { max-width: 100%; }
+
+/* Bag improvements from the owner's references (Zepto, 7 Dec 2026), in the shop's own look:
+ * the saving first, the MRP crossed out beside each price, "Forgot something?", and on phones a
+ * "To pay" bar at the bottom while the summary's button is out of sight. */
+.bx-saved-top { margin: -0.4rem 0 1rem; padding: 0.55rem 0.9rem; border-radius: 8px; background: #eef5ec; color: #2f6b3a; font-size: 0.92rem; text-align: center; }
+.bx-saved-top b { font-weight: 700; }
+.bx-line-mrp { margin-left: 0.5rem; font-family: var(--font-sans, inherit); font-size: 0.82em; font-weight: 400; color: var(--text-muted, #8a8178); }
+.bx-forgot { padding: 0.9rem 0.25rem 0.2rem; list-style: none; text-align: center; font-size: 0.92rem; color: var(--text-secondary); }
+.bx-forgot a { margin-left: 0.25rem; color: var(--sx-maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.bx-paybar { display: none; }
+@media (max-width: 899px) {
+  .bx-paybar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+    display: flex; align-items: center; gap: 0.9rem;
+    padding: 0.65rem 16px calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--sx-line); background: #fffdf9; box-shadow: 0 -6px 18px rgba(43, 20, 23, 0.08);
+    animation: bx-paybar-in 0.2s ease-out;
+  }
+  .bx-paybar-sum { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  .bx-paybar-sum small { font-size: 0.75rem; color: var(--text-secondary); }
+  .bx-paybar-sum b { font-family: var(--font-serif-editorial); font-size: 1.45rem; font-weight: 700; color: var(--sx-ink); white-space: nowrap; }
+  .bx-paybar-go {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 50px; padding: 0 1rem;
+    border-radius: 8px; background: var(--sx-maroon); color: #fff; font-family: var(--font-serif-editorial); font-size: 1.15rem; font-weight: 700; text-decoration: none;
+  }
+  .bx-paybar-go .bx-arrow { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .bx-paybar-go.is-off { opacity: 0.45; pointer-events: none; }
+  /* the WhatsApp button and the "Removed … Undo" bar sit above it */
+  html:has(.bx-paybar) .wa-float { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.bx-paybar) .bx-undo { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+@keyframes bx-paybar-in { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .bx-paybar { animation: none; } }
+.bx-paybar-go:is(button) { border: 0; cursor: pointer; font: inherit; font-family: var(--font-serif-editorial); font-size: 1.15rem; font-weight: 700; }
+.bx-paybar-go:disabled { opacity: 0.45; cursor: default; }
+/* Address form: a short example under a label where the format matters (owner's form reference, 7 Dec 2026). */
+.field > .field-hint { margin-top: -0.2rem; font-size: 0.74rem; font-weight: 400; letter-spacing: 0; color: var(--text-muted, #8a8178); }
+.field-row { align-items: end; }
