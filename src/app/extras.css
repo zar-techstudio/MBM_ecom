@@ -84,3 +84,13 @@
 @keyframes wc-rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
 @keyframes wc-pop { 0% { transform: scale(0.7); } 70% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .wc-back, .wc, .wc-prize.is-revealed .wc-prize-in strong { animation: none; } }
+
+/* ---------- Large phone text (tests at 130% text, 7 Dec 2026) ---------- */
+/* Home section heads: with large text the title takes two lines and "View All" stays on screen;
+   at normal sizes the title still fits on one line, as before. */
+.home .featured-heading-wrap { flex: 1 1 auto; min-width: 0; }
+.home .featured-title { white-space: normal; }
+.home .view-all-link { flex: none; }
+/* Footer hours: wrap only when they don't fit (screens.css keeps them on one line). */
+#siteFooter .sf-footer-hours { max-width: 100%; min-width: 0; }
+#siteFooter .sf-footer-hours > span { white-space: normal; min-width: 0; }

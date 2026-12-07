@@ -173,7 +173,10 @@ come first; after them the rest is work for the website session (W) and the ERP 
 
 **W: website session (after the owner's steps)**
 1. Phone fixes: **done 7 Dec** (light only, address draft kept, tap a tab for the top, instant
-   press, undo in the bag, offline page). Still to do: big-text and sheet tests with screenshots.
+   press, undo in the bag, offline page). Big-text (130%) and sheet tests done 7 Dec at 390 and
+   340 px: size guide, Added sheet and menu fine; fixed the home "View All" running off a 340 px
+   screen (the title now takes two lines there) and the footer hours. Left as designed: at 130%
+   text the footer's one-line links ("Maqdoom's", "Contact") touch.
 2. Sign-in: ~~country picker for the mobile; hide SMS~~ (**done 7 Dec**); Turnstile on "Send code";
    "Continue with Google" (**website side built 7 Dec**, hidden until the ERP offers it: section 6,
    item 26, plus the two Google secrets on the Worker); password sign-in, set and forgot password.
