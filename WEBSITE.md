@@ -196,7 +196,12 @@ come first; after them the rest is work for the website session (W) and the ERP 
 7. Size finder (works now with the general charts), "Get it by <date>", key facts, "Loved by N
    shoppers", the outfit box and pay-online bonus points: **built 7 Dec**; each shows once the ERP
    sends its data (section 6, items 3, 5, 21–25).
-8. Page titles from Search Console; PostHog with a consent banner if the owner says yes.
+8. ~~Page titles from Search Console~~ **done 8 Dec** (live, version 45bcb6b1): category titles in
+   shoppers' words (`CATEGORY_TITLE` in `site.ts`: wedding pagdi and safa, mojaris, indo-western…),
+   and the home story's 1895 line now says older customers remember us from the old city (for
+   people searching the shop's old name; the old name itself belongs to another shop now, so it is
+   not used anywhere on the site). PostHog with a consent banner: owner said yes, built switched off
+   until launch day (next).
 9. Full test order with the owner, real phones, then deploy (owner approves).
 
 ### Accounts (7 Dec 2026)
