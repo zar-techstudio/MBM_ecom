@@ -13,6 +13,9 @@ import { Stars } from "@/components/Stars";
 import { PhotoActions } from "@/components/PhotoActions";
 import { ProductRail } from "@/components/ProductRail";
 import { RecentlyViewed, TrackView } from "@/components/RecentlyViewed";
+import { KeyFacts, LovedBy } from "@/components/KeyFacts";
+import type { ProductExtras } from "@/lib/extras";
+import { deliveryCheckReady } from "@/lib/extras-server";
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -32,12 +35,13 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
   const { slug } = await params;
-  const [product, settings, mahibLooks, mainLooks, reviews] = await Promise.all([
+  const [product, settings, mahibLooks, mainLooks, reviews, deliveryReady] = await Promise.all([
     getProduct(slug),
     getSettings(),
     getLooks("mahib"),
     getLooks("main"),
     getReviews(slug),
+    deliveryCheckReady(),
   ]);
   if (!product) notFound();
   // "More like this": every in-stock piece scored against this one (same category, similar
@@ -51,6 +55,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const paths = product.thumbnail ? [product.thumbnail, ...product.images.filter((i) => i !== product.thumbnail)] : product.images;
   const images = paths.map((p) => ({ large: imageUrl(p, "large")!, card: imageUrl(p, "card")! }));
   const section = product.category.section;
+  // Keys the ERP may send (src/lib/extras.ts); each part shows only when it does.
+  const extra = product as Product & ProductExtras;
   const panel = (p: Product, checking = false) => (
     <OrderPanel
       title={p.title}
@@ -63,6 +69,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       points={settings.points ?? null}
       checking={checking}
       card={p}
+      sizeChart={(p as Product & ProductExtras).size_chart ?? extra.size_chart ?? null}
+      deliveryReady={deliveryReady}
     />
   );
 
@@ -85,9 +93,11 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                 </span>
               </a>
             ) : null}
+            <LovedBy count={extra.loved_by} />
             <Suspense fallback={panel(product, true)}>
               <LivePanel slug={product.slug} render={panel} />
             </Suspense>
+            <KeyFacts facts={extra.facts} />
             <div className="sf-sections">
               {product.highlights?.length ? (
                 <details open>

@@ -180,13 +180,14 @@ come first; after them the rest is work for the website session (W) and the ERP 
 3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP.
 4. Sentry error reports.
 5. Points: points in rupees at checkout and "You earn X points" on the order page **done 7 Dec**.
-   Scratch card that reveals the welcome points waits for the owner's choice on when the 100 come. ~~Silver and Gold tiers~~ **done 7 Dec**: level and progress on the
+   Welcome scratch card for first-time shoppers **built 7 Dec** (shows once the ERP sends item 23). ~~Silver and Gold tiers~~ **done 7 Dec**: level and progress on the
    account and rewards pages, the level on the member card, "Earn X points" times the level, "New for
    Gold" on the account page, "Gold first" on cards and the product page, the rules on `/policies/points`.
 6. Checkout and bag: padlock payment box and "You save ₹X" **done 7 Dec** (one-tap add and the
    free-delivery bar were already there).
-7. Once the ERP sends them: size finder, "Get it by <date>", key facts and "Loved by N shoppers",
-   the outfit box with points.
+7. Size finder (works now with the general charts), "Get it by <date>", key facts, "Loved by N
+   shoppers", the outfit box and pay-online bonus points: **built 7 Dec**; each shows once the ERP
+   sends its data (section 6, items 3, 5, 21–25).
 8. Page titles from Search Console; PostHog with a consent banner if the owner says yes.
 9. Full test order with the owner, real phones, then deploy (owner approves).
 
@@ -409,6 +410,28 @@ newest); custom tailoring with step icons; Recently viewed.
   order (worth ₹Y). They can be used 7 days after delivery." Worked out with the ERP's points rule
   on what was paid for the pieces (delivery earns nothing), like "Earn X points" in the bag; the
   ERP adds the real points.
+- **Built 7 Dec 2026, waiting for the ERP's data** (`src/lib/extras.ts` lists every key; each part
+  shows nothing until the ERP sends it; checked at 390 and 340 px with sample data):
+  - **Size finder** (`SizeGuide`, button "Find my size"): one measurement (chest, waist, foot or
+    head) and Regular or Relaxed fit → "Your size: 40 (L)" with the reason, the row lit up in the
+    chart, and "Choose size 40" when this piece has it (else "sold out in this piece" and WhatsApp).
+    Uses the ERP's `size_chart` when sent (item 3), otherwise the general charts, so it works today.
+  - **Delivery date** (`DeliveryCheck`, product page under the buttons and bag summary): PIN code →
+    "Get it Fri, 11 Dec – Sat, 12 Dec", COD or not, or "can't deliver here". Through
+    `GET /api/delivery` (30 checks per device per 10 minutes) to `storefront_delivery_check`
+    (item 5). The PIN is remembered on the device. The box appears only once that ERP function
+    exists (`deliveryCheckReady()` asks at most once a minute).
+  - **Key facts** (`KeyFacts`, item 21): up to six icon tiles (Fabric, Craft, Colour, Occasion…)
+    under the buy box. **Loved by N shoppers** (`LovedBy`, item 22) under the title, from 5.
+  - **Outfit box** (`OutfitBox`, bag summary, item 24): "Build an outfit box: add a piece from
+    another category to earn 150 bonus points", with a progress bar; green when complete.
+    **Pay online bonus** (item 25): "+50 bonus points" beside "Pay online"; the quote's
+    `bonus_points` lines under the total; the order page adds them to "You earn X points".
+  - **Welcome scratch card** (`WelcomeCard` in the layout, item 23): a guest sees it once per
+    device after 6 seconds of browsing (not on checkout, orders, reviews or policies): rub the gold
+    (or "tap to reveal") → "100 points worth ₹100" and "Join now". A new member whose
+    `storefront_me.welcome.seen` is false sees it once; revealing it calls `POST /api/welcome` →
+    `storefront_welcome_seen`, so it never comes back on another device.
 - **Orders:** status in plain words, progress, tracking, Pay now while awaiting payment, cancel
   before packing, Buy again, printable GST invoice once shipped. `/orders` opens the list.
 - **Member card** (`LoyaltyCard`, top of the account page; owner's design, 7 Dec 2026): a green card
@@ -668,13 +691,18 @@ the existing storefront functions (same names and arguments).
    under the Consumer Protection Act and against the Legal Metrology rules.
 2. **Colour variants:** `storefront_product` gets `variants: [{ slug, colour, thumbnail, sold_out }]`.
    Website: "Colour: Tan" with photo swatches.
-3. **Size chart per category (or product):** `size_chart: { unit, columns, rows, note }` on
-   `storefront_product`. Website: the Size guide shows it instead of the general guide.
+3. **Size chart per category (or product):** `size_chart: { measure: "chest" | "waist" | "foot" |
+   "head", unit: "in" | "cm", rows: [{ size: "40", label: "L" | null, from: 39, to: 40 }], note }` on
+   `storefront_product` (the product's own chart, else its category's; null when neither). `size`
+   must match the product's size names. **Website built (7 Dec 2026):** the size finder and chart
+   use it instead of the general chart.
 4. **Fit details:** `fit: { model_height, model_size, fit, fabric, care }`. Website: a "Size & fit"
    line and a row in Details.
-5. **Delivery date by PIN code (Shiprocket):** `storefront_delivery_check(p_pincode, p_slug?)` →
-   `{ deliverable, cod, estimate_from, estimate_to }`. Website: "Deliver to 500002 · by Thu" on the
-   product page and bag.
+5. **Delivery date by PIN code (Shiprocket):** `storefront_delivery_check(p_pincode text, p_slug
+   text default null)` → `{ deliverable, cod, estimate_from: "YYYY-MM-DD", estimate_to:
+   "YYYY-MM-DD", message }`, callable with the public key (no sign-in), dates that include packing
+   time and Sundays/holidays off, cached per PIN for a few hours so shoppers don't run up courier
+   calls. **Website built (7 Dec 2026):** the box appears by itself once the function exists.
 6. **Review tags:** `storefront_reviews` gets `breakdown: {5: n, …}` and `aspects: [{ name, average }]`.
    Website: star bars and aspect chips.
 7. **Questions and answers** (later): shoppers ask, staff answer in the ERP, answers show publicly.
@@ -776,6 +804,28 @@ the existing storefront functions (same names and arguments).
      on the bill.
    - **Rule:** scanning only adds points. Using points at the counter still needs the one-time code
      sent to the customer's phone, so a shared screenshot of the card can't spend points.
+21. **Key facts (7 Dec 2026):** `facts: [{ kind, label, value }]` on `storefront_product`, kind one
+   of `fabric, craft, colour, occasion, fit, care, origin, work`; at most six; staff enter them in
+   the product editor (AI may suggest, a person confirms). Website built.
+22. **Loved by (7 Dec 2026):** `loved_by` on `storefront_product`: how many different customers
+   bought it (online or showroom) or saved it to a wishlist; a real count, never padded. Website
+   shows it from 5.
+23. **Welcome points and the scratch card (owner, 7 Dec 2026: the card is for first-time users).**
+   - `storefront_settings.points` adds `welcome_points` (100) and `welcome_when` (`"sign_up"` or
+     `"first_order"`; today's ERP rule is after the first paid bill, so `"first_order"` unless the
+     owner changes it).
+   - `storefront_me` adds `welcome: { points, status: "added" | "on_first_order", seen }` for a
+     member who got (or will get) the welcome points; null for older customers.
+   - New `storefront_welcome_seen(p_session)` sets `seen` (returns `{ ok: true }`).
+   Website built: guests see the card once per device; members once ever.
+24. **Outfit box bonus (7 Dec 2026; amounts are the owner's choice):** `storefront_settings.points`
+   adds `outfit_box: { pieces: 3, points: 150 }` (pieces from that many different categories in one
+   order); the quote and the order add `bonus_points: [{ kind: "outfit_box", points, label }]`, and
+   the ERP credits them with the order's points (same pending period, taken back if the order is
+   returned so it no longer qualifies). Website built.
+25. **Pay-online bonus (7 Dec 2026; amount is the owner's choice):** `storefront_settings.points`
+   adds `pay_online_points` (e.g. 50); the quote and order add `{ kind: "pay_online", points,
+   label: "Paying online" }` to `bonus_points` when the method is online. Website built.
 26. **Google sign-in (owner, 7 Dec 2026; launch plan E3).** The website side is built and hidden.
    - **ERP:** `POST /api/shop/google` with the shop key (`x-shop-key`, as `/api/shop/otp`), body
      `{ email, google_id, name }` (the email already checked as verified by Google on the website's

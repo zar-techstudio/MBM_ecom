@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, STATUS_TEXT, api, useAccount, type Order } from "@/lib/account";
 import type { PointsRules } from "@/lib/catalogue";
+import type { BonusExtras } from "@/lib/extras";
 import { openRazorpay, type PayInfo } from "@/lib/razorpay";
 import { shop, toSaved } from "@/lib/shop-store";
 import { formatINR, imageUrl } from "@/lib/site";
@@ -116,7 +117,9 @@ export function OrderView({ code, points = null }: { code: string; points?: Poin
   const fresh = params.get("new") === "1" || params.get("check") === "1";
   // "You earn X points" (reels, 7 Dec 2026): worked out from the ERP's rule on what was paid for the
   // pieces (delivery earns nothing); the ERP adds the real points, usable 7 days after delivery.
-  const earned = EARNS.includes(order.status) ? pointsFor(order.subtotal_paise - order.discount_paise, points) : 0;
+  // Bonus points the ERP put on the order (outfit box, paying online) are added to the line.
+  const bonus = ((order as Order & BonusExtras).bonus_points ?? []).reduce((n, b) => n + (b.points || 0), 0);
+  const earned = EARNS.includes(order.status) ? pointsFor(order.subtotal_paise - order.discount_paise, points) + bonus : 0;
 
   return (
     <main className="co">

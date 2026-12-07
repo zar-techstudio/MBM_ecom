@@ -7,6 +7,9 @@ import { AddedSheet } from "@/components/AddedSheet";
 import { TabBar } from "@/components/TabBar";
 import { IntroSplash } from "@/components/IntroSplash";
 import { OfflineReady } from "@/components/OfflineReady";
+import { WelcomeCard, type Welcome } from "@/components/WelcomeCard";
+import { getSettings } from "@/lib/catalogue";
+import type { PointsExtras } from "@/lib/extras";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./design.css";
 import "./globals.css";
@@ -15,6 +18,7 @@ import "./shop.css";
 import "./home.css";
 import "./screens.css";
 import "./motion.css";
+import "./extras.css";
 
 const cinzel = Cinzel({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-cinzel" });
 const cormorant = Cormorant_Garamond({
@@ -47,7 +51,15 @@ export const metadata: Metadata = {
  * mode) from inverting its colours, which turned maroon and gold muddy (phone tests, 7 Dec 2026). */
 export const viewport: Viewport = { colorScheme: "only light", themeColor: "#FDFBF7" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/** The welcome-points rule for the scratch card, once the ERP sends it (null until then). */
+async function welcomeRule(): Promise<Welcome | null> {
+  const p = (await getSettings().catch(() => null))?.points as (NonNullable<Awaited<ReturnType<typeof getSettings>>["points"]> & PointsExtras) | null | undefined;
+  if (!p?.enabled || !p.welcome_points || p.welcome_points <= 0) return null;
+  return { points: p.welcome_points, pointValuePaise: p.point_value_paise ?? null, when: p.welcome_when === "sign_up" ? "sign_up" : "first_order" };
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const welcome = await welcomeRule();
   return (
     // data-scroll-behavior: page changes jump straight to the top instead of smooth-scrolling there
     <html lang="en" data-scroll-behavior="smooth" className={`${cinzel.variable} ${cormorant.variable} ${jakarta.variable}`}>
@@ -64,6 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AddedSheet />
         <TabBar />
         <OfflineReady />
+        <WelcomeCard welcome={welcome} />
       </body>
     </html>
   );

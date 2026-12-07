@@ -6,7 +6,10 @@ import type { Look, PointsRules, ProductCard } from "@/lib/catalogue";
 import { shop, useShop, type BagLine } from "@/lib/shop-store";
 import { FREE_DELIVERY_FROM_PAISE, formatINR, imageUrl, priceText, whatsappLink } from "@/lib/site";
 import { pickable, priceOf, useLive, type Live } from "@/lib/use-live";
+import { DeliveryCheck } from "./DeliveryCheck";
 import { EarnPoints } from "./EarnPoints";
+import { OutfitBox } from "./OutfitBox";
+import type { PointsExtras } from "@/lib/extras";
 import { AddToBag } from "./ProductCard";
 import { recommend } from "@/lib/recommend";
 import { RecentlyViewed } from "./RecentlyViewed";
@@ -81,6 +84,7 @@ export function BagView({
   suggest = [],
   browseHref = "/mahib",
   points = null,
+  deliveryReady = false,
 }: {
   whatsappNumber: string;
   siteUrl: string;
@@ -91,6 +95,8 @@ export function BagView({
   browseHref?: string;
   /** Points rules from the ERP, for "Earn X points on this order". */
   points?: PointsRules | null;
+  /** True once the ERP can estimate delivery dates by PIN code. */
+  deliveryReady?: boolean;
 }) {
   const { bag } = useShop();
   const live = useLive(bag.map((l) => l.slug));
@@ -297,6 +303,8 @@ export function BagView({
                 </p>
               ) : null}
               {ready ? <EarnPoints amountPaise={subtotal} rules={points} what="on this order" /> : null}
+              {ready ? <OutfitBox categories={okRows.map((r) => r.line.category)} rules={points as (PointsRules & PointsExtras) | null} /> : null}
+              {ready && deliveryReady && items ? <DeliveryCheck compact /> : null}
               <Link href="/checkout" className={`bx-btn is-block${off ? " is-off" : ""}`} aria-disabled={off}>
                 {I.lock}
                 {blocked ? "Fix your bag to continue" : "Proceed to Checkout"} {I.arrow}

@@ -1,0 +1,86 @@
+/* Parts that show once the ERP sends their data (src/lib/extras.ts): size finder, delivery date,
+ * key facts, "Loved by", outfit box, bonus points, welcome scratch card. 7 Dec 2026. */
+
+/* ---------- Size finder (SizeGuide) ---------- */
+.sf-finder { margin: 0 0 1.1rem; padding: 0.9rem 1rem 1rem; border: 1px solid rgba(160, 117, 58, 0.35); border-radius: 8px; background: #fbf6ea; }
+.sf-finder-title { margin: 0 0 0.6rem; font-family: var(--font-serif-editorial); font-size: 1.25rem; font-weight: 700; color: #6e1f2a; }
+.sf-finder-field { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.9rem; color: var(--text-secondary); }
+.sf-finder-field input { width: 6.5rem; min-height: 44px; padding: 0 0.7rem; border: 1px solid var(--color-taupe-light, #d9cfc0); border-radius: 6px; background: #fff; font: inherit; font-size: 16px; color: var(--color-espresso); }
+.sf-finder-field input:focus { outline: 2px solid #c9a35c; outline-offset: 1px; }
+.sf-finder-fit { display: flex; gap: 0.5rem; margin-top: 0.7rem; }
+.sf-finder-fit button { flex: 1; min-height: 40px; border: 1px solid var(--color-taupe-light, #d9cfc0); border-radius: 6px; background: #fff; font: inherit; font-size: 0.86rem; color: var(--text-secondary); cursor: pointer; }
+.sf-finder-fit button.is-on { border-color: #6e1f2a; background: #6e1f2a; color: #fff; }
+.sf-finder-how { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--text-muted, #8a8178); }
+.sf-finder-result { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid rgba(160, 117, 58, 0.3); font-size: 0.88rem; line-height: 1.5; color: var(--text-secondary); }
+.sf-finder-result p { margin: 0 0 0.4rem; }
+.sf-finder-size { font-size: 1.05rem; color: var(--color-espresso); }
+.sf-finder-size strong { font-size: 1.35rem; color: #6e1f2a; }
+.sf-finder-pick { width: 100%; margin-top: 0.3rem; }
+.sf-finder-out a { color: #6e1f2a; }
+.sg-table tr.is-match td { background: #fbf0d6; font-weight: 700; }
+
+/* ---------- Delivery date (DeliveryCheck) ---------- */
+.dlv { display: flex; gap: 0.7rem; align-items: flex-start; margin: 1rem 0 0.25rem; padding: 0.8rem 0.9rem; border: 1px solid var(--color-taupe-light, #e3d9ca); border-radius: 8px; background: #fff; }
+.dlv.is-compact { margin: 0.2rem 0 1rem; }
+.dlv-icon { flex: none; width: 22px; height: 22px; margin-top: 0.15rem; fill: none; stroke: #a0753a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dlv-form, .dlv-answer { flex: 1; min-width: 0; }
+.dlv-label { display: block; margin-bottom: 0.4rem; font-size: 0.82rem; font-weight: 600; color: var(--color-espresso); }
+.dlv-row { display: flex; gap: 0.5rem; }
+.dlv-row input { flex: 1; min-width: 0; min-height: 42px; padding: 0 0.7rem; border: 1px solid var(--color-taupe-light, #d9cfc0); border-radius: 6px; font: inherit; font-size: 16px; letter-spacing: 0.08em; }
+.dlv-row button { flex: none; min-height: 42px; padding: 0 1rem; border: 1px solid #6e1f2a; border-radius: 6px; background: #fff; color: #6e1f2a; font: inherit; font-weight: 600; cursor: pointer; }
+.dlv-row button:disabled { opacity: 0.6; }
+.dlv-error { margin: 0.35rem 0 0; font-size: 0.8rem; color: #a3262f; }
+.dlv-answer p { margin: 0; font-size: 0.86rem; color: var(--text-secondary); }
+.dlv-change { margin-left: 0.25rem; padding: 0; border: 0; background: none; color: #6e1f2a; font: inherit; text-decoration: underline; cursor: pointer; }
+.dlv-answer .dlv-date { margin-top: 0.15rem; font-size: 1.02rem; font-weight: 700; color: #2f6b3a; }
+.dlv-answer .dlv-meta { margin-top: 0.1rem; font-size: 0.8rem; }
+.dlv-answer .dlv-no { margin-top: 0.2rem; color: #a3262f; }
+
+/* ---------- Key facts and "Loved by" (product page) ---------- */
+.kf { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.6rem; margin: 1.1rem 0 0.4rem; padding: 0; list-style: none; }
+.kf li { display: flex; gap: 0.55rem; align-items: center; min-width: 0; padding: 0.6rem 0.7rem; border: 1px solid var(--color-taupe-light, #e3d9ca); border-radius: 8px; background: #fffdf9; font-size: 0.88rem; line-height: 1.3; color: var(--color-espresso); }
+.kf svg { flex: none; width: 22px; height: 22px; fill: none; stroke: #a0753a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.kf span { min-width: 0; overflow-wrap: anywhere; }
+.kf small { display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted, #8a8178); }
+@media (max-width: 380px) { .kf { grid-template-columns: 1fr 1fr; } }
+.loved { display: flex; align-items: center; gap: 0.4rem; margin: 0.35rem 0 0.6rem; font-size: 0.88rem; color: var(--text-secondary); }
+.loved svg { width: 17px; height: 17px; fill: #c2414f; }
+.loved strong { color: var(--color-espresso); }
+
+/* ---------- Outfit box (bag) and bonus points (checkout) ---------- */
+.obox { margin: 0 0 0.9rem; padding: 0.75rem 0.9rem; border: 1px dashed #c9a35c; border-radius: 8px; background: #fffaf0; text-align: left; }
+.obox.is-done { border-style: solid; border-color: #9cc79f; background: #f1f8f0; }
+.obox-title { margin: 0 0 0.2rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6e1f2a; }
+.obox.is-done .obox-title { color: #2f6b3a; }
+.obox-text { margin: 0 0 0.5rem; font-size: 0.88rem; line-height: 1.45; color: var(--text-secondary); }
+.obox-text strong { color: var(--color-espresso); }
+.obox-dots { display: flex; gap: 0.35rem; }
+.obox-dots i { flex: 1; height: 5px; border-radius: 3px; background: #ecdfc4; }
+.obox-dots i.is-on { background: #c9a35c; }
+.obox.is-done .obox-dots i.is-on { background: #4c9a59; }
+.ck-bonus { display: inline-block; margin-left: 0.45rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: #fbf0d6; color: #7a5521; font-size: 0.74rem; font-style: normal; font-weight: 700; }
+.ck-bonus-list { margin: 0.6rem 0 0; padding: 0.55rem 0.75rem; border-radius: 6px; background: #fbf6ea; list-style: none; font-size: 0.86rem; }
+.ck-bonus-list li { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.15rem 0; color: var(--text-secondary); }
+.ck-bonus-list strong { color: #7a5521; white-space: nowrap; }
+
+/* ---------- Welcome scratch card ---------- */
+.wc-back { position: fixed; inset: 0; z-index: 260; display: grid; place-items: center; padding: 16px; background: rgba(20, 17, 14, 0.45); animation: wc-fade 0.25s ease; }
+.wc { position: relative; width: min(360px, 100%); padding: 1.6rem 1.3rem 1.3rem; border-radius: 14px; background: #fdfbf7; box-shadow: 0 18px 50px rgba(20, 17, 14, 0.3); text-align: center; animation: wc-rise 0.35s cubic-bezier(0.33, 1, 0.68, 1); }
+.wc-close { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: var(--text-secondary); cursor: pointer; }
+.wc-kicker { margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #a0753a; }
+.wc-title { margin: 0.3rem 0 1rem; font-family: var(--font-serif-editorial); font-size: 1.7rem; font-weight: 700; color: #6e1f2a; }
+.wc-prize { position: relative; height: 130px; border-radius: 10px; overflow: hidden; background: #fff; border: 1px solid #ead9b4; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wc-prize-in { display: grid; place-content: center; gap: 0.15rem; height: 100%; }
+.wc-prize-in strong { font-family: var(--font-serif-editorial); font-size: 2.3rem; line-height: 1; color: #6e1f2a; }
+.wc-prize-in span { font-size: 0.95rem; color: var(--text-secondary); }
+.wc-prize.is-revealed .wc-prize-in strong { animation: wc-pop 0.45s ease; }
+.wc-foil { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.wc-tap { min-height: 44px; margin-top: 0.4rem; padding: 0 1rem; border: 0; background: none; color: #6e1f2a; font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
+.wc-line { margin: 0.9rem 0 1rem; font-size: 0.92rem; line-height: 1.5; color: var(--text-secondary); }
+.wc-cta { justify-content: center; }
+.wc-small { margin: 0.7rem 0 0; font-size: 0.82rem; }
+.wc-small a { color: #6e1f2a; }
+@keyframes wc-fade { from { opacity: 0; } }
+@keyframes wc-rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+@keyframes wc-pop { 0% { transform: scale(0.7); } 70% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .wc-back, .wc, .wc-prize.is-revealed .wc-prize-in strong { animation: none; } }

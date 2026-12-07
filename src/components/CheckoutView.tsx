@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, signOut, useAccount, type Order, type Quote } from "@/lib/account";
 import type { PointsRules } from "@/lib/catalogue";
+import type { BonusExtras, PointsExtras } from "@/lib/extras";
 import { openRazorpay, type PayInfo } from "@/lib/razorpay";
 import { shop, useShop } from "@/lib/shop-store";
 import { deliveryPhone, formatINR, formatMobile, imageUrl } from "@/lib/site";
@@ -63,7 +64,9 @@ export function CheckoutView({ points = null }: { points?: PointsRules | null })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const q = quote?.q ?? null;
+  const q = (quote?.q ?? null) as (Quote & BonusExtras) | null;
+  // Bonus points for paying online (ERP rule `points.pay_online_points`; the ERP adds them).
+  const payBonus = points?.enabled ? ((points as PointsRules & PointsExtras).pay_online_points ?? 0) : 0;
   const fresh = quote?.key === key;
   const codOk = Boolean(q?.cod_available);
   const pay = method === "cod" && !codOk ? "online" : method;
@@ -240,6 +243,7 @@ export function CheckoutView({ points = null }: { points?: PointsRules | null })
                   <input type="radio" name="pay" checked={pay === "online"} onChange={() => setMethod("online")} />
                   <span>
                     <strong>Pay online</strong>
+                    {payBonus > 0 ? <em className="ck-bonus">+{payBonus} bonus points</em> : null}
                     <br />
                     UPI, cards, net banking
                   </span>
@@ -404,6 +408,16 @@ export function CheckoutView({ points = null }: { points?: PointsRules | null })
               <dd>{q ? rupees(q.total_paise) : "…"}</dd>
             </div>
           </dl>
+          {fresh && q?.bonus_points?.length ? (
+            <ul className="ck-bonus-list" aria-label="Bonus points">
+              {q.bonus_points.map((b) => (
+                <li key={b.kind}>
+                  <span>{b.label}</span>
+                  <strong>+{b.points} points</strong>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {q ? (
             <p className="co-small">
               Includes {rupees(q.gst.total_paise)} GST.
