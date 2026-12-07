@@ -873,7 +873,8 @@ the existing storefront functions (same names and arguments).
    the sign-in code. New values the ERP must send (the README's table): `date`, `subtotal`,
    `discount`, `delivery`, `address` and `points` on order emails, `paid` on cancelled, `code` for
    the sign-in code, and per item `image`, `qty` and the final price; plus the repeat block for
-   items and the optional blocks. The pictures in `public/email/` must be live first.
+   items and the optional blocks. The pictures in `public/email/` are live (8 Dec 2026, version
+   d52d88d5).
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---
