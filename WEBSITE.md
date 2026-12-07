@@ -109,6 +109,7 @@ Checked against the owner's launch checklist on the live site (crawl of all 51 s
 | Grievance officer | **Moghny Maqdoom**, +91 96104 15415 (call or WhatsApp) |
 | Instagram | @maqdooms_bigmall and @mahib_by_moghnymaqdoom |
 | Showroom hours | Every day, 9 am – 11 pm |
+| Offers use points, not coupons (7 Dec 2026) | The scratch-card welcome reveals the **100 welcome points** new members already get (no coupon code). Bundle and "build a box" rewards are also given as points, not a discount. Points stay priced by the ERP |
 
 Still open: loyalty rates (points per ₹100, value, expiry), international delivery charges.
 
@@ -655,6 +656,15 @@ Group, Spiegel Research Center and company tests).** Kept only what suits a prem
   "Our fabrics", "The MAHIB Edit").
 - Not used: no "₹" symbol (a restaurant-menu finding; shops need the price clear), decoy price
   plans, grey partner logos, real-estate and app-design reels.
+
+**Reels reviewed 7 Dec 2026 (10 videos, watched and transcribed):** size finder (height, weight,
+shape, fit → a size with reasons; needs item 3), scratch-card welcome (reveals the 100 welcome
+points, section 3), build-a-box outfit rewards (points, section 3), show points as rupees,
+OTP-bombing fixes (captcha, limits, countries, sent-vs-verified alert), a 14-point hacker list
+(checked 7 Dec: website and ERP pass; prices, quantities, coupons, double orders, code guessing
+and uploads are all guarded), phone tests (airplane mode, biggest text, half-filled form, five fast
+taps, dark mode, swipe back, re-tap a tab, sheets, no zoom on fields, instant press) and launch
+tools (error reports, email sender, rate limits, session replays with consent).
 
 **Ideas:** size finder, outfit builder, scratch-card welcome offer, family matching sets, gift
 cards, showroom fitting appointments, analytics with consent, `storefront_products_page` for very
