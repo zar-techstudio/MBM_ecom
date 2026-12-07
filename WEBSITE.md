@@ -477,7 +477,7 @@ newest); custom tailoring with step icons; Recently viewed.
     show on phones only (`.ac-phone-only`). From 1240 px `/account` and `/account/rewards` put the
     member card on the left and the rest beside it (`.ac-dash`). The order page (`/orders/[code]`)
     puts status, steps and items on the left and the address, history and help on the right
-    (`.ord-grid` in `shop.css`). Phones unchanged.
+    (`.ord-grid` in `shop.css`). Phones unchanged. Live 8 Dec 2026 (version e9a2450d).
   - **Silver and Gold (7 Dec 2026):** under the card, `TierPanel` shows the level, its points rate,
     a bar to the next level ("Pay ₹X more within 12 months to become Gold") or, for Gold, its perks;
     the card's badge says Silver or Gold member, and the points' worth sits on its own line. Gold
