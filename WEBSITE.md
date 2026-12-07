@@ -183,7 +183,9 @@ come first; after them the rest is work for the website session (W) and the ERP 
 2. Sign-in: ~~country picker for the mobile; hide SMS~~ (**done 7 Dec**); ~~Turnstile on "Send code"~~ (**done and live 7 Dec**);
    "Continue with Google" (**website side built 7 Dec**, hidden until the ERP offers it: section 6,
    item 26, plus the two Google secrets on the Worker); password sign-in, set and forgot password.
-3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP.
+3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP. **Order
+   confirmed done 8 Dec** (`emails/order-confirmed.html`, from the owner's reference; section 6,
+   item 27); the rest follow in the same look once the owner approves it.
 4. ~~Sentry error reports~~ **done 7 Dec** (project `mbm-website`; see 5.6 and 5.7).
 5. Points: points in rupees at checkout and "You earn X points" on the order page **done 7 Dec**.
    Welcome scratch card for first-time shoppers **built 7 Dec** (shows once the ERP sends item 23). ~~Silver and Gold tiers~~ **done 7 Dec**: level and progress on the
@@ -864,6 +866,12 @@ the existing storefront functions (same names and arguments).
    - **Owner (or whoever has the Worker login):** `npx wrangler secret put GOOGLE_CLIENT_ID --name
      mbm-website` and the same for `GOOGLE_CLIENT_SECRET` (values from the password manager), and the
      same two lines in `.env` for local testing.
+27. **Customer email designs (8 Dec 2026; launch plan E2 and W3).** The website designs each email
+   in `emails/` (see `emails/README.md`); the ERP swaps the html of that kind in
+   `email-templates.ts`. First one: `emails/order-confirmed.html`. It needs, beyond today's values,
+   `date`, `subtotal`, `discount`, `delivery`, `address`, `points` (earned by this order) and, per
+   item, `image`, `qty` and the final price, plus the repeat block for items and the optional
+   blocks (all described in the README).
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---
