@@ -119,9 +119,8 @@ come first; after them the rest is work for the website session (W) and the ERP 
 
 **Owner's steps (in this order)**
 1. Cloudflare: Workers **Paid** plan (US$5/month); it's a launch blocker (Launch audit above).
-2. Cloudflare: a free **Turnstile** widget for maqdoomsbigmall.com. **Made 7 Dec** ("MBM website", studio
-   account, Managed); the site is built for it. Left: put the secret on the Worker
-   (`npx wrangler secret put TURNSTILE_SECRET_KEY --name mbm-website`); until then the check is skipped.
+2. ~~Cloudflare: a free **Turnstile** widget~~ **Done 7 Dec**: "MBM website" (studio account, Managed),
+   secret on the Worker, live since version 160d3e36; the owner signed in on a phone with it on.
 3. **Resend:** confirm the sending domain is verified (SPF, DKIM, DMARC in Cloudflare DNS) and
    put `RESEND_API_KEY` on the ERP server for customer emails.
 4. **Google Cloud:** OAuth consent screen (name "MAQDOOM'S Big Mall", logo, home, privacy and
@@ -180,7 +179,7 @@ come first; after them the rest is work for the website session (W) and the ERP 
    340 px: size guide, Added sheet and menu fine; fixed the home "View All" running off a 340 px
    screen (the title now takes two lines there) and the footer hours. Left as designed: at 130%
    text the footer's one-line links ("Maqdoom's", "Contact") touch.
-2. Sign-in: ~~country picker for the mobile; hide SMS~~ (**done 7 Dec**); ~~Turnstile on "Send code"~~ (**done 7 Dec**, checked once its secret is on the Worker);
+2. Sign-in: ~~country picker for the mobile; hide SMS~~ (**done 7 Dec**); ~~Turnstile on "Send code"~~ (**done and live 7 Dec**);
    "Continue with Google" (**website side built 7 Dec**, hidden until the ERP offers it: section 6,
    item 26, plus the two Google secrets on the Worker); password sign-in, set and forgot password.
 3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP.
@@ -533,7 +532,7 @@ newest); custom tailoring with step icons; Recently viewed.
 | `NEXT_PUBLIC_SITE_URL` | deploy command | `https://maqdoomsbigmall.com` |
 | `SHOP_API_SECRET` | `.env`, and a secret on the `mbm-website` Worker | server-to-ERP calls only |
 | `GEMINI_API_KEY` | `.env`, and a secret on the `mbm-website` Worker | AI photo search (same key as the ERP) |
-| `TURNSTILE_SECRET_KEY` | secret on the `mbm-website` Worker (**not set yet**), optionally `.env` | Turnstile check before a sign-in code is sent (`checkHuman` in `shop-api.ts`); skipped while empty. The site key is public, in `src/lib/turnstile.ts`. On localhost Cloudflare's test key is used (localhost is not on the widget, error 110200): test secrets `1x0000000000000000000000000000000AA` pass, `2x…AA` fail, in `.env.development.local` |
+| `TURNSTILE_SECRET_KEY` | secret on the `mbm-website` Worker (**set 7 Dec**; value in the password manager), optionally `.env` | Turnstile check before a sign-in code is sent (`checkHuman` in `shop-api.ts`); skipped while empty, so removing the Worker secret turns the check off at once if Cloudflare ever has trouble. This computer cannot finish the live check (`brunhild.challenges.cloudflare.com` does not resolve here): test live sign-in on a phone. The site key is public, in `src/lib/turnstile.ts`. On localhost Cloudflare's test key is used (localhost is not on the widget, error 110200): test secrets `1x0000000000000000000000000000000AA` pass, `2x…AA` fail, in `.env.development.local` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `.env`, and secrets on the `mbm-website` Worker (**not set yet**; in the password manager, "MBM - Google sign-in key (website)") | "Continue with Google" |
 
 `.env` lists every value with a note. Worker secrets: `npx wrangler secret put NAME --name mbm-website`,
