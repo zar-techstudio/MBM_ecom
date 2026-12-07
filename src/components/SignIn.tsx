@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, mergeAfterSignIn, refreshMe, setMe, type Me } from "@/lib/account";
+import { useTurnstile } from "@/lib/turnstile";
 
 // No SMS for now (owner): a mobile gets its code by WhatsApp, an email by email.
 type Channel = "whatsapp" | "email";
@@ -87,6 +88,8 @@ export function SignIn({
   const [error, setError] = useState<string | null>(null);
   const [wait, setWait] = useState(0); // seconds until "send again"
   const codeInput = useRef<HTMLInputElement>(null);
+  const humanBox = useRef<HTMLDivElement>(null);
+  const humanPass = useTurnstile(humanBox);
 
   useEffect(() => {
     let live = true;
@@ -137,9 +140,11 @@ export function SignIn({
     setBusy(true);
     setError(null);
     try {
+      const turnstile = await humanPass();
       await api("otp", {
         target: sendTo,
         channel: way,
+        turnstile,
         ...(phoneOnly ? { purpose: "phone" } : {}),
       });
       setStep("code");
@@ -328,6 +333,8 @@ export function SignIn({
           </button>
         </form>
       )}
+      {/* Cloudflare's check: unseen unless it asks the visitor to tick a box. */}
+      <div ref={humanBox} className="signin-human" />
       {error ? (
         <p className="co-error" role="alert">
           {error}

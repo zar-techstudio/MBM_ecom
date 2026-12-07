@@ -1281,3 +1281,6 @@ html.has-tabbar #siteFooter .sf-footer-copy { padding-bottom: 1rem !important; }
 .signin-google svg { width: 20px; height: 20px; flex: none; }
 .signin-google:hover { background: #f7f8f8; }
 .signin-google:focus-visible { outline: 2px solid #6e1f2a; outline-offset: 2px; }
+/* Turnstile (sign-in): takes no room unless Cloudflare asks the visitor to tick a box */
+.signin-human:not(:empty) { margin-top: 12px; }
+.signin-human iframe { max-width: 100%; }

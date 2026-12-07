@@ -85,6 +85,23 @@ export async function erpPost<T>(path: string, body: unknown, ip?: string | null
   return data;
 }
 
+/**
+ * Cloudflare Turnstile: was "Send code" asked for by a person? Checked only once the secret is on
+ * the Worker (TURNSTILE_SECRET_KEY); until then codes are sent as before.
+ */
+export async function checkHuman(token: string, ip?: string | null) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return;
+  if (!token) throw new ShopError("Please wait a moment for the security check, then try again.");
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: new URLSearchParams({ secret, response: token, ...(ip ? { remoteip: ip } : {}) }),
+    cache: "no-store",
+  }).catch(() => null);
+  const r = (await res?.json().catch(() => null)) as { success?: boolean } | null;
+  if (!r?.success) throw new ShopError("The security check didn't pass. Please try again.");
+}
+
 /** Forward a review photo (raw image bytes) to the ERP, which stores it. */
 export async function erpReviewPhoto(token: string, type: string, body: ArrayBuffer) {
   const secret = process.env.SHOP_API_SECRET;

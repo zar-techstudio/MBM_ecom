@@ -1,6 +1,7 @@
 import { getSettings } from "@/lib/catalogue";
 import {
   ShopError,
+  checkHuman,
   clearSession,
   erpPost,
   getSession,
@@ -25,6 +26,7 @@ const actions: Record<string, (b: Body, req: Request) => Promise<unknown>> = {
   async otp(b, req) {
     const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
     const channel = str(b.channel) === "email" ? "email" : "whatsapp";
+    await checkHuman(str(b.turnstile, 4096), ip);
     // "phone" asks for a code to add a mobile number to the signed-in account (before checkout).
     const session = b.purpose === "phone" ? await requireSession() : undefined;
     return erpPost("/api/shop/otp", { target: str(b.target, 120), channel, ...(session ? { session } : {}) }, ip);
