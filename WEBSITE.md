@@ -90,6 +90,97 @@ Checked against the owner's launch checklist on the live site (crawl of all 51 s
    pages); uptime and error alerts for the website (the ERP already has them); HSN codes per
    product for the GST invoice [ERP].
 
+### Launch plan (owner, 7 Dec 2026)
+The whole list to finish the website, the ERP, WhatsApp, email and sign-in. The owner's steps
+come first; after them the rest is work for the website session (W) and the ERP session (E).
+
+**Owner's direction**
+- Website sign-in: a mobile number from **any country** (code by WhatsApp) or an **email** (code
+  by email), plus **Google**. **No SMS for now.** Optional **password** for customers, on top of codes.
+- ERP: staff sign in with an **email or an Indian mobile (+91 only)**.
+- Offers are points, not coupons (section 3).
+
+**How customer accounts work (built in the ERP, `storefront_verify_phone`)**
+- One customer = one mobile number, the same at the showroom Counter and online.
+- A showroom bill with a mobile number creates (or finds) the customer, with points. There is no
+  website login yet, but the record is waiting. The first time they sign in on the website with
+  that number, they land straight in it: name, points, bills.
+- Signing in with an email (or Google) that we don't have makes a new email-only account. Before
+  the first order it asks for a mobile number and sends a code. If that number already belongs to a
+  showroom customer, the email account **joins** it: points, bills and name stay, and the email,
+  addresses, bag and wishlist move over. From then on, the email or the mobile both open the same account.
+- Refused, on purpose: a number already joined to a *different* verified email, or an account that
+  already has its own number, orders or points ("This number belongs to another account. Sign in
+  with that number"). Staff sort these out (E, below).
+- Not handled yet: a changed or lost mobile number, a wrong number typed at the Counter (points
+  went to someone else), a family sharing one number (one account), deleting an account on request
+  (DPDP Act; bills stay for GST), a foreign number at an Indian-only Counter.
+
+**Owner's steps (in this order)**
+1. Cloudflare: Workers **Paid** plan (US$5/month); it's a launch blocker (Launch audit above).
+2. Cloudflare: a free **Turnstile** widget for maqdoomsbigmall.com; send its site key and secret key.
+3. **Resend:** confirm the sending domain is verified (SPF, DKIM, DMARC in Cloudflare DNS) and
+   put `RESEND_API_KEY` on the ERP server for customer emails.
+4. **Google Cloud:** OAuth consent screen (name "MAQDOOM'S Big Mall", logo, home, privacy and
+   terms links, domain maqdoomsbigmall.com), a Web OAuth client with the redirect link the website
+   gives, then submit the branding for verification (so Google shows our name, not a Supabase
+   link). Send the client ID and secret.
+5. **Razorpay:** finish KYC; live keys and the webhook secret on the ERP server.
+6. **Shiprocket:** account, pickup address, API user on the ERP server; pickup name and box size
+   in the ERP.
+7. **Meta WhatsApp:** submit the remaining templates in the ERP's `docs/WHATSAPP_TEMPLATES.md`;
+   add a second admin to the Meta portfolio.
+8. **Sentry:** free account; send the project link (DSN).
+9. **Google Search Console** and **Google Business Profile:** verify; later send the Search
+   Console pages and queries export.
+10. **Decide:** outfit-box and pay-online point rewards; welcome 100 points at sign-up or after the
+    first paid bill (the ERP's rule today is after the first paid bill); whether the Counter takes
+    Indian numbers only for new customers (foreign website customers can still be found);
+    cash on delivery on, with a limit; delivery charge; session recordings (PostHog, needs a
+    consent banner) yes or no; hide the site from search engines until launch or not.
+11. **Content:** approve the policy pages; ERP clean start; publish the Maqdoom's and MAHIB products
+    and looks; size chart and key facts per category; HSN codes.
+12. **Tell the ERP session** to do the E list below (point it at this section and section 6).
+13. **At the end:** one full test order with me, a look on a real iPhone and Android, switch
+    sign-in codes from test to live (only after Turnstile is in), and approve the deploy.
+
+**E: ERP session (after the owner's steps)**
+1. Website sign-in channels: WhatsApp and email (SMS off).
+2. Customer emails through Resend with the website's designs (W): sign-in code, welcome, order
+   confirmed, dispatched, delivered, cancelled or refunded, points earned and points expiring,
+   password reset.
+3. Google sign-in: from the website's server (shop key) `{ email, google_id, name }` → a session.
+   Same rules as an email account (find a verified email, else a new account that joins on mobile).
+4. Customer passwords: set after signing in with a code; sign in with mobile or email + password;
+   bcrypt hash; 5 wrong tries lock it for 15 minutes; "forgot password" = sign in with a code and set a new one.
+5. Staff sign-in by email or Indian mobile (+91 only), with a password (mobile codes for staff
+   need SMS, which is off).
+6. Counter: Indian numbers only for new customers, if the owner says so (step 10).
+7. Staff tools: change a customer's mobile number (owner approves, recorded), move points off a
+   wrong number, and delete a customer on request (keep bills for GST).
+8. Sign-in safety: SMS codes only to chosen countries (moot while SMS is off), an alert when codes
+   are sent but not confirmed, accept the website's Turnstile check.
+9. Points: welcome 100 per the owner's choice; outfit-box and pay-online bonuses in the quote and order.
+10. Section 6 items still open: 3 (size chart), 4 (fit), 5 and 15 (delivery date by PIN code),
+    13 (AI text), 14 (fit votes), 16 (loyalty), 19 (member code); COD WhatsApp "Will you collect it?",
+    risky-order flags and tracking updates.
+
+**W: website session (after the owner's steps)**
+1. Phone fixes: no forced dark mode, address draft kept, tap a tab for the top, instant button
+   press, undo in the bag, an offline page; big-text and sheet tests with screenshots.
+2. Sign-in: country picker for the mobile (section 6, item 17, ready in the ERP); hide SMS;
+   Turnstile on "Send code"; "Continue with Google"; password sign-in, set and forgot password.
+3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP.
+4. Sentry error reports.
+5. Points: scratch card that reveals the welcome points, points shown in rupees, "You earned X
+   points" on the order page.
+6. Checkout and bag: payment in its own box with a padlock, "You save ₹X", one-tap add, the
+   free-delivery bar in the phone's bottom bar.
+7. Once the ERP sends them: size finder, "Get it by <date>", key facts and "Loved by N shoppers",
+   the outfit box with points.
+8. Page titles from Search Console; PostHog with a consent banner if the owner says yes.
+9. Full test order with the owner, real phones, then deploy (owner approves).
+
 ### This computer
 - Drive C: has only about 2 GB free. Builds work because their temp files go to drive E (see 5.3).
   The folder `E:\Projects\LEADS\Maqdooms\.build-tmp` can be deleted between builds.
