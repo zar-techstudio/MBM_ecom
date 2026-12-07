@@ -905,6 +905,18 @@ the existing storefront functions (same names and arguments).
    the sign-in code, and per item `image`, `qty` and the final price; plus the repeat block for
    items and the optional blocks. The pictures in `public/email/` are live (8 Dec 2026, version
    d52d88d5).
+28. **WhatsApp header pictures (owner, 8 Dec 2026: do it now, before launch).** Twelve pictures are
+   ready on the website (`public/whatsapp/`, served at `https://maqdoomsbigmall.com/whatsapp/<file>.jpg`;
+   `whatsapp/README.md` has the table). Because an approved template can't change through the API
+   and a template with an image header must always be sent with one, each picture goes into a
+   **new** Utility template (`order_confirmed_img`, `order_dispatched_img`,
+   `order_out_for_delivery_img`, `order_delivered_img`, `cod_confirm_img`, `points_earned_img`;
+   the not-yet-submitted `bill_receipt`, `stitching_*` and `balance_reminder` get the picture from
+   the start) with the same body, footer and buttons. **ERP:** send the image header link with each
+   kind once its new template is approved, switch the kind's template name in WhatsApp settings,
+   and add the new names to `docs/WHATSAPP_TEMPLATES.md`. **Owner:** create the templates in
+   WhatsApp Manager (or let the ERP session submit them through the API, as it did for
+   `cod_confirm`).
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---
@@ -915,7 +927,8 @@ Done: home featured for both sections (staff pick any piece; the website shows e
 (bold, italic), one header picture, buttons and a footer line. Suggested: the maroon logo banner
 (1.91:1, about 800 × 418 px; the website can make it from `emails/pictures/`) as the header
 picture of the order messages (confirmed, dispatched, delivered). It means editing those approved
-templates (Meta reviews them again) and an ERP change to send the picture.
+templates (Meta reviews them again) and an ERP change to send the picture. **Pictures made 8 Dec**
+(section 6, item 28; `whatsapp/README.md`).
 Plan (owner, 8 Dec 2026): a picture for every utility message, in families a customer can tell
 apart at a glance: **orders** maroon (confirmed, on its way, out for delivery, delivered, confirm
 cash on delivery), **loyalty and showroom** emerald like the member card (points earned with the

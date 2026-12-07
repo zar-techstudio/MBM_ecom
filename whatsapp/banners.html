@@ -1,0 +1,155 @@
+<!doctype html>
+<!--
+  WhatsApp header pictures (owner's ChatGPT samples, 8 Dec 2026), drawn with the site's real logo
+  files. One family per kind of message so customers tell them apart at a glance: orders (maroon),
+  loyalty and showroom (emerald, like the member card), tailoring (ivory). 800 x 418 (1.91:1, the
+  shape WhatsApp shows), saved at 2x by whatsapp/make.mjs into public/whatsapp/.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,700&display=block" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; background: #888; font-family: "Source Serif 4", Georgia, serif; }
+  .b { position: relative; width: 800px; height: 418px; overflow: hidden; flex: none; }
+
+  /* families */
+  .orders { background: radial-gradient(ellipse 70% 80% at 50% 45%, #8c1f2d 0%, #6e1622 50%, #4e0e17 100%); --ink: #f6e2b6; --since: #ecd9a8; --rule: #d8b866; }
+  .loyalty { background: radial-gradient(ellipse 70% 80% at 45% 45%, #17583d 0%, #0f412c 50%, #072218 100%); --ink: #f6e2b6; --since: #ecd9a8; --rule: #d8b866; }
+  .tailoring { background: radial-gradient(ellipse 80% 90% at 50% 40%, #fdf9f0 0%, #f6eddb 60%, #ecdcbc 100%); --ink: #6e1f2a; --since: #6e1f2a; --rule: #b38e46; }
+  /* soft cloth texture */
+  .b::before { content: ""; position: absolute; inset: 0; opacity: 0.5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .tailoring::before { opacity: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* the showroom in faint gold on the loyalty cards, as on the member card */
+  .loyalty .mall { position: absolute; right: -10px; top: 40px; height: 400px; opacity: 0.16; }
+
+  /* logo row */
+  .logo { position: absolute; left: 0; right: 0; top: 26px; display: flex; justify-content: center; align-items: center; gap: 16px; }
+  .logo .em { width: 96px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
+  .tailoring .logo .em, .tailoring .logo .name { filter: drop-shadow(0 1px 2px rgba(80, 40, 10, 0.25)); }
+  .logo .rule { width: 1.5px; height: 96px; background: linear-gradient(transparent, var(--rule), transparent); }
+  .logo .brand { display: flex; flex-direction: column; align-items: center; }
+  .logo .name { width: 270px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
+  .logo .since { margin-top: 2px; display: flex; align-items: center; gap: 12px; font: italic 19px/1 Georgia, "Times New Roman", serif; color: var(--since); letter-spacing: 1.5px; }
+  .logo .since i { display: block; width: 50px; height: 1.2px; background: var(--rule); }
+
+  /* icon with a line either side */
+  .icon { position: absolute; left: 0; right: 0; top: 150px; display: flex; justify-content: center; align-items: center; gap: 22px; }
+  .icon i { display: block; width: 110px; height: 1.5px; }
+  .icon i:first-child { background: linear-gradient(90deg, transparent, var(--rule)); }
+  .icon i:last-child { background: linear-gradient(90deg, var(--rule), transparent); }
+  .icon svg { width: 112px; height: 112px; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
+  .tailoring .icon svg { filter: drop-shadow(0 1px 2px rgba(80, 40, 10, 0.25)); }
+  .icon svg * { fill: none; stroke: url(#gold); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tailoring .icon svg * { stroke: url(#goldDark); }
+  .icon svg .f { fill: url(#gold); stroke: none; }
+  .tailoring .icon svg .f { fill: url(#goldDark); }
+
+  /* headline */
+  .h { position: absolute; left: 40px; right: 40px; top: 276px; text-align: center; font-weight: 700; font-size: 50px; line-height: 1.1; color: var(--ink); white-space: nowrap; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
+  .tailoring .h { text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6); }
+
+  /* gold jali along the bottom */
+  .jali { position: absolute; left: 0; bottom: 0; }
+  /* tape measure across the top right of the tailoring cards */
+  .tape { position: absolute; right: -8px; top: -10px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe6a0"/><stop offset=".55" stop-color="#e3b75a"/><stop offset="1" stop-color="#b8862e"/></linearGradient>
+    <linearGradient id="goldDark" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9a83f"/><stop offset=".6" stop-color="#b8862e"/><stop offset="1" stop-color="#8a5e1a"/></linearGradient>
+    <linearGradient id="band" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f0d48a"/><stop offset="1" stop-color="#b8892f"/></linearGradient>
+    <linearGradient id="bandDark" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c9963c"/><stop offset="1" stop-color="#8a5e1a"/></linearGradient>
+    <pattern id="jaliDark" width="26" height="26" patternUnits="userSpaceOnUse" y="9">
+      <path d="M13 1 L25 13 L13 25 L1 13Z M13 6.5 L19.5 13 L13 19.5 L6.5 13Z" fill="none" stroke="url(#bandDark)" stroke-width="1.8"/>
+      <circle cx="13" cy="13" r="2" fill="#a8762a"/>
+    </pattern>
+    <pattern id="jali" width="26" height="26" patternUnits="userSpaceOnUse" y="9">
+      <path d="M13 1 L25 13 L13 25 L1 13Z M13 6.5 L19.5 13 L13 19.5 L6.5 13Z" fill="none" stroke="url(#band)" stroke-width="1.7"/>
+      <circle cx="13" cy="13" r="2" fill="#e8c878"/>
+    </pattern>
+  </defs>
+</svg>
+
+<template id="tpl">
+  <div class="b">
+    <img class="mall" src="../public/images/mall-line.svg" alt="">
+    <svg class="tape" width="250" height="96" viewBox="0 0 250 96">
+      <path d="M4 6 C70 44 160 66 250 52" fill="none" stroke="#7a1d29" stroke-width="27" stroke-linecap="butt" opacity=".55"/>
+      <path d="M4 6 C70 44 160 66 250 52" fill="none" stroke="#f3e2b0" stroke-width="24"/>
+      <path d="M4 6 C70 44 160 66 250 52" fill="none" stroke="#7a1d29" stroke-width="7" stroke-dasharray="1.2 5.8" transform="translate(0 -8)" opacity=".75"/>
+      <path d="M4 6 C70 44 160 66 250 52" fill="none" stroke="#7a1d29" stroke-width="12" stroke-dasharray="1.6 33.4" transform="translate(0 -6)" opacity=".85"/>
+    </svg>
+    <div class="logo">
+      <img class="em" src="../public/images/card-emblem.webp" alt="">
+      <span class="rule"></span>
+      <span class="brand"><img class="name" src="../public/images/card-name.webp" alt=""><span class="since"><i></i>Since 1895<i></i></span></span>
+    </div>
+    <div class="icon"><i></i><svg viewBox="0 0 64 64"></svg><i></i></div>
+    <div class="h"></div>
+    <svg class="jali" width="800" height="44" viewBox="0 0 800 44">
+      <path d="M0 8 Q400 34 800 8 V44 H0Z" fill="url(#jali)"/>
+      <path d="M0 8 Q400 34 800 8" fill="none" stroke="url(#band)" stroke-width="2"/>
+      <rect y="38" width="800" height="6" fill="url(#band)"/>
+    </svg>
+  </div>
+</template>
+
+<script>
+// icons, 64 x 64
+const I = {
+  tick: '<circle cx="32" cy="32" r="27"/><path d="M19 33l9 9 18-20"/>',
+  truck: '<path d="M4 18h34v26H4z"/><path d="M38 26h11l9 10v8H38z"/><path d="M42 30h6l5 6h-11z"/><circle cx="16" cy="47" r="5.5"/><circle cx="48" cy="47" r="5.5"/><path d="M14 25l7-3 7 3v9l-7 3-7-3zM14 25l7 3 7-3M21 28v9"/><path d="M-10 24h9M-14 31h11M-10 38h9"/>',
+  courier: '<circle cx="22" cy="17" r="8"/><path d="M13 15c1-7 6-10 11-9 4 1 7 3 8 7l-4 1"/><path d="M8 56V45c0-9 6-15 14-15s12 4 13 9"/><path d="M32 34h24v20H32z"/><path d="M40 34v7l4-2 4 2v-7"/><path d="M22 44l10 4"/>',
+  delivered: '<path d="M10 34l22 9 22-9v19l-22 9-22-9z"/><path d="M32 43v19"/><path d="M10 34l-6-8 22-8 6 8M54 34l6-8-22-8-6 8"/><path class="f" d="M32 22c-6-4-10-7-10-11 0-3 2-5 5-5 2 0 4 1 5 3 1-2 3-3 5-3 3 0 5 2 5 5 0 4-4 7-10 11z"/><path d="M18 8l3 3M46 8l-3 3M14 16h4M50 16h-4"/>',
+  cash: '<path d="M6 20l36-7 5 24-36 7z"/><path d="M12 27l36-7 5 24-36 7z"/><circle cx="32" cy="36" r="6"/><circle cx="50" cy="50" r="11" style="fill:#5a1420"/><path d="M45 50l4 4 7-8"/>',
+  medal: '<path d="M22 38l-8 22 9-4 5 7 6-17M42 38l8 22-9-4-5 7-6-17"/><circle cx="32" cy="25" r="20"/><circle cx="32" cy="25" r="14" opacity=".6"/><path class="f" d="M32 14l3.4 7 7.6 1-5.5 5.3 1.3 7.6L32 31.3l-6.8 3.6 1.3-7.6L21 22l7.6-1z"/>',
+  receipt: '<path d="M8 24h32l-3 32H11z"/><path d="M17 24v-6a7 7 0 0 1 14 0v6"/><path d="M36 30h20v28l-3.3-2.5-3.3 2.5-3.4-2.5-3.3 2.5-3.4-2.5-3.3 2.5z" style="fill:#0f412c"/><path d="M41 37h10M41 43h10M41 49h6"/>',
+  needle: '<path d="M8 58L50 12"/><path d="M50 12l4-5"/><ellipse cx="50.5" cy="11" rx="1.8" ry="4.6" transform="rotate(42 50.5 11)"/><path d="M51 11c10 6 10 20-2 22-12 2-16 12-6 18 6 3 12 1 14-3"/>',
+  iron: '<path d="M4 48C7 34 17 27 30 27h26v21z"/><path class="f" d="M4 48h52v5H4z"/><path d="M30 27c0-8 3-11 9-11h12c3 0 5 2 5 5v6"/><path d="M38 21h11"/><circle class="f" cx="44" cy="39" r="2"/><path d="M12 20c-3-3 3-5 0-8M20 18c-3-3 3-5 0-8M28 16c-3-3 3-5 0-8"/>',
+  sherwani: '<path d="M32 9a4 4 0 1 1 4-4"/><path d="M32 9v4"/><path d="M14 22l18-9 18 9"/><path d="M24 17l-11 5-7 14 7 3 1 21h36l1-21 7-3-7-14-11-5c-2 3-5 4-8 4s-6-1-8-4z"/><path d="M32 21v39"/><circle class="f" cx="35" cy="28" r="1.3"/><circle class="f" cx="35" cy="36" r="1.3"/><circle class="f" cx="35" cy="44" r="1.3"/><circle class="f" cx="35" cy="52" r="1.3"/><path class="f" d="M56 6l1.6 4.4L62 12l-4.4 1.6L56 18l-1.6-4.4L50 12l4.4-1.6z"/>',
+  hands: '<path d="M24 8l-9 4-5 10 5 2 1 16h32l1-16 5-2-5-10-9-4c-2 2-4 3-8 3s-6-1-8-3z"/><path d="M32 11v29"/><circle class="f" cx="35" cy="18" r="1.2"/><circle class="f" cx="35" cy="25" r="1.2"/><circle class="f" cx="35" cy="32" r="1.2"/><path d="M4 40c3 0 6 3 8 7l5 8h12c2 0 3-2 2-4l-6-6"/><path d="M60 40c-3 0-6 3-8 7l-5 8H35c-2 0-3-2-2-4l6-6"/>',
+  bell: '<path d="M28 12a5 5 0 1 1 5 5v5"/><path d="M33 22L6 40h40"/><path d="M41 56h18c-2-2-3-6-3-10 0-6-3-9-6-9s-6 3-6 9c0 4-1 8-3 10z" style="fill:#f6eddb"/><path d="M48 56a2 2 0 0 0 4 0"/><path d="M50 37v-3"/><path d="M58 30l3-3M61 40h3M42 30l-3-3"/>',
+};
+
+const BANNERS = [
+  ["orders", "order-confirmed", "tick", "Your order is confirmed"],
+  ["orders", "order-dispatched", "truck", "Your order is on its way"],
+  ["orders", "order-out-for-delivery", "courier", "Out for delivery today"],
+  ["orders", "order-delivered", "delivered", "Delivered with love"],
+  ["orders", "cod-confirm", "cash", "Please confirm your order"],
+  ["loyalty", "points-earned", "medal", "You earned points"],
+  ["loyalty", "bill-receipt", "receipt", "Thank you for shopping with us"],
+  ["tailoring", "stitching-started", "needle", "Your stitching has begun"],
+  ["tailoring", "stitching-completed", "iron", "Stitched and being pressed"],
+  ["tailoring", "stitching-ready", "sherwani", "Ready to collect"],
+  ["tailoring", "stitching-delivered", "hands", "Handed over with thanks"],
+  ["tailoring", "balance-reminder", "bell", "Your order is waiting for you"],
+];
+
+const tpl = document.getElementById("tpl");
+for (const [family, id, icon, text] of BANNERS) {
+  const b = tpl.content.firstElementChild.cloneNode(true);
+  b.classList.add(family);
+  b.id = id;
+  if (family !== "loyalty") b.querySelector(".mall").remove();
+  if (family !== "tailoring") b.querySelector(".tape").remove();
+  else b.querySelector(".jali").innerHTML = b.querySelector(".jali").innerHTML.replace("url(#jali)", "url(#jaliDark)").split("url(#band)").join("url(#bandDark)");
+  b.querySelector(".icon svg").innerHTML = I[icon];
+  b.querySelector(".h").textContent = text;
+  document.body.appendChild(b);
+}
+// one line each: shrink a long headline until it fits
+document.fonts.ready.then(() => {
+  for (const h of document.querySelectorAll(".h")) {
+    let size = 50;
+    while (h.scrollWidth > h.clientWidth && size > 30) h.style.fontSize = `${--size}px`;
+  }
+  document.body.dataset.ready = "1";
+});
+</script>
+</body>
+</html>
