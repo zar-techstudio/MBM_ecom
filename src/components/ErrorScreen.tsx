@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { reportClientError } from "@/lib/report-client";
 import { STORE } from "@/lib/site";
 import "./error-screen.css";
 
@@ -27,6 +28,7 @@ export function ErrorScreen({ error, retry }: { error: unknown; retry?: () => vo
 
   useEffect(() => {
     console.error(error);
+    if (!stale) reportClientError(error, "error-screen");
     const t = window.setTimeout(() => setOffline(!navigator.onLine), 0);
     if (!stale) return () => window.clearTimeout(t);
     let last = 0;

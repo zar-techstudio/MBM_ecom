@@ -135,7 +135,8 @@ come first; after them the rest is work for the website session (W) and the ERP 
 7. **Meta WhatsApp:** **done**: business verified 6 Dec, all 15 templates approved, sign-in codes
    live by WhatsApp (ERP `STATUS.md`). Left: a second admin to the Meta portfolio (**invite sent 7 Dec** to the shop Gmail; the owner
    accepts with their own Facebook by 6 Jan 2027).
-8. **Sentry:** free account; send the project link (DSN).
+8. ~~**Sentry:** free account; send the project link (DSN).~~ **Done 7 Dec**: project `mbm-website` (Next.js,
+   errors only) in the studio's Sentry org `zar-vp`, next to the ERP's `javascript-react`.
 9. **Google Search Console** and **Google Business Profile:** verify; later send the Search
    Console pages and queries export. Search Console: **verified** (studio owner, shop Gmail added
    as owner 7 Dec). Business Profile: claim started on the shop Gmail, needs a video filmed at the
@@ -183,7 +184,7 @@ come first; after them the rest is work for the website session (W) and the ERP 
    "Continue with Google" (**website side built 7 Dec**, hidden until the ERP offers it: section 6,
    item 26, plus the two Google secrets on the Worker); password sign-in, set and forgot password.
 3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP.
-4. Sentry error reports.
+4. ~~Sentry error reports~~ **done 7 Dec** (project `mbm-website`; see 5.6 and 5.7).
 5. Points: points in rupees at checkout and "You earn X points" on the order page **done 7 Dec**.
    Welcome scratch card for first-time shoppers **built 7 Dec** (shows once the ERP sends item 23). ~~Silver and Gold tiers~~ **done 7 Dec**: level and progress on the
    account and rewards pages, the level on the member card, "Earn X points" times the level, "New for
@@ -644,6 +645,7 @@ listed with `npx wrangler secret list --name mbm-website`; keep `.env` and the W
 | `GET /api/search?q=` | Search suggestions |
 | `POST /api/lens` | AI photo search (`src/lib/lens.ts`; fast model first; 12 searches per device per 10 minutes) |
 | `POST /api/review-photo?token=` | A review photo (resized to ~1200 px in the browser), passed to the ERP |
+| `POST /api/report` | A browser error report (a Sentry envelope), passed on to Sentry: only for this project's DSN, at most 64 KB and 30 a minute per address |
 | `GET /api/auth/google/start?next=`, `GET /api/auth/google/callback` | "Continue with Google" (`src/lib/google-auth.ts`): state and PKCE in a 10-minute cookie, the email checked with Google on the server, then the ERP gives the session (section 6, item 26). Back on the page, `?signin=google` merges the bag; `?signin_error=google` shows a message |
 
 ### 5.7 Main pieces of code
@@ -660,6 +662,12 @@ listed with `npx wrangler secret list --name mbm-website`; keep `.env` and the W
 - Styles: `design.css` (original design), `globals.css`, `refine.css`, `shop.css` (checkout,
   orders, account), `home.css` (home page), `screens.css` (bag, checkout, phone menu and header,
   listing head), `motion.css` (6 Dec 2026 motion pass, bag free-delivery bar, trust lines, thank-you), `src/app/mahib/mahib.css` (runway).
+- **Error reports (Sentry, 7 Dec 2026):** `src/lib/sentry.ts` builds Sentry reports without Sentry's
+  SDK (nothing extra loads for shoppers; works on the Worker). Server errors: `src/instrumentation.ts`
+  (`onRequestError`). Browser errors: `src/instrumentation-client.ts` and `ErrorScreen`, through
+  `/api/report`, at most 5 per page view, each message once, leaving out browser and extension noise
+  and the tab-left-open-across-a-deploy case. Only the live site reports. The DSN is public and is in
+  the code; there is no Sentry secret.
 - Artwork in `public/images`: `mall-line.svg` (showroom drawing), `marble.svg`, `drape.svg`,
   `intro.webm` / `intro.mp4`.
 
