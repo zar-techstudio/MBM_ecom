@@ -1,12 +1,8 @@
 <!doctype html>
 <!--
-  Order confirmed (ERP email kind "order_confirmed"). Design: the owner's reference, 8 Dec 2026.
-  How the ERP fills it (emails/README.md):
-  - {{name}} {{order}} {{date}} {{subtotal}} {{delivery}} {{total}} {{address}} {{points}} {{url}}
-  - The block between <!-item-> and <!-/item-> is repeated once per item, with {{item_image}},
-    {{item_title}}, {{item_size}}, {{item_qty}}, {{item_price}}.
-  - Optional blocks (<!-discount->, <!-points->, <!-address->) are removed with their markers when the
-    value is empty.
+  Order confirmed (ERP email kind "order_confirmed"). Look: the owner's approved Order confirmed design, 8 Dec 2026.
+  Made by emails/build.mjs: change that file, not this one. How the ERP fills it: emails/README.md.
+  Values: name, order, date, items, subtotal, discount (optional), delivery, total, address (optional), points (optional), url
   Pictures live on the website (public/email/), so they must be deployed before the email goes out.
 -->
 <html lang="en">
@@ -49,7 +45,6 @@
     <a href="https://maqdoomsbigmall.com" target="_blank"><img src="https://maqdoomsbigmall.com/email/header.jpg" width="600" alt="MAQDOOM'S Big Mall · Since 1895" style="width:100%;max-width:600px;height:auto;color:#f0d48a;font-family:Georgia,serif;font-size:22px;background:#6e1622;"></a>
   </td></tr>
 
-  <!-- thank you -->
   <tr><td class="px" align="center" style="padding:34px 32px 6px;font-family:Georgia,'Times New Roman',serif;color:#2a1712;">
     <div class="h1" style="font-size:38px;line-height:1.15;font-weight:bold;">Thank you, {{name}}&nbsp;&mdash;</div>
     <div class="h1b" style="font-size:32px;line-height:1.25;font-style:italic;color:#7a1d29;">your order is confirmed.</div>
@@ -57,24 +52,18 @@
   <tr><td class="px lead" align="center" style="padding:8px 32px 22px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#4a3f35;">
     We&rsquo;ve received your order and it&rsquo;s being prepared for dispatch.
   </td></tr>
-
-  <!-- order number and date -->
   <tr><td class="px" style="padding:0 32px 18px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4ead9;border-radius:14px;">
-      <tr>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4ead9;border-radius:14px;"><tr>
         <td width="50%" align="center" style="padding:14px 8px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;border-right:1px solid #dcc9a6;">
           <div style="font-size:14px;color:#4a3f35;">Order number</div>
-          <div style="font-family:Georgia,serif;font-size:19px;font-weight:bold;color:#7a1d29;padding-top:3px;">{{order}}</div>
+          <div style="font-family:Georgia,'Times New Roman',serif;font-size:19px;color:#7a1d29;font-weight:bold;padding-top:3px;">{{order}}</div>
         </td>
         <td width="50%" align="center" style="padding:14px 8px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
           <div style="font-size:14px;color:#4a3f35;">Order date</div>
-          <div style="font-size:17px;font-weight:bold;color:#2a1712;padding-top:3px;">{{date}}</div>
+          <div style="font-size:17px;color:#2a1712;font-weight:bold;padding-top:3px;">{{date}}</div>
         </td>
-      </tr>
-    </table>
+      </tr></table>
   </td></tr>
-
-  <!-- items -->
   <tr><td class="px" style="padding:0 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #eadfcd;">
       <!--item-->
@@ -83,19 +72,17 @@
           <img src="{{item_image}}" width="124" height="124" alt="" style="width:124px;height:124px;object-fit:cover;border-radius:10px;background:#efe6d6;">
         </td>
         <td valign="top" style="padding:20px 0 16px 18px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
-          <div class="itm" style="font-family:Georgia,serif;font-size:20px;line-height:1.25;font-weight:bold;color:#2a1712;">{{item_title}}</div>
+          <div class="itm" style="font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.25;font-weight:bold;color:#2a1712;">{{item_title}}</div>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
             <td style="padding-top:6px;font-size:15px;color:#6b6157;">Size: {{item_size}}</td>
             <td align="right" style="padding-top:6px;font-size:15px;color:#6b6157;">Qty: {{item_qty}}</td>
           </tr></table>
-          <div class="price" style="padding-top:8px;font-family:Georgia,serif;font-size:22px;font-weight:bold;color:#7a1d29;">{{item_price}}</div>
+          <div class="price" style="padding-top:8px;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:bold;color:#7a1d29;">{{item_price}}</div>
         </td>
       </tr>
       <!--/item-->
     </table>
   </td></tr>
-
-  <!-- totals -->
   <tr><td class="px" style="padding:0 32px 18px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #dcc9a6;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;color:#2a1712;">
       <tr><td style="padding:14px 18px 4px;">Items</td><td align="right" style="padding:14px 18px 4px;">{{subtotal}}</td></tr>
@@ -106,17 +93,16 @@
     </table>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4ead9;border-radius:14px;">
       <tr>
-        <td class="total" style="padding:14px 18px;font-family:Georgia,serif;font-size:22px;font-weight:bold;color:#7a1d29;">Order total</td>
-        <td class="total" align="right" style="padding:14px 18px;font-family:Georgia,serif;font-size:22px;font-weight:bold;color:#7a1d29;">{{total}}</td>
+        <td class="total" style="padding:14px 18px;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:bold;color:#7a1d29;">Order total</td>
+        <td class="total" align="right" style="padding:14px 18px;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:bold;color:#7a1d29;">{{total}}</td>
       </tr>
     </table>
   </td></tr>
-
   <!--address-->
   <tr><td class="px" style="padding:0 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #eadfcd;">
       <tr>
-        <td width="56" valign="top" align="center" style="padding:20px 0 18px;width:56px;"><img src="https://maqdoomsbigmall.com/email/pin.png" width="26" height="26" alt=""></td>
+        <td width="56" align="center" valign="top" style="padding:20px 0 18px;width:56px;"><img src="https://maqdoomsbigmall.com/email/pin.png" width="26" height="26" alt=""></td>
         <td valign="top" style="padding:18px 0 18px 16px;border-left:1px solid #d8b866;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#4a3f35;">
           <div style="font-size:16px;font-weight:bold;color:#2a1712;padding-bottom:2px;">Delivery address</div>
           {{address}}
@@ -126,37 +112,34 @@
   </td></tr>
   <!--/address-->
 
-  <!-- button -->
   <tr><td class="px btn" align="center" style="padding:16px 32px 24px;">
-    <a href="{{url}}" target="_blank" style="display:inline-block;background:#7a1d29;background-image:linear-gradient(#8c2232,#6e1622);color:#ffffff;font-family:Georgia,serif;font-size:21px;text-decoration:none;padding:15px 64px;border-radius:40px;">View your order &rarr;</a>
+    <a href="{{url}}" target="_blank" style="display:inline-block;background:#7a1d29;background-image:linear-gradient(#8c2232,#6e1622);color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:21px;text-decoration:none;padding:15px 64px;border-radius:40px;">View your order &rarr;</a>
   </td></tr>
-
   <!--points-->
   <tr><td class="px" style="padding:0 28px 26px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4ead9;border-radius:14px;">
       <tr>
         <td width="84" align="center" valign="middle" style="padding:18px 0;width:84px;"><img src="https://maqdoomsbigmall.com/email/gift.png" width="40" height="40" alt=""></td>
-        <td valign="middle" style="padding:16px 18px 16px 18px;border-left:1px solid #d8b866;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
-          <div class="pts" style="font-family:Georgia,serif;font-size:24px;font-weight:bold;color:#2a1712;">You earn <span style="color:#7a1d29;">{{points}} points</span></div>
-          <div style="padding-top:4px;font-size:15px;color:#4a3f35;">Use your points on your next purchase at Maqdoom&rsquo;s.</div>
+        <td valign="middle" style="padding:16px 18px;border-left:1px solid #d8b866;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#4a3f35;">
+          <div class="pts" style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:bold;color:#2a1712;">You earn <span style="color:#7a1d29;">{{points}} points</span></div>
+          <div style="padding-top:4px;">Use your points on your next purchase at Maqdoom&rsquo;s.</div>
         </td>
       </tr>
     </table>
   </td></tr>
   <!--/points-->
 
-  <!-- footer -->
   <tr><td align="center" style="padding:4px 32px 18px;"><img src="https://maqdoomsbigmall.com/email/orn.png" width="300" height="24" alt="" style="width:300px;max-width:100%;height:auto;"></td></tr>
   <tr><td class="px" style="padding:0 24px 22px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.45;color:#4a3f35;">
       <tr>
         <td class="stack" valign="top" width="40%" style="padding:0 12px 0 0;border-right:1px solid #dcc9a6;">
-          <div style="font-family:Georgia,serif;font-size:16px;font-weight:bold;white-space:nowrap;color:#2a1712;padding-bottom:4px;">MAQDOOM&rsquo;S Big Mall</div>
+          <div style="font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:bold;white-space:nowrap;color:#2a1712;padding-bottom:4px;">MAQDOOM&rsquo;S Big Mall</div>
           <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
             <td valign="top" style="padding:2px 6px 0 0;"><img src="https://maqdoomsbigmall.com/email/pin.png" width="14" height="14" alt=""></td>
             <td style="font-size:13px;color:#4a3f35;">22-7-176, Moghalpura,<br>Charminar East, Hyderabad</td>
           </tr></table>
-          <div style="font-family:Georgia,serif;font-style:italic;color:#6b6157;padding:2px 0 0 20px;">Since 1895</div>
+          <div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;color:#6b6157;padding:2px 0 0 20px;">Since 1895</div>
         </td>
         <td class="stack" valign="top" width="30%" style="padding:0 10px;border-right:1px solid #dcc9a6;">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
