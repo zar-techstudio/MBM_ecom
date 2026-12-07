@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Tier } from "@/lib/account";
 import { formatINR } from "@/lib/site";
 import { TIER_NAME } from "@/lib/tiers";
@@ -103,15 +103,33 @@ export function LoyaltyCard({
           </p>
         ) : null}
       </div>
-      {code ? (
-        <span className="lc-hint">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.8 15a1.5 1.5 0 0 1 2.4-1.8L9 15" />
-            <path d="M6.5 6.5a4 4 0 0 1 8 0" />
-          </svg>
-          Tap to show your counter code
-        </span>
-      ) : null}
+      <span className="lc-hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.8 15a1.5 1.5 0 0 1 2.4-1.8L9 15" />
+          <path d="M6.5 6.5a4 4 0 0 1 8 0" />
+        </svg>
+        {code ? "Tap to show your counter code" : "Tap or swipe to turn over"}
+      </span>
+      <span className="lc-glare" aria-hidden="true" />
+    </div>
+  );
+
+  /* Until the ERP sends a member code, the back says how points are added today: the mobile
+   * number at the billing counter. */
+  const plainBack = (
+    <div className="lc-face lc-back" aria-hidden={!back}>
+      <Header tier={tier} />
+      <p className="lc-counter">At our showroom</p>
+      <div className="lc-plain">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5z" />
+          <path d="M11 18.5h2" />
+        </svg>
+        <p className="lc-plain-how">Give your mobile number at the billing counter and your points are added to this card.</p>
+        {phone ? <p className="lc-phone">•••• {phone.slice(-4)}</p> : null}
+        <span className="lc-flip-back">Tap to flip back</span>
+      </div>
+      <span className="lc-glare" aria-hidden="true" />
     </div>
   );
 
@@ -150,25 +168,111 @@ export function LoyaltyCard({
         </svg>
         Scanning only adds points. Using points needs the code sent to your phone.
       </p>
+      <span className="lc-glare" aria-hidden="true" />
     </div>
-  ) : null;
+  ) : (
+    plainBack
+  );
+
+  const [tiltRef, handlers, onTap] = useCardMotion(() => setBack((b) => !b));
 
   return (
     <div className={`lc${back ? " is-back" : ""}`}>
-      {code ? (
-        <button
-          type="button"
-          className="lc-card"
-          aria-pressed={back}
-          aria-label={back ? "Show the front of your member card" : "Show your counter code"}
-          onClick={() => setBack(!back)}
-        >
-          {front}
-          {backFace}
-        </button>
-      ) : (
-        <div className="lc-card">{front}</div>
-      )}
+      {/* floats on its own; tilts towards the finger or mouse; a sideways swipe turns it over */}
+      <div className="lc-float">
+        <div className="lc-tilt" ref={tiltRef} {...handlers}>
+          <button
+            type="button"
+            className="lc-card"
+            aria-pressed={back}
+            aria-label={back ? "Show the front of your member card" : code ? "Show your counter code" : "Turn your member card over"}
+            onClick={onTap}
+          >
+            {front}
+            {backFace}
+          </button>
+        </div>
+      </div>
+      <span className="lc-shadow" aria-hidden="true" />
     </div>
   );
+}
+
+/**
+ * The card's life: it leans towards the pointer (up to 8°) with a shine where it points, and a
+ * sideways drag turns it with the finger, flipping past 60 px. Written to CSS variables on the
+ * tilt layer, so moving it doesn't re-render. Off for "reduce motion" (a tap still flips).
+ */
+function useCardMotion(flip: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
+  const swiped = useRef(false);
+
+  const still = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const set = (rx: number, ry: number, gx: number, gy: number, turn = 0) => {
+    const s = ref.current?.style;
+    if (!s) return;
+    s.setProperty("--rx", `${rx}deg`);
+    s.setProperty("--ry", `${ry}deg`);
+    s.setProperty("--turn", `${turn}deg`);
+    s.setProperty("--gx", `${gx}%`);
+    s.setProperty("--gy", `${gy}%`);
+  };
+  const rest = () => {
+    ref.current?.classList.remove("is-live", "is-dragging");
+    set(0, 0, 30, 20);
+  };
+
+  const handlers = {
+    onPointerDown(e: PointerEvent<HTMLDivElement>) {
+      swiped.current = false;
+      if (still()) return;
+      drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    },
+    onPointerMove(e: PointerEvent<HTMLDivElement>) {
+      if (still() || !ref.current) return;
+      const r = ref.current.getBoundingClientRect();
+      const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      ref.current.classList.add("is-live");
+      const d = drag.current;
+      if (d && d.id === e.pointerId) {
+        const dx = e.clientX - d.x;
+        if (!d.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - d.y)) {
+          d.moved = true;
+          ref.current.setPointerCapture(e.pointerId);
+          ref.current.classList.add("is-dragging");
+        }
+        if (d.moved) return set(0, 0, px * 100, py * 100, Math.max(-150, Math.min(150, dx * 0.9)));
+      }
+      if (e.pointerType === "mouse") set((0.5 - py) * 16, (px - 0.5) * 16, px * 100, py * 100);
+    },
+    onPointerUp(e: PointerEvent<HTMLDivElement>) {
+      const d = drag.current;
+      drag.current = null;
+      if (d?.moved) {
+        swiped.current = true;
+        if (Math.abs(e.clientX - d.x) > 60) flip();
+        rest();
+      } else if (e.pointerType !== "mouse") rest();
+    },
+    onPointerCancel() {
+      drag.current = null;
+      rest();
+    },
+    onPointerLeave(e: PointerEvent<HTMLDivElement>) {
+      if (e.pointerType === "mouse" && !drag.current) rest();
+    },
+  };
+
+  const onClick = () => {
+    // a swipe already turned (or snapped back) the card; don't flip again on its click
+    if (swiped.current) {
+      swiped.current = false;
+      return;
+    }
+    flip();
+  };
+
+  return [ref, handlers, onClick] as const;
 }

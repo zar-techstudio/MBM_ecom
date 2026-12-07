@@ -461,6 +461,12 @@ newest); custom tailoring with step icons; Recently viewed.
   (tap to flip) has a QR for the showroom counter, the masked mobile and the member code; it only
   appears once the ERP sends `member_code` (section 6, item 19). The QR is drawn with
   `qrcode-generator`, loaded on the first flip.
+  **Alive (owner, 8 Dec 2026):** the card floats (a slow rise and fall with a breathing shadow),
+  leans towards the mouse with a shine where it points, a slow gold sweep crosses it every few
+  seconds, and a sideways swipe turns it with the finger (it flips past 60 px; a tap flips too).
+  Until the member code exists, the back says "Give your mobile number at the billing counter",
+  with the masked mobile. All motion is off for "reduce motion". Code: `useCardMotion` in
+  `LoyaltyCard.tsx`, styles at the end of `loyalty-card.css`.
 - **Account pages** (owner's plan, 7 Dec 2026; ChatGPT's layout kept to what is real; reel rules:
   8 / 16 / 24 spacing, 48 px buttons, no boxes in boxes, borderless lists, quick staggered entrance):
   - `/account`: hello and initial, the member card and "My rewards", four tiles (My purchases,
