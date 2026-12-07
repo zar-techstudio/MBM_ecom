@@ -3,6 +3,28 @@
 import { useState } from "react";
 import { STATES, api, refreshMe, type Address } from "@/lib/account";
 
+const DRAFT = "mbm-address-draft";
+type Draft = Partial<Record<"name" | "phone" | "line1" | "line2" | "landmark" | "city" | "state" | "pincode", string>>;
+
+/** The half-typed new address in this tab (sessionStorage: gone when the tab closes). */
+function readDraft(): Draft {
+  try {
+    const raw = typeof window === "undefined" ? null : sessionStorage.getItem(DRAFT);
+    const d = raw ? (JSON.parse(raw) as unknown) : null;
+    if (!d || typeof d !== "object") return {};
+    // only filled-in text fields, so an empty draft never blanks the name and mobile we already know
+    return Object.fromEntries(Object.entries(d).filter(([, v]) => typeof v === "string" && v.trim())) as Draft;
+  } catch {
+    return {};
+  }
+}
+function writeDraft(d: Draft | null) {
+  try {
+    if (d) sessionStorage.setItem(DRAFT, JSON.stringify(d));
+    else sessionStorage.removeItem(DRAFT);
+  } catch {}
+}
+
 /** Add or edit a delivery address. The state decides GST (Telangana: CGST+SGST, else IGST). */
 export function AddressForm({
   initial,
@@ -17,7 +39,10 @@ export function AddressForm({
   onSaved: (a: Address) => void;
   onCancel?: () => void;
 }) {
-  const [a, setA] = useState({
+  // A new address being typed is kept for this tab, so switching to WhatsApp for a PIN code and
+  // coming back (or a reload) doesn't empty the form (phone tests, 7 Dec 2026).
+  const isNew = !initial?.id;
+  const [a, setA] = useState(() => ({
     name: initial?.name ?? defaultName ?? "",
     phone: initial?.phone ?? defaultPhone ?? "",
     line1: initial?.line1 ?? "",
@@ -26,17 +51,25 @@ export function AddressForm({
     city: initial?.city ?? "",
     state: initial?.state ?? "Telangana",
     pincode: initial?.pincode ?? "",
-  });
+    ...(isNew ? readDraft() : {}),
+  }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const change = (next: (x: typeof a) => typeof a) =>
+    setA((x) => {
+      const n = next(x);
+      if (isNew) writeDraft(n);
+      return n;
+    });
   const set = (k: keyof typeof a) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setA((x) => ({ ...x, [k]: e.target.value }));
+    change((x) => ({ ...x, [k]: e.target.value }));
 
   const save = async () => {
     setBusy(true);
     setError(null);
     try {
       const saved = await api<Address>("address", { address: { ...(initial?.id ? { id: initial.id } : {}), ...a } });
+      if (isNew) writeDraft(null);
       await refreshMe();
       onSaved(saved);
     } catch (e) {
@@ -93,7 +126,7 @@ export function AddressForm({
           <span>PIN code</span>
           <input
             value={a.pincode}
-            onChange={(e) => setA((x) => ({ ...x, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) }))}
+            onChange={(e) => change((x) => ({ ...x, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) }))}
             inputMode="numeric"
             autoComplete="postal-code"
             required
@@ -112,7 +145,14 @@ export function AddressForm({
           {busy ? "Saving…" : "Save address"}
         </button>
         {onCancel ? (
-          <button type="button" className="co-link" onClick={onCancel}>
+          <button
+            type="button"
+            className="co-link"
+            onClick={() => {
+              if (isNew) writeDraft(null);
+              onCancel();
+            }}
+          >
             Cancel
           </button>
         ) : null}

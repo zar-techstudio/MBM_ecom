@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Look, PointsRules, ProductCard } from "@/lib/catalogue";
 import { shop, useShop, type BagLine } from "@/lib/shop-store";
 import { FREE_DELIVERY_FROM_PAISE, formatINR, imageUrl, priceText, whatsappLink } from "@/lib/site";
@@ -96,6 +96,35 @@ export function BagView({
   const live = useLive(bag.map((l) => l.slug));
   const ready = live !== null;
 
+  // Remove, with "Undo" for a few seconds (reel: a mistaken tap shouldn't cost the piece).
+  const [removed, setRemoved] = useState<{ line: BagLine; index: number } | null>(null);
+  const undoTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(undoTimer.current), []);
+  const removeLine = (line: BagLine) => {
+    const index = bag.findIndex((l) => l.slug === line.slug && l.size === line.size);
+    shop.remove(line.slug, line.size);
+    setRemoved({ line, index });
+    window.clearTimeout(undoTimer.current);
+    undoTimer.current = window.setTimeout(() => setRemoved(null), 6000);
+  };
+  const undo = removed ? (
+    <div className="bx-undo" role="status">
+      <span>
+        Removed <b>{removed.line.title}</b>
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          shop.restore(removed.line, removed.index);
+          window.clearTimeout(undoTimer.current);
+          setRemoved(null);
+        }}
+      >
+        Undo
+      </button>
+    </div>
+  ) : null;
+
   const rows = bag.map((line) => {
     const l = live?.[line.slug];
     const sizes = pickable(l);
@@ -108,6 +137,12 @@ export function BagView({
   const items = okRows.reduce((n, r) => n + r.line.qty, 0);
   const subtotal = okRows.reduce((n, r) => n + (r.unit ?? 0) * r.line.qty, 0);
   const blocked = rows.some((r) => r.issue);
+  // "You save ₹X" against the MRP, only for pieces sold at one price in every size (as on the cards).
+  const saved = okRows.reduce((n, r) => {
+    const mrp = r.l?.mrp_paise;
+    const one = new Set(r.l?.sizes.map((s) => s.price_paise)).size === 1;
+    return mrp && one && r.unit != null && mrp > r.unit ? n + (mrp - r.unit) * r.line.qty : n;
+  }, 0);
 
   // Save sizes that were picked automatically (only one left), so checkout orders the right one.
   const autoSized = rows.filter((r) => r.line.size === null && r.size !== null).map((r) => `${r.line.slug}:${r.size}`).join(",");
@@ -136,6 +171,7 @@ export function BagView({
     return (
       <main className="sf-bag bx">
         <div className="container bx-wrap">
+          {undo}
           <div className="bx-empty">
             <span className="bx-empty-art" aria-hidden="true">
               <svg viewBox="0 0 120 120">
@@ -176,6 +212,7 @@ export function BagView({
             Continue Shopping {I.arrow}
           </Link>
         </div>
+        {undo}
         <div className="bx-grid">
           <ul className="bx-lines">
             {rows.map(({ line, sizes, size, unit, issue }) => (
@@ -225,7 +262,7 @@ export function BagView({
                         +
                       </button>
                     </div>
-                    <button type="button" className="bx-act" onClick={() => shop.remove(line.slug, line.size)}>
+                    <button type="button" className="bx-act" onClick={() => removeLine(line)}>
                       {I.trash}
                       <span>Remove</span>
                     </button>
@@ -254,6 +291,11 @@ export function BagView({
                 <span>Total</span>
                 <span>{ready ? formatINR(subtotal) : "…"}</span>
               </div>
+              {ready && saved > 0 ? (
+                <p className="bx-saved">
+                  You save <b>{formatINR(saved)}</b> on MRP
+                </p>
+              ) : null}
               {ready ? <EarnPoints amountPaise={subtotal} rules={points} what="on this order" /> : null}
               <Link href="/checkout" className={`bx-btn is-block${off ? " is-off" : ""}`} aria-disabled={off}>
                 {I.lock}

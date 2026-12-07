@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, signOut, useAccount, type Order, type Quote } from "@/lib/account";
+import type { PointsRules } from "@/lib/catalogue";
 import { openRazorpay, type PayInfo } from "@/lib/razorpay";
 import { shop, useShop } from "@/lib/shop-store";
 import { formatINR, imageUrl } from "@/lib/site";
@@ -17,7 +18,7 @@ const rupees = (p: number | null | undefined) => formatINR(p ?? 0);
  * 3 review with coupon and payment method, then place. Prices, GST, delivery and cash-on-delivery
  * all come from the ERP's quote; the website never decides an amount.
  */
-export function CheckoutView() {
+export function CheckoutView({ points = null }: { points?: PointsRules | null }) {
   const router = useRouter();
   const { status, me } = useAccount();
   const { bag } = useShop();
@@ -243,6 +244,20 @@ export function CheckoutView() {
                     UPI, cards, net banking
                   </span>
                 </label>
+                {/* The paying step in its own box with a padlock: card trust is the top reason shoppers
+                    leave at payment (Baymard, reels 7 Dec 2026). Only what is true. */}
+                {pay === "online" ? (
+                  <p className="ck-secure">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+                      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5" />
+                    </svg>
+                    <span>
+                      <strong>Secure payment by Razorpay.</strong> You pay in Razorpay&rsquo;s own window; we never see
+                      your card or UPI details.
+                    </span>
+                  </p>
+                ) : null}
                 <label className={`co-addr${pay === "cod" ? " active" : ""}${codOk ? "" : " is-off"}`}>
                   <input type="radio" name="pay" checked={pay === "cod"} disabled={!codOk} onChange={() => setMethod("cod")} />
                   <span>
@@ -351,7 +366,11 @@ export function CheckoutView() {
             <label className="co-points">
               <input type="checkbox" checked={usePoints} onChange={(e) => setUsePoints(e.target.checked)} />
               <span>
-                Use my points <em>({me.points} available)</em>
+                Use my points{" "}
+                <em>
+                  ({me.points} available
+                  {points?.point_value_paise ? `, worth ${rupees(Math.floor((me.points ?? 0) * points.point_value_paise))}` : ""})
+                </em>
                 {usePoints && q?.points && fresh ? (
                   <small>
                     {q.points.used

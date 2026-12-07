@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex">
+<title>You're offline | MAQDOOM'S Big Mall</title>
+<style>
+  html { color-scheme: only light; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; box-sizing: border-box; background: #fdfbf7; color: #14110e; font-family: Georgia, "Times New Roman", serif; text-align: center; }
+  main { max-width: 360px; }
+  .brand { margin: 0 0 28px; font-size: 13px; font-weight: 700; letter-spacing: 0.22em; color: #6e1f2a; }
+  .line { width: 56px; height: 1px; margin: 0 auto 28px; background: #c9a35c; }
+  h1 { margin: 0 0 10px; font-size: 28px; font-weight: 600; }
+  p { margin: 0 0 28px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; line-height: 1.55; color: #5b534b; }
+  button { min-height: 48px; padding: 0 28px; border: 1px solid #6e1f2a; border-radius: 6px; background: #6e1f2a; color: #fff; font: 600 16px Georgia, serif; letter-spacing: 0.04em; cursor: pointer; }
+  button:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">MAQDOOM&rsquo;S BIG MALL</p>
+  <div class="line"></div>
+  <h1>You&rsquo;re offline</h1>
+  <p>We couldn&rsquo;t reach the shop. Check your internet and try again. Your bag and wishlist are safe on this phone.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</main>
+<script>window.addEventListener("online", function () { location.reload(); });</script>
+</body>
+</html>

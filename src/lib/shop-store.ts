@@ -133,6 +133,14 @@ export const shop = {
   remove(slug: string, size: string | null) {
     set({ ...state, bag: state.bag.filter((l) => !sameLine(l, slug, size)) });
   },
+  /** Undo a removal: the line goes back where it was (merged if the same piece and size was added since). */
+  restore(line: BagLine, index: number) {
+    load();
+    if (state.bag.some((l) => sameLine(l, line.slug, line.size))) return shop.add(line, line.size, line.qty, line.look);
+    const bag = [...state.bag];
+    bag.splice(Math.min(index, bag.length), 0, line);
+    set({ ...state, bag });
+  },
   clearBag() {
     set({ ...state, bag: [] });
   },

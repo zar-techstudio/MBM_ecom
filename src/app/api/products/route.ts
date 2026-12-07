@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   return Response.json(
     found.map((p, i) =>
       p
-        ? { slug: p.slug, found: true, kind: p.kind, sold_out: p.sold_out, sizes: p.sizes }
+        ? { slug: p.slug, found: true, kind: p.kind, sold_out: p.sold_out, sizes: p.sizes, mrp_paise: p.mrp_paise ?? null }
         : { slug: slugs[i], found: false, kind: "empty", sold_out: true, sizes: [] },
     ),
     { headers: { "Cache-Control": "no-store" } },

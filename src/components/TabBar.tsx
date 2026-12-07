@@ -197,7 +197,15 @@ export function TabBar() {
             href={t.href}
             className={`tabbar-tab${active ? " is-on" : ""}${lifted ? " is-lifted" : ""}`}
             aria-current={t.match.test(path) ? "page" : undefined}
-            onClick={() => tap(i)}
+            onClick={(e) => {
+              tap(i);
+              // Tapping the tab of the page you are on takes you back to its top (phone apps do this).
+              if (path === t.href) {
+                e.preventDefault();
+                const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+              }
+            }}
           >
             <span className="tabbar-icon">
               <TabIcon tab={t} />

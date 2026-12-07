@@ -172,19 +172,19 @@ come first; after them the rest is work for the website session (W) and the ERP 
     risky-order flags and tracking updates.
 
 **W: website session (after the owner's steps)**
-1. Phone fixes: no forced dark mode, address draft kept, tap a tab for the top, instant button
-   press, undo in the bag, an offline page; big-text and sheet tests with screenshots.
+1. Phone fixes: **done 7 Dec** (light only, address draft kept, tap a tab for the top, instant
+   press, undo in the bag, offline page). Still to do: big-text and sheet tests with screenshots.
 2. Sign-in: country picker for the mobile (section 6, item 17, ready in the ERP); hide SMS;
    Turnstile on "Send code"; "Continue with Google"; password sign-in, set and forgot password.
 3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP.
 4. Sentry error reports.
-5. Points: scratch card that reveals the welcome points, points shown in rupees, "You earned X
-   points" on the order page. **Silver and Gold tiers** (live in the ERP since 26 Nov; not on the
+5. Points: points in rupees at checkout and "You earn X points" on the order page **done 7 Dec**.
+   Scratch card that reveals the welcome points waits for the owner's choice on when the 100 come. **Silver and Gold tiers** (live in the ERP since 26 Nov; not on the
    website yet): tier and progress on the account page, "Earn X points" times the tier, the Gold-only
    "New for Gold" section and `gold_until` badge, and the tiers on `/policies/points`
    (`STOREFRONT_API.md`, "Silver and Gold").
-6. Checkout and bag: payment in its own box with a padlock, "You save ₹X", one-tap add, the
-   free-delivery bar in the phone's bottom bar.
+6. Checkout and bag: padlock payment box and "You save ₹X" **done 7 Dec** (one-tap add and the
+   free-delivery bar were already there).
 7. Once the ERP sends them: size finder, "Get it by <date>", key facts and "Loved by N shoppers",
    the outfit box with points.
 8. Page titles from Search Console; PostHog with a consent banner if the owner says yes.
@@ -276,7 +276,8 @@ Still open: loyalty rates (points per ₹100, value, expiry), international deli
   (`opengraph-image.jpg`, `twitter-image.jpg`). Only these two images are used for icons.
 - **Phone tab bar** (`TabBar`, phones up to 860 px): Home · Shop · MAHIB · Bag (with count) ·
   Account in a floating rounded bar (12 px in from the sides, 10 px up; owner, 6 Dec 2026), the
-  current one in maroon with a gold underline. Tapping a tab lifts its icon into a gold disc inside
+  current one in maroon with a gold underline. Tapping the tab of the page you are on scrolls it
+  back to the top (7 Dec 2026). Tapping a tab lifts its icon into a gold disc inside
   a round bubble that rises out of the bar on a curved stem (owner's reel); tapping another while it
   is up dips it into the bar and slides it across; after about a second it sinks back into the bar.
   Over Home and Account the bubble's outer side curves down into the bar's rounded end instead of
@@ -379,13 +380,20 @@ newest); custom tailoring with step icons; Recently viewed.
 - **Bag:** a card per piece (size drop-down, quantity, Save for Later, Remove), live prices and
   stock, Order Summary with a free-delivery bar ("Add ₹X more for free delivery across India",
   then a green tick and Delivery "Free" from ₹10,000) and Proceed to Checkout, trust row, Complete Your Look / You May Also Like;
-  empty bag with Recently Viewed and suggestions. Fits phones down to 340 px.
+  empty bag with Recently Viewed and suggestions. Fits phones down to 340 px. Remove shows a dark
+  "Removed … Undo" bar at the bottom for 6 seconds (`shop.restore` puts the line back where it was).
+  "You save ₹X on MRP" under the total when pieces have an MRP above their price (only pieces with
+  one price in every size, as on the cards; `/api/products` now sends `mrp_paise`) (7 Dec 2026).
 - **Sign-in:** a mobile number or an email and a one-time code; WhatsApp or SMS for a mobile
   (switches to SMS by itself when a number is not on WhatsApp), email for an email; only the ways
   the ERP offers. Name asked once.
 - **Checkout:** 1-2-3 tracker; step 1 sign-in, and a mobile confirmed before ordering (an email
   sign-in adds one; "Your showroom account is now linked" when it matches showroom bills); step 2
-  saved or new address (state decides GST); step 3 online or cash on delivery; order card with
+  saved or new address (state decides GST; a new address being typed is kept in the tab's
+  `sessionStorage`, `mbm-address-draft`, until saved or cancelled, so leaving for WhatsApp or a
+  reload doesn't empty it); step 3 online or cash on delivery, and under "Pay online" a green
+  padlock box "Secure payment by Razorpay. You pay in Razorpay's own window; we never see your card
+  or UPI details."; "Use my points (N available, worth ₹X)" from the ERP's point value; order card with
   coupon, points, delivery, GST, total, all from the ERP's quote. Under the Pay button: "Secure
   payment by Razorpay" and "Arrived damaged? We replace or refund" (only true lines; online orders
   are not exchanged, so no "easy returns").
@@ -394,6 +402,10 @@ newest); custom tailoring with step icons; Recently viewed.
   thread stitches a tick and gold dust settles (about 2 s), then a message with the first name that
   fits what was bought (wedding wear, MAHIB, fabric, anything else) and "We'll message you on
   WhatsApp as your order moves". No delivery date yet (the ERP sends none).
+- **Order page points** (7 Dec 2026): for confirmed to delivered orders, "You earn X points on this
+  order (worth ₹Y). They can be used 7 days after delivery." Worked out with the ERP's points rule
+  on what was paid for the pieces (delivery earns nothing), like "Earn X points" in the bag; the
+  ERP adds the real points.
 - **Orders:** status in plain words, progress, tracking, Pay now while awaiting payment, cancel
   before packing, Buy again, printable GST invoice once shipped. `/orders` opens the list.
 - **Member card** (`LoyaltyCard`, top of the account page; owner's design, 7 Dec 2026): a green card
@@ -527,6 +539,16 @@ listed with `npx wrangler secret list --name mbm-website`; keep `.env` and the W
   colours, a similar price; a second piece of a category already in the bag counts against; at
   most two per category. "Complete the look" (product page), "Recently viewed" and "Featured"
   are unchanged. Next step once real orders exist: add "often bought together" as one more score.
+- **Light only** (7 Dec 2026): `color-scheme: only light` (layout `viewport` and `design.css`), so
+  phones in dark mode (Chrome's auto dark, Samsung) don't invert the maroon and gold.
+- **Press feedback** (7 Dec 2026): on touch screens the main buttons dip (scale 0.97, a touch darker)
+  the moment a finger lands (end of `screens.css`).
+- **Offline page** (7 Dec 2026): `public/sw.js` (registered by `OfflineReady`, live site only, not in
+  `next dev`) shows `public/offline.html` ("You're offline", Try again; reloads itself when the
+  signal is back) only when a page can't be reached at all. Pages always come from the network;
+  nothing else is cached. To switch it off, replace `sw.js` with one that calls
+  `self.registration.unregister()` and deploy. Checked with `next start`: offline shows the page,
+  back online reloads to the real page.
 - **Edge copy of pages** (`worker.ts`, since 18 Nov 2026): pages are the same for every visitor, so
   Cloudflare keeps a copy in each city. A copy under a minute old is served as is; an older one is
   served at once while a fresh one is built in the background (visitors never wait for a build;
@@ -580,7 +602,7 @@ listed with `npx wrangler secret list --name mbm-website`; keep `.env` and the W
 - `BagView`, `CheckoutView`, `SignIn`, `AddressForm`, `OrderView`, `InvoiceView`, `AccountView`.
 - Reviews: `ReviewView`, `ProductReviews`, `Stars`.
 - `SiteChrome` (header, footer), `HeaderClient` (menus, gliding desktop panel, phone menu),
-  `TabBar` (phone tab bar and its bubble), `ShimmerLink` (link with "is-live" while on screen),
+  `TabBar` (phone tab bar and its bubble), `OfflineReady` (registers the offline page's `sw.js`), `ShimmerLink` (link with "is-live" while on screen),
   `ThankYou` (order placed), `ShopIcons` (search, photo
   search), `SearchBar`, `ScrollToTop`, `IntroSplash`.
 - Styles: `design.css` (original design), `globals.css`, `refine.css`, `shop.css` (checkout,

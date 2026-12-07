@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, STATUS_TEXT, api, useAccount, type Order } from "@/lib/account";
+import type { PointsRules } from "@/lib/catalogue";
 import { openRazorpay, type PayInfo } from "@/lib/razorpay";
 import { shop, toSaved } from "@/lib/shop-store";
 import { formatINR, imageUrl } from "@/lib/site";
+import { pointsFor } from "./EarnPoints";
 import { SignIn } from "./SignIn";
 import { ThankYou } from "./ThankYou";
 
@@ -14,12 +16,13 @@ const STEPS = ["Confirmed", "Packed", "Shipped", "Delivered"];
 const stepOf = (s: Order["status"]) =>
   s === "delivered" ? 3 : s === "shipped" ? 2 : s === "packed" ? 1 : s === "paid" || s === "placed" ? 0 : -1;
 const CANCELLABLE: Order["status"][] = ["awaiting_payment", "paid", "placed"];
-const AGAIN: Order["status"][] = ["delivered", "cancelled", "refunded", "returned", "payment_not_received"];
+const EARNS: Order["status"][] = ["paid", "placed", "packed", "shipped", "delivered"];
+const AGAIN: Order["status"][] =["delivered", "cancelled", "refunded", "returned", "payment_not_received"];
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** One order: status in words, progress, items, address, tracking; pay, wait for payment, or cancel. */
-export function OrderView({ code }: { code: string }) {
+export function OrderView({ code, points = null }: { code: string; points?: PointsRules | null }) {
   const params = useSearchParams();
   const router = useRouter();
   const { status, me } = useAccount();
@@ -111,6 +114,9 @@ export function OrderView({ code }: { code: string }) {
   const step = stepOf(order.status);
   const stopped = ["cancelled", "refund_due", "refunded", "payment_not_received", "returned"].includes(order.status);
   const fresh = params.get("new") === "1" || params.get("check") === "1";
+  // "You earn X points" (reels, 7 Dec 2026): worked out from the ERP's rule on what was paid for the
+  // pieces (delivery earns nothing); the ERP adds the real points, usable 7 days after delivery.
+  const earned = EARNS.includes(order.status) ? pointsFor(order.subtotal_paise - order.discount_paise, points) : 0;
 
   return (
     <main className="co">
@@ -145,6 +151,19 @@ export function OrderView({ code }: { code: string }) {
               </li>
             ))}
           </ol>
+        ) : null}
+
+        {earned > 0 && points ? (
+          <p className="ord-points">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3.5 14.4 9l5.6.5-4.3 3.7 1.3 5.6L12 15.9l-5 2.9 1.3-5.6L4 9.5 9.6 9z" />
+            </svg>
+            <span>
+              {order.status === "delivered" ? "You earned" : "You earn"} <strong>{earned} points</strong> on this order (worth{" "}
+              {formatINR(earned * points.point_value_paise)}). They can be used 7 days after delivery.{" "}
+              <Link href="/account/rewards">My rewards</Link>
+            </span>
+          </p>
         ) : null}
 
         {order.status === "shipped" && (order.courier || order.awb) ? (

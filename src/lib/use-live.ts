@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { SizeOption } from "./catalogue";
 
-export type Live = { slug: string; found: boolean; kind: "garment" | "fabric" | "empty"; sold_out: boolean; sizes: SizeOption[] };
+export type Live = { slug: string; found: boolean; kind: "garment" | "fabric" | "empty"; sold_out: boolean; sizes: SizeOption[]; mrp_paise?: number | null };
 
 /** Live sizes, prices and stock for a list of products (bag, wishlist). null while loading. */
 export function useLive(slugs: string[]) {

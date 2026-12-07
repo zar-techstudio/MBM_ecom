@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cinzel, Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ScrollToTop } from "@/components/ScrollToTop";
@@ -6,6 +6,7 @@ import { TopStrip } from "@/components/TopStrip";
 import { AddedSheet } from "@/components/AddedSheet";
 import { TabBar } from "@/components/TabBar";
 import { IntroSplash } from "@/components/IntroSplash";
+import { OfflineReady } from "@/components/OfflineReady";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./design.css";
 import "./globals.css";
@@ -42,6 +43,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+/* The site has one light design: "only light" stops phones (Chrome's auto dark, Samsung's dark
+ * mode) from inverting its colours, which turned maroon and gold muddy (phone tests, 7 Dec 2026). */
+export const viewport: Viewport = { colorScheme: "only light", themeColor: "#FDFBF7" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-scroll-behavior: page changes jump straight to the top instead of smooth-scrolling there
@@ -58,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ScrollToTop />
         <AddedSheet />
         <TabBar />
+        <OfflineReady />
       </body>
     </html>
   );
