@@ -172,3 +172,21 @@
 .ac-details div:first-child { border-top: 0; }
 .ac-details dt { font-size: 0.88rem; color: #7a7066; }
 .ac-details dd { display: flex; flex-wrap: wrap; align-items: center; margin: 0; font-size: 0.95rem; font-weight: 600; color: #2a211b; overflow-wrap: anywhere; }
+
+/* Silver and Gold under the member card (TierPanel): the level, its rate, the way to the next one */
+.ac-tier { max-width: 480px; margin: -8px auto 16px; padding: 16px; border-radius: 14px; background: #f7ecd6; }
+.ac-tier.is-silver { background: linear-gradient(135deg, #f1f1ef, #e2e3e1); }
+.ac-tier.is-gold { background: linear-gradient(135deg, #f8e7b9, #ecd08a); }
+.ac-tier-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ac-tier-chip { padding: 4px 12px; border-radius: 999px; background: #6e1f2a; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
+.ac-tier.is-silver .ac-tier-chip { background: #5d6166; }
+.ac-tier.is-gold .ac-tier-chip { background: #7a5413; }
+.ac-tier-rate { font-size: 0.9rem; font-weight: 600; color: #2a211b; }
+.ac-tier-bar { height: 8px; margin: 14px 0 10px; border-radius: 999px; background: rgba(42, 33, 27, 0.12); overflow: hidden; }
+.ac-tier-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a0753a, #d9b467); }
+.ac-tier-next { margin: 8px 0 0; font-size: 0.9rem; line-height: 1.5; color: #4a3f35; }
+.ac-tier-next strong { color: #2a211b; }
+.ac-tier-small { margin: 6px 0 0; font-size: 0.8rem; line-height: 1.5; color: #6b6158; }
+.ac-tier a { color: #6e1f2a; font-weight: 600; text-underline-offset: 2px; white-space: nowrap; }
+.ac-tier + .ac-rewards-btn { margin-top: 0; }
+.ac-gold-row { margin-top: 12px; }

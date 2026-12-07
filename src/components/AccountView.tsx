@@ -3,11 +3,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { STATUS_TEXT, type Order } from "@/lib/account";
-import { showroomBills, useOrders, usePoints } from "@/lib/account-data";
+import { showroomBills, useGoldEarly, useOrders, usePoints, useRules } from "@/lib/account-data";
 import { formatINR, imageUrl } from "@/lib/site";
+import { goldOnlyUntil, openDay } from "@/lib/tiers";
 import { useShop } from "@/lib/shop-store";
 import { AccountShell, Chevron, OrderSteps, SignOutButton, StatusChip, day, isOpen, shopWhatsApp } from "./account/AccountShell";
+import { TierPanel } from "./account/TierPanel";
 import { LoyaltyCard } from "./LoyaltyCard";
+import { ProductCard } from "./ProductCard";
 
 const ICON = {
   bag: <path d="M5.5 8h13l-1 12h-11zM9 8V6.5a3 3 0 0 1 6 0V8" />,
@@ -66,6 +69,9 @@ export function AccountView() {
 function Dashboard({ name, phone }: { name: string | null; phone: string | null }) {
   const orders = useOrders(true);
   const points = usePoints(true);
+  const rules = useRules(true);
+  const gold = useGoldEarly(points?.tier === "gold");
+  const goldItems = (gold?.items ?? []).filter((p) => goldOnlyUntil(p.gold_until));
   const { bag, wish } = useShop();
   const first = name?.split(" ")[0];
   const active = orders?.find((o) => isOpen(o.status)) ?? null;
@@ -100,7 +106,9 @@ function Dashboard({ name, phone }: { name: string | null; phone: string | null 
             pending={points.pending}
             pendingUntil={points.pending_until}
             memberCode={points.member_code}
+            tier={rules?.tiers?.enabled ? points.tier : undefined}
           />
+          <TierPanel points={points} rules={rules?.tiers} />
           <Link href="/account/rewards" className="ac-btn is-gold ac-rewards-btn">
             My rewards
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -132,6 +140,20 @@ function Dashboard({ name, phone }: { name: string | null; phone: string | null 
           <small>Book on WhatsApp</small>
         </a>
       </nav>
+
+      {goldItems.length ? (
+        <section className="ac-section" aria-label="New for Gold">
+          <div className="ac-section-head">
+            <h2>New for Gold</h2>
+          </div>
+          <p className="ac-muted">Yours to buy first. Everyone else can buy them from {openDay(goldOnlyUntil(goldItems[0].gold_until)!)}.</p>
+          <div className="sf-rail-row ac-gold-row">
+            {goldItems.map((p) => (
+              <ProductCard key={p.slug} product={p} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {active ? (
         <section className="ac-section" aria-label="Order on its way">

@@ -66,6 +66,8 @@ export type Quote = {
   points: { balance: number; used: number; discount_paise: number } | null;
 };
 
+export type Tier = "none" | "silver" | "gold";
+
 export type Points = {
   balance: number;
   point_value_paise: number;
@@ -82,6 +84,12 @@ export type Points = {
   /** ERP item 19 (absent until sent): the member's code for the showroom counter's scanner; the
    * card's back (QR) shows only when it is present. */
   member_code?: string | null;
+  /** Silver and Gold (ERP, 26 Nov 2026): the level now, what was paid in the last 12 months, and
+   * the next level with what it needs. */
+  tier?: Tier;
+  spend_12m_paise?: number;
+  next_tier?: Tier | null;
+  next_tier_from_paise?: number | null;
   history: { kind: "earn" | "take_back" | "use" | "give_back" | "expire" | "adjust"; points: number; at: string; expires_at: string | null; bill: string | null; order: string | null }[];
 };
 
@@ -204,6 +212,16 @@ export async function mergeAfterSignIn() {
   });
   replaceFromAccount(toLines(r.bag ?? []), (r.wishlist ?? []).map(toSaved));
   await refreshMe();
+}
+
+// Back from Google with a session (?signin=google): merge this device's bag and wishlist, as after a code.
+if (typeof window !== "undefined") {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("signin") === "google") {
+    url.searchParams.delete("signin");
+    window.history.replaceState(window.history.state, "", url);
+    void mergeAfterSignIn().catch(() => refreshMe());
+  }
 }
 
 // While signed in, every change on this device is saved to the account (shortly after).

@@ -128,6 +128,8 @@ button.lc-card:focus-visible { outline: 2px solid #c9a46a; outline-offset: 4px; 
   -webkit-text-fill-color: transparent;
 }
 .lc-points span { font-size: 1.35em; }
+/* the worth on its own line, so bigger balances never run into the drawing */
+.lc-worth { display: block; margin-top: 3px; margin-top: 0.9cqw; font-size: 0.66em; }
 .lc-pending { margin: 4px 0 0; margin: 1.2cqw 0 0; font-family: var(--font-serif-editorial); font-style: italic; font-size: 14px; font-size: 4cqw; color: #efe0bd; }
 .lc-hint {
   position: absolute;
@@ -200,3 +202,7 @@ button.lc-card:focus-visible { outline: 2px solid #c9a46a; outline-offset: 4px; 
 }
 /* on the back the sweep sits lower, under the security line */
 .lc-back::after { bottom: -40%; opacity: 0.8; }
+/* Silver and Gold on the badge */
+.lc-badge.is-silver { color: #eef0f2; }
+.lc-badge.is-silver > span { border-color: #c4c8cc; background: rgba(196, 200, 204, 0.16); }
+.lc-badge.is-gold > span { border-color: #e6c36e; background: rgba(230, 195, 110, 0.2); color: #ffe7a6; }

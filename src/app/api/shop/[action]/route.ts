@@ -1,3 +1,4 @@
+import { getSettings } from "@/lib/catalogue";
 import {
   ShopError,
   clearSession,
@@ -143,6 +144,14 @@ const actions: Record<string, (b: Body, req: Request) => Promise<unknown>> = {
   // ---- loyalty ----
   async points() {
     return rpc("storefront_points", { p_session: await requireSession() });
+  },
+  /** The public rules (points, Silver and Gold), for the account pages. */
+  async settings() {
+    return getSettings();
+  },
+  /** For a Gold member: new pieces still in their Gold-only days (empty for others). */
+  async "gold-early"() {
+    return rpc("storefront_gold_early", { p_session: await requireSession() });
   },
 
   // ---- reviews (the link's code is the permission; no sign-in needed) ----

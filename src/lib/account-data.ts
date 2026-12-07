@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { ProductCard, Settings } from "./catalogue";
 import { api, type Order, type Points } from "./account";
 
 /*
@@ -38,6 +39,8 @@ function useRead<T>(action: string, signed: boolean) {
 
 export const useOrders = (signed: boolean) => useRead<Order[]>("orders", signed);
 export const usePoints = (signed: boolean) => useRead<Points>("points", signed);
+export const useRules = (signed: boolean) => useRead<Settings>("settings", signed);
+export const useGoldEarly = (signed: boolean) => useRead<{ tier: string; items: ProductCard[] }>("gold-early", signed);
 
 /** A showroom bill as the points history knows it: bill number, date and points earned. */
 export type ShowroomBill = { bill: string; at: string; points: number };

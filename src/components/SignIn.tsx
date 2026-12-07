@@ -11,15 +11,17 @@ type Country = { code: string; dial: string; name: string };
 const INDIA: Country = { code: "IN", dial: "+91", name: "India" };
 
 // The ways and countries the ERP offers (asked once per visit).
-type Options = { channels: Channel[]; countries: Country[] };
+type Options = { channels: Channel[]; countries: Country[]; google: boolean };
 let optionsCache: Promise<Options> | null = null;
 function signInOptions() {
   optionsCache ??= api<{ channels?: string[]; countries?: Country[] }>("signin-options")
     .then((o) => ({
       channels: (o.channels ?? []).filter((c): c is Channel => c === "whatsapp" || c === "email"),
       countries: o.countries?.length ? o.countries : [INDIA],
+      // "Continue with Google" only once the ERP offers it (it gives the session).
+      google: (o.channels ?? []).includes("google"),
     }))
-    .catch(() => ({ channels: ["whatsapp"] as Channel[], countries: [INDIA] }));
+    .catch(() => ({ channels: ["whatsapp"] as Channel[], countries: [INDIA], google: false }));
   return optionsCache;
 }
 
@@ -39,6 +41,16 @@ function localOf(v: string, c: Country) {
 const mobileValid = (v: string, c: Country) => (c.code === "IN" ? localOf(v, c).length === 10 : /^\d{7,12}$/.test(localOf(v, c)));
 /** What the ERP takes: 10 digits for India, + and the country code for numbers abroad. */
 const fullNumber = (v: string, c: Country) => (c.code === "IN" ? localOf(v, c) : `${c.dial}${localOf(v, c)}`);
+
+/** Google's "G", as its sign-in button guidelines ask. */
+const GOOGLE_G = (
+  <svg viewBox="0 0 48 48" aria-hidden="true">
+    <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z" />
+    <path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z" />
+    <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z" />
+    <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z" />
+  </svg>
+);
 
 const WA = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -68,6 +80,7 @@ export function SignIn({
   const [channels, setChannels] = useState<Channel[]>(["whatsapp"]);
   const [countries, setCountries] = useState<Country[]>([INDIA]);
   const [country, setCountry] = useState<Country>(INDIA);
+  const [google, setGoogle] = useState(false);
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,7 +94,15 @@ export function SignIn({
       if (!live) return;
       setChannels(o.channels);
       setCountries(o.countries);
+      setGoogle(o.google);
     });
+    // Back from Google without a session: say so once.
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("signin_error") === "google") {
+      url.searchParams.delete("signin_error");
+      window.history.replaceState(window.history.state, "", url);
+      window.setTimeout(() => setError("Signing in with Google didn't work. Please try again, or use a code."), 0);
+    }
     return () => {
       live = false;
     };
@@ -233,6 +254,17 @@ export function SignIn({
             {way === "whatsapp" ? WA : null}
             {busy ? "Sending…" : "Send Verification Code"}
           </button>
+          {google && !phoneOnly ? (
+            <>
+              <p className="signin-or">
+                <span>or</span>
+              </p>
+              <a className="signin-google" href={`/api/auth/google/start?next=${encodeURIComponent(window.location.pathname + window.location.search)}`}>
+                {GOOGLE_G}
+                Continue with Google
+              </a>
+            </>
+          ) : null}
         </form>
       ) : step === "code" ? (
         <form

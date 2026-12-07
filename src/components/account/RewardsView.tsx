@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Points } from "@/lib/account";
-import { usePoints } from "@/lib/account-data";
+import { usePoints, useRules } from "@/lib/account-data";
 import { formatINR } from "@/lib/site";
 import { LoyaltyCard } from "../LoyaltyCard";
 import { AccountShell, Chevron, day } from "./AccountShell";
+import { TierPanel } from "./TierPanel";
 
 const KIND: Record<Points["history"][number]["kind"], string> = {
   earn: "Earned",
@@ -28,6 +29,7 @@ export function RewardsView() {
 
 function Rewards({ name, phone }: { name: string | null; phone: string | null }) {
   const p = usePoints(true);
+  const rules = useRules(true);
   const [all, setAll] = useState(false);
   if (p === undefined) return <p className="ac-muted">Loading…</p>;
   if (p === null) return <p className="ac-muted">Your points couldn’t be loaded just now. Please try again in a moment.</p>;
@@ -46,7 +48,9 @@ function Rewards({ name, phone }: { name: string | null; phone: string | null })
         pending={p.pending}
         pendingUntil={p.pending_until}
         memberCode={p.member_code}
+        tier={rules?.tiers?.enabled ? p.tier : undefined}
       />
+      <TierPanel points={p} rules={rules?.tiers} />
 
       <div className="ac-note">
         <svg viewBox="0 0 24 24" aria-hidden="true">

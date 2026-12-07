@@ -174,14 +174,15 @@ come first; after them the rest is work for the website session (W) and the ERP 
 **W: website session (after the owner's steps)**
 1. Phone fixes: **done 7 Dec** (light only, address draft kept, tap a tab for the top, instant
    press, undo in the bag, offline page). Still to do: big-text and sheet tests with screenshots.
-2. Sign-in: ~~country picker for the mobile; hide SMS~~ (**done 7 Dec**); Turnstile on "Send code"; "Continue with Google"; password sign-in, set and forgot password.
+2. Sign-in: ~~country picker for the mobile; hide SMS~~ (**done 7 Dec**); Turnstile on "Send code";
+   "Continue with Google" (**website side built 7 Dec**, hidden until the ERP offers it: section 6,
+   item 26, plus the two Google secrets on the Worker); password sign-in, set and forgot password.
 3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP.
 4. Sentry error reports.
 5. Points: points in rupees at checkout and "You earn X points" on the order page **done 7 Dec**.
-   Scratch card that reveals the welcome points waits for the owner's choice on when the 100 come. **Silver and Gold tiers** (live in the ERP since 26 Nov; not on the
-   website yet): tier and progress on the account page, "Earn X points" times the tier, the Gold-only
-   "New for Gold" section and `gold_until` badge (`STOREFRONT_API.md`, "Silver and Gold"). The tiers
-   on `/policies/points` are **done (7 Dec)**.
+   Scratch card that reveals the welcome points waits for the owner's choice on when the 100 come. ~~Silver and Gold tiers~~ **done 7 Dec**: level and progress on the
+   account and rewards pages, the level on the member card, "Earn X points" times the level, "New for
+   Gold" on the account page, "Gold first" on cards and the product page, the rules on `/policies/points`.
 6. Checkout and bag: padlock payment box and "You save ₹X" **done 7 Dec** (one-tap add and the
    free-delivery bar were already there).
 7. Once the ERP sends them: size finder, "Get it by <date>", key facts and "Loved by N shoppers",
@@ -434,8 +435,16 @@ newest); custom tailoring with step icons; Recently viewed.
   - `/wishlist`: "My account" back link and category chips.
   - Code: `src/components/account/*` (`AccountShell` frame and helpers, `account.css`),
     `src/lib/account-data.ts` (orders and points read once and shared for a minute).
+  - **Silver and Gold (7 Dec 2026):** under the card, `TierPanel` shows the level, its points rate,
+    a bar to the next level ("Pay ₹X more within 12 months to become Gold") or, for Gold, its perks;
+    the card's badge says Silver or Gold member, and the points' worth sits on its own line. Gold
+    members see "New for Gold" (`storefront_gold_early`) on `/account`. Cards show a "Gold first" flag
+    and the product page "Gold members first · open to everyone on <day>" while `gold_until` is
+    ahead (the ERP's quote refuses the piece for others). "Earn X points" (product page, bag)
+    multiplies by a signed-in member's level. Rules come from `/api/shop/settings`; wording in
+    `src/lib/tiers.ts`.
   - Left out on purpose (not real yet): tailoring orders, measurements, showroom bill amounts and
-    items, stock levels, address labels, date of birth, password or Google sign-in.
+    items, stock levels, address labels, date of birth, password sign-in.
 - After an order is placed, the ERP is asked to send the "order confirmed" WhatsApp at once.
 
 ### Loyalty and reviews
@@ -488,6 +497,7 @@ newest); custom tailoring with step icons; Recently viewed.
 | `NEXT_PUBLIC_SITE_URL` | deploy command | `https://maqdoomsbigmall.com` |
 | `SHOP_API_SECRET` | `.env`, and a secret on the `mbm-website` Worker | server-to-ERP calls only |
 | `GEMINI_API_KEY` | `.env`, and a secret on the `mbm-website` Worker | AI photo search (same key as the ERP) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `.env`, and secrets on the `mbm-website` Worker (**not set yet**; in the password manager, "MBM - Google sign-in key (website)") | "Continue with Google" |
 
 `.env` lists every value with a note. Worker secrets: `npx wrangler secret put NAME --name mbm-website`,
 listed with `npx wrangler secret list --name mbm-website`; keep `.env` and the Worker in step.
@@ -598,6 +608,7 @@ listed with `npx wrangler secret list --name mbm-website`; keep `.env` and the W
 | `GET /api/search?q=` | Search suggestions |
 | `POST /api/lens` | AI photo search (`src/lib/lens.ts`; fast model first; 12 searches per device per 10 minutes) |
 | `POST /api/review-photo?token=` | A review photo (resized to ~1200 px in the browser), passed to the ERP |
+| `GET /api/auth/google/start?next=`, `GET /api/auth/google/callback` | "Continue with Google" (`src/lib/google-auth.ts`): state and PKCE in a 10-minute cookie, the email checked with Google on the server, then the ERP gives the session (section 6, item 26). Back on the page, `?signin=google` merges the bag; `?signin_error=google` shows a message |
 
 ### 5.7 Main pieces of code
 - `MahibRunway` / `MahibLead`: the runway. `HomeLooks`: Shop by ceremony. `FeaturedRail`: Featured.
@@ -765,6 +776,16 @@ the existing storefront functions (same names and arguments).
      on the bill.
    - **Rule:** scanning only adds points. Using points at the counter still needs the one-time code
      sent to the customer's phone, so a shared screenshot of the card can't spend points.
+26. **Google sign-in (owner, 7 Dec 2026; launch plan E3).** The website side is built and hidden.
+   - **ERP:** `POST /api/shop/google` with the shop key (`x-shop-key`, as `/api/shop/otp`), body
+     `{ email, google_id, name }` (the email already checked as verified by Google on the website's
+     server), answering `{ session, expires_in_days, needs_name, needs_phone }` like
+     `storefront_verify_code`: find the customer by `google_id`, else by verified email, else a new
+     email-only account that joins a showroom customer when a mobile is added. Then add `"google"`
+     to `storefront_sign_in_options().channels`; the button appears by itself.
+   - **Owner (or whoever has the Worker login):** `npx wrangler secret put GOOGLE_CLIENT_ID --name
+     mbm-website` and the same for `GOOGLE_CLIENT_SECRET` (values from the password manager), and the
+     same two lines in `.env` for local testing.
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---

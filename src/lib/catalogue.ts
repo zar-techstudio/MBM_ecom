@@ -41,6 +41,8 @@ export type ProductCard = {
   /** Real MRP printed on the tag (ERP, entered by staff). When it is above the price, cards and
    * the product page show the price in red, the MRP crossed out and "x% off". Not sent yet. */
   mrp_paise?: number | null;
+  /** New MAHIB pieces: only Gold members can buy them online until this time (null: anyone). */
+  gold_until?: string | null;
 };
 
 /** One piece of a complete outfit, e.g. role "Safa" with its product card. The product may come

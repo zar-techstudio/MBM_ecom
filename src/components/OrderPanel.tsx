@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PointsRules, ProductCard, SizeOption } from "@/lib/catalogue";
 import { announceAdded, shop, toSaved } from "@/lib/shop-store";
 import { FREE_DELIVERY_FROM_PAISE, formatINR, whatsappLink } from "@/lib/site";
+import { goldOnlyUntil, openDay } from "@/lib/tiers";
 import { EarnPoints } from "./EarnPoints";
 import { NotifyBack } from "./NotifyBack";
 import { saving } from "./ProductCard";
@@ -45,6 +46,7 @@ export function OrderPanel({ title, url, kind, priceText, sizes, soldOut, whatsa
   const showBar = useOutOfView(actionRef, !checking);
 
   // Real MRP from the ERP, shown only while the price shown is the card's single price.
+  const goldOpens = goldOnlyUntil(card.gold_until);
   const sale = kind === "garment" && !soldOut && (choice?.price_paise == null || choice.price_paise === card.price_min_paise) ? saving(card) : null;
   const needsSize = kind !== "fabric" && named.length > 0 && !picked;
   let action: Action;
@@ -100,6 +102,12 @@ ${url}`);
           </>
         ) : null}
       </p>
+      {goldOpens && !soldOut ? (
+        <p className="sf-gold-first">
+          <strong>Gold members first</strong> · open to everyone on {openDay(goldOpens)}.{" "}
+          <Link href="/policies/points#silver-and-gold">About Gold</Link>
+        </p>
+      ) : null}
       {kind === "garment" && !soldOut ? <EarnPoints amountPaise={choice?.price_paise ?? card.price_min_paise} rules={points} /> : null}
       {kind === "garment" && !soldOut ? (
         <p className="sf-trust">

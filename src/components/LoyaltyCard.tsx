@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Tier } from "@/lib/account";
 import { formatINR } from "@/lib/site";
+import { TIER_NAME } from "@/lib/tiers";
 import "./loyalty-card.css";
 
 const short = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -28,7 +30,7 @@ function useQr(code: string | null, wanted: boolean) {
   return qr;
 }
 
-function Header() {
+function Header({ tier }: { tier?: Tier }) {
   return (
     <div className="lc-head">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -39,9 +41,9 @@ function Header() {
         <img src="/images/card-name.webp" alt="MAQDOOM’S BIG MALL" />
         <span className="lc-since">Since 1895</span>
       </span>
-      <span className="lc-badge">
+      <span className={`lc-badge${tier && tier !== "none" ? ` is-${tier}` : ""}`}>
         <Laurel />
-        <span>Loyalty member</span>
+        <span>{tier && tier !== "none" ? `${TIER_NAME[tier]} member` : "Loyalty member"}</span>
         <Laurel flip />
       </span>
     </div>
@@ -71,6 +73,7 @@ export function LoyaltyCard({
   pending,
   pendingUntil,
   memberCode,
+  tier,
 }: {
   name: string | null;
   phone: string | null;
@@ -79,6 +82,8 @@ export function LoyaltyCard({
   pending?: number;
   pendingUntil?: string | null;
   memberCode?: string | null;
+  /** Silver or Gold shows on the badge (only while the ERP has levels on). */
+  tier?: Tier;
 }) {
   const [back, setBack] = useState(false);
   const code = memberCode || null;
@@ -86,11 +91,11 @@ export function LoyaltyCard({
 
   const front = (
     <div className="lc-face lc-front" aria-hidden={back}>
-      <Header />
+      <Header tier={tier} />
       <div className="lc-body">
         <p className="lc-name">{name || "Member"}</p>
         <p className="lc-points">
-          <span>{points}</span> points{worthPaise ? <> · worth {formatINR(worthPaise)}</> : null}
+          <span>{points}</span> points{worthPaise ? <small className="lc-worth">worth {formatINR(worthPaise)}</small> : null}
         </p>
         {pending ? (
           <p className="lc-pending">
@@ -112,7 +117,7 @@ export function LoyaltyCard({
 
   const backFace = code ? (
     <div className="lc-face lc-back" aria-hidden={!back}>
-      <Header />
+      <Header tier={tier} />
       <p className="lc-counter">Show at the counter</p>
       <div className="lc-scan">
         <p className="lc-scan-how">

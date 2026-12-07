@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ProductCard as Card } from "@/lib/catalogue";
 import { announceAdded, shop, toSaved, useShop } from "@/lib/shop-store";
 import { formatINR, imageUrl, priceText } from "@/lib/site";
+import { goldOnlyUntil } from "@/lib/tiers";
 import { CardMedia } from "./CardMedia";
 import { WishHeart } from "./WishHeart";
 
@@ -33,7 +34,13 @@ export function ProductCard({ product, hint }: { product: Card; hint?: boolean }
           hint={hint}
         >
           <WishHeart product={product} />
-          {product.sold_out ? <span className="pc-flag">Sold out</span> : sale ? <span className="pc-flag pc-off">{sale.off}% off</span> : null}
+          {product.sold_out ? (
+            <span className="pc-flag">Sold out</span>
+          ) : goldOnlyUntil(product.gold_until) ? (
+            <span className="pc-flag pc-gold">Gold first</span>
+          ) : sale ? (
+            <span className="pc-flag pc-off">{sale.off}% off</span>
+          ) : null}
         </CardMedia>
         <div className="pc-info">
           <h3 className="pc-title">{product.title}</h3>
