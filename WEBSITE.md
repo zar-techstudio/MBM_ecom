@@ -471,6 +471,13 @@ newest); custom tailoring with step icons; Recently viewed.
   - `/wishlist`: "My account" back link and category chips.
   - Code: `src/components/account/*` (`AccountShell` frame and helpers, `account.css`),
     `src/lib/account-data.ts` (orders and points read once and shared for a minute).
+  - **Desktop (owner, 7 Dec 2026: the pages were a phone column on a computer):** from 1024 px every
+    account page has a menu on the left (name and mobile, the six pages, Help on WhatsApp, Sign out;
+    `AccountNav` in `AccountShell`), so the back link, "Manage your account" list and lower Sign out
+    show on phones only (`.ac-phone-only`). From 1240 px `/account` and `/account/rewards` put the
+    member card on the left and the rest beside it (`.ac-dash`). The order page (`/orders/[code]`)
+    puts status, steps and items on the left and the address, history and help on the right
+    (`.ord-grid` in `shop.css`). Phones unchanged.
   - **Silver and Gold (7 Dec 2026):** under the card, `TierPanel` shows the level, its points rate,
     a bar to the next level ("Pay ₹X more within 12 months to become Gold") or, for Gold, its perks;
     the card's badge says Silver or Gold member, and the points' worth sits on its own line. Gold

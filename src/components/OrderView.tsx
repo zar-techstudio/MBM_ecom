@@ -123,186 +123,192 @@ export function OrderView({ code, points = null }: { code: string; points?: Poin
 
   return (
     <main className="co">
-      <div className="container co-narrow">
-        <div className="ord-head">
-          <span className="section-label">Order {order.code}</span>
-          <h1 className="ord-status">
-            {order.status === "awaiting_payment" && checking ? "Confirming your payment…" : STATUS_TEXT[order.status]}
-          </h1>
-          {fresh && (order.status === "paid" || order.status === "placed") ? (
-            <ThankYou order={order} name={order.address?.name || me?.name || null} />
-          ) : null}
-          {order.status === "awaiting_payment" && !checking ? (
-            <p className="co-small">
-              Please complete the payment
-              {order.pay_by ? ` by ${when(order.pay_by)}` : " within 15 minutes"}; the pieces are held for you until then.
-            </p>
-          ) : null}
-          {order.status === "payment_not_received" ? (
-            <p className="co-small">
-              The payment didn&rsquo;t reach us in time. Nothing was charged; <Link href="/bag">place the order again</Link>.
-            </p>
-          ) : null}
-        </div>
+      <div className="container co-narrow ord-wrap">
+        {/* Desktop (shop.css): status and items on the left; address, history and help beside them. */}
+        <div className="ord-grid">
+          <div className="ord-main">
+            <div className="ord-head">
+              <span className="section-label">Order {order.code}</span>
+              <h1 className="ord-status">
+                {order.status === "awaiting_payment" && checking ? "Confirming your payment…" : STATUS_TEXT[order.status]}
+              </h1>
+              {fresh && (order.status === "paid" || order.status === "placed") ? (
+                <ThankYou order={order} name={order.address?.name || me?.name || null} />
+              ) : null}
+              {order.status === "awaiting_payment" && !checking ? (
+                <p className="co-small">
+                  Please complete the payment
+                  {order.pay_by ? ` by ${when(order.pay_by)}` : " within 15 minutes"}; the pieces are held for you until then.
+                </p>
+              ) : null}
+              {order.status === "payment_not_received" ? (
+                <p className="co-small">
+                  The payment didn&rsquo;t reach us in time. Nothing was charged; <Link href="/bag">place the order again</Link>.
+                </p>
+              ) : null}
+            </div>
 
-        {!stopped ? (
-          <ol className="ord-steps" aria-label="Progress">
-            {STEPS.map((s, i) => (
-              <li key={s} className={i <= step ? "done" : undefined}>
-                <span />
-                {s}
-              </li>
-            ))}
-          </ol>
-        ) : null}
-
-        {earned > 0 && points ? (
-          <p className="ord-points">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3.5 14.4 9l5.6.5-4.3 3.7 1.3 5.6L12 15.9l-5 2.9 1.3-5.6L4 9.5 9.6 9z" />
-            </svg>
-            <span>
-              {order.status === "delivered" ? "You earned" : "You earn"} <strong>{earned} points</strong> on this order (worth{" "}
-              {formatINR(earned * points.point_value_paise)}). They can be used 7 days after delivery.{" "}
-              <Link href="/account/rewards">My rewards</Link>
-            </span>
-          </p>
-        ) : null}
-
-        {order.status === "shipped" && (order.courier || order.awb) ? (
-          <p className="ord-track">
-            Shipped with <strong>{order.courier ?? "our courier"}</strong>
-            {order.awb ? (
-              <>
-                {" "}
-                · tracking number <strong>{order.awb}</strong>
-              </>
+            {!stopped ? (
+              <ol className="ord-steps" aria-label="Progress">
+                {STEPS.map((s, i) => (
+                  <li key={s} className={i <= step ? "done" : undefined}>
+                    <span />
+                    {s}
+                  </li>
+                ))}
+              </ol>
             ) : null}
-          </p>
-        ) : null}
 
-        <div className="ord-actions">
-          {order.status === "awaiting_payment" && !checking ? (
-            <button type="button" className="co-btn" onClick={() => void payNow()} disabled={busy}>
-              Pay {formatINR(order.total_paise)} now
-            </button>
-          ) : null}
-          {AGAIN.includes(order.status) && order.items.some((it) => it.product?.slug) ? (
-            <button
-              type="button"
-              className="co-btn"
-              onClick={() => {
-                order.items.forEach((it) => it.product?.slug && shop.add(toSaved(it.product), it.size));
-                router.push("/bag");
-              }}
-            >
-              Buy again
-            </button>
-          ) : null}
-          {CANCELLABLE.includes(order.status) && !checking ? (
-            <button type="button" className="co-link" onClick={() => void cancel()} disabled={busy}>
-              Cancel order
-            </button>
-          ) : null}
-        </div>
-        {error ? (
-          <p className="co-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        <section className="ord-box">
-          <h2>Items</h2>
-          <ul className="co-lines">
-            {order.items.map((it, i) => (
-              <li key={i}>
-                <span className="co-line-img">
-                  {it.product?.thumbnail ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={imageUrl(it.product.thumbnail, "card") ?? ""} alt="" />
-                  ) : null}
+            {earned > 0 && points ? (
+              <p className="ord-points">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3.5 14.4 9l5.6.5-4.3 3.7 1.3 5.6L12 15.9l-5 2.9 1.3-5.6L4 9.5 9.6 9z" />
+                </svg>
+                <span>
+                  {order.status === "delivered" ? "You earned" : "You earn"} <strong>{earned} points</strong> on this order (worth{" "}
+                  {formatINR(earned * points.point_value_paise)}). They can be used 7 days after delivery.{" "}
+                  <Link href="/account/rewards">My rewards</Link>
                 </span>
-                <span className="co-line-text">
-                  {it.product?.slug ? (
-                    <Link href={`/product/${it.product.slug}`} className="co-line-title">
-                      {it.title}
-                    </Link>
-                  ) : (
-                    <span className="co-line-title">{it.title}</span>
-                  )}
-                  <span className="co-line-meta">{it.size ? `Size ${it.size}` : "One size"}</span>
-                </span>
-                <span className="co-line-price">
-                  {it.final_paise !== it.price_paise ? <s>{formatINR(it.price_paise)}</s> : null}
-                  {formatINR(it.final_paise)}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <dl className="co-totals">
-            <div>
-              <dt>Items</dt>
-              <dd>{formatINR(order.subtotal_paise)}</dd>
-            </div>
-            {order.discount_paise ? (
-              <div className="is-save">
-                <dt>Discount</dt>
-                <dd>&minus;{formatINR(order.discount_paise)}</dd>
-              </div>
+              </p>
             ) : null}
-            <div>
-              <dt>Delivery</dt>
-              <dd>{order.delivery_paise ? formatINR(order.delivery_paise) : "Free"}</dd>
+
+            {order.status === "shipped" && (order.courier || order.awb) ? (
+              <p className="ord-track">
+                Shipped with <strong>{order.courier ?? "our courier"}</strong>
+                {order.awb ? (
+                  <>
+                    {" "}
+                    · tracking number <strong>{order.awb}</strong>
+                  </>
+                ) : null}
+              </p>
+            ) : null}
+
+            <div className="ord-actions">
+              {order.status === "awaiting_payment" && !checking ? (
+                <button type="button" className="co-btn" onClick={() => void payNow()} disabled={busy}>
+                  Pay {formatINR(order.total_paise)} now
+                </button>
+              ) : null}
+              {AGAIN.includes(order.status) && order.items.some((it) => it.product?.slug) ? (
+                <button
+                  type="button"
+                  className="co-btn"
+                  onClick={() => {
+                    order.items.forEach((it) => it.product?.slug && shop.add(toSaved(it.product), it.size));
+                    router.push("/bag");
+                  }}
+                >
+                  Buy again
+                </button>
+              ) : null}
+              {CANCELLABLE.includes(order.status) && !checking ? (
+                <button type="button" className="co-link" onClick={() => void cancel()} disabled={busy}>
+                  Cancel order
+                </button>
+              ) : null}
             </div>
-            <div className="is-total">
-              <dt>{order.method === "cod" ? "To pay on delivery" : "Total"}</dt>
-              <dd>{formatINR(order.total_paise)}</dd>
-            </div>
-          </dl>
-          {order.bill ? (
+            {error ? (
+              <p className="co-error" role="alert">
+                {error}
+              </p>
+            ) : null}
+
+            <section className="ord-box">
+              <h2>Items</h2>
+              <ul className="co-lines">
+                {order.items.map((it, i) => (
+                  <li key={i}>
+                    <span className="co-line-img">
+                      {it.product?.thumbnail ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={imageUrl(it.product.thumbnail, "card") ?? ""} alt="" />
+                      ) : null}
+                    </span>
+                    <span className="co-line-text">
+                      {it.product?.slug ? (
+                        <Link href={`/product/${it.product.slug}`} className="co-line-title">
+                          {it.title}
+                        </Link>
+                      ) : (
+                        <span className="co-line-title">{it.title}</span>
+                      )}
+                      <span className="co-line-meta">{it.size ? `Size ${it.size}` : "One size"}</span>
+                    </span>
+                    <span className="co-line-price">
+                      {it.final_paise !== it.price_paise ? <s>{formatINR(it.price_paise)}</s> : null}
+                      {formatINR(it.final_paise)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <dl className="co-totals">
+                <div>
+                  <dt>Items</dt>
+                  <dd>{formatINR(order.subtotal_paise)}</dd>
+                </div>
+                {order.discount_paise ? (
+                  <div className="is-save">
+                    <dt>Discount</dt>
+                    <dd>&minus;{formatINR(order.discount_paise)}</dd>
+                  </div>
+                ) : null}
+                <div>
+                  <dt>Delivery</dt>
+                  <dd>{order.delivery_paise ? formatINR(order.delivery_paise) : "Free"}</dd>
+                </div>
+                <div className="is-total">
+                  <dt>{order.method === "cod" ? "To pay on delivery" : "Total"}</dt>
+                  <dd>{formatINR(order.total_paise)}</dd>
+                </div>
+              </dl>
+              {order.bill ? (
+                <p className="co-small">
+                  Invoice {order.bill} · <Link href={`/orders/${order.code}/invoice`}>View or download</Link>
+                </p>
+              ) : null}
+            </section>
+          </div>
+          <aside className="ord-side" aria-label="Delivery and help">
+            {order.address ? (
+              <section className="ord-box">
+                <h2>Delivering to</h2>
+                <p className="co-small">
+                  <strong>{order.address.name}</strong> · {order.address.phone}
+                  <br />
+                  {[order.address.line1, order.address.line2, order.address.landmark].filter(Boolean).join(", ")}
+                  <br />
+                  {order.address.city}, {order.address.state} {order.address.pincode}
+                </p>
+              </section>
+            ) : null}
+
+            {order.timeline?.length ? (
+              <section className="ord-box">
+                <h2>History</h2>
+                <ul className="ord-timeline">
+                  {[...order.timeline].reverse().map((t, i) => (
+                    <li key={i}>
+                      <span>{STATUS_TEXT[t.status] ?? t.status}</span>
+                      <time dateTime={t.at}>{when(t.at)}</time>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {order.status === "shipped" || order.status === "delivered" ? (
+              <p className="co-small ord-unbox">
+                Tip: record a short video while opening the parcel. If anything arrives damaged or wrong, send it to us
+                within 48 hours and we&rsquo;ll replace it or refund you.
+              </p>
+            ) : null}
             <p className="co-small">
-              Invoice {order.bill} · <Link href={`/orders/${order.code}/invoice`}>View or download</Link>
+              Questions about this order? <Link href="/contact">Contact us</Link> with order {order.code}.{" "}
+              <Link href="/account">All my orders</Link>
             </p>
-          ) : null}
-        </section>
-
-        {order.address ? (
-          <section className="ord-box">
-            <h2>Delivering to</h2>
-            <p className="co-small">
-              <strong>{order.address.name}</strong> · {order.address.phone}
-              <br />
-              {[order.address.line1, order.address.line2, order.address.landmark].filter(Boolean).join(", ")}
-              <br />
-              {order.address.city}, {order.address.state} {order.address.pincode}
-            </p>
-          </section>
-        ) : null}
-
-        {order.timeline?.length ? (
-          <section className="ord-box">
-            <h2>History</h2>
-            <ul className="ord-timeline">
-              {[...order.timeline].reverse().map((t, i) => (
-                <li key={i}>
-                  <span>{STATUS_TEXT[t.status] ?? t.status}</span>
-                  <time dateTime={t.at}>{when(t.at)}</time>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {order.status === "shipped" || order.status === "delivered" ? (
-          <p className="co-small ord-unbox">
-            Tip: record a short video while opening the parcel. If anything arrives damaged or wrong, send it to us
-            within 48 hours and we&rsquo;ll replace it or refund you.
-          </p>
-        ) : null}
-        <p className="co-small">
-          Questions about this order? <Link href="/contact">Contact us</Link> with order {order.code}.{" "}
-          <Link href="/account">All my orders</Link>
-        </p>
+          </aside>
+        </div>
       </div>
     </main>
   );

@@ -190,3 +190,37 @@
 .ac-tier a { color: #6e1f2a; font-weight: 600; text-underline-offset: 2px; white-space: nowrap; }
 .ac-tier + .ac-rewards-btn { margin-top: 0; }
 .ac-gold-row { margin-top: 12px; }
+
+/* Desktop (owner, 7 Dec 2026: the account pages were a phone column on a computer). From 1024 px:
+   the account menu on the left of every account page, the page on the right; the dashboard puts
+   the member card beside the tiles, the order on its way and recent purchases. Phones unchanged. */
+.ac-nav { display: none; }
+@media (min-width: 1024px) {
+  .ac.is-signed { padding: 40px 0 64px; }
+  .ac-wrap.ac-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; max-width: 1328px; }
+  .ac-layout > .ac-nav { display: block; position: sticky; top: 120px; }
+  .ac-content { min-width: 0; max-width: 760px; }
+  .ac-content:has(.ac-dash) { max-width: none; }
+  .ac-layout .ac-back, .ac-phone-only, .ac-hello .ac-avatar { display: none; }
+}
+/* the card beside the rest only where both have room (below this the dashboard stacks beside the menu) */
+@media (min-width: 1240px) {
+  .ac-dash { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .ac-dash .ac-tier, .ac-dash .ac-rewards-btn { max-width: none; }
+  .ac-dash .ac-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  /* each tile: the icon on the left, the name and its line beside it */
+  .ac-dash .ac-tile { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 12px; row-gap: 2px; min-height: 76px; padding: 14px 16px; text-align: left; }
+  .ac-dash .ac-tile .ac-ic { grid-row: 1 / 3; align-self: center; margin: 0; }
+  .ac-dash .ac-tile strong { font-size: 0.95rem; }
+  .ac-dash .ac-tile small { display: block; font-size: 0.8rem; }
+}
+.ac-nav-who { display: flex; align-items: center; gap: 12px; padding-bottom: 20px; margin-bottom: 12px; border-bottom: 1px solid #eadfcd; }
+.ac-nav-who .ac-avatar { width: 48px; height: 48px; font-size: 1.4rem; }
+.ac-nav-who > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.ac-nav-who strong { font-size: 1rem; color: #2a211b; overflow-wrap: anywhere; }
+.ac-nav-who small { font-size: 0.82rem; color: #7a7066; }
+.ac-nav ul { margin: 0 0 16px; padding: 0; list-style: none; }
+.ac-nav li a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; font-size: 0.95rem; font-weight: 500; color: #4a3f35; text-decoration: none; }
+.ac-nav li a:hover { background: #f6ead8; color: #2a211b; }
+.ac-nav li a.is-on { border-left-color: #6e1f2a; background: #f6ead8; font-weight: 700; color: #6e1f2a; }
+.ac-nav .ac-signout { margin-top: 8px; }

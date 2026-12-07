@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { signOut, useAccount, type Me, type Order } from "@/lib/account";
 import { clearAccountData } from "@/lib/account-data";
-import { STORE, whatsappLink } from "@/lib/site";
+import { STORE, formatMobile, whatsappLink } from "@/lib/site";
 import { SignIn } from "../SignIn";
 import "./account.css";
 
@@ -49,21 +50,70 @@ export function AccountShell({
     );
 
   return (
-    <main className="ac">
-      <div className="container ac-wrap">
-        {back ? (
-          <Link href="/account" className="ac-back">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M19 12H5m6-6-6 6 6 6" />
-            </svg>
-            My account
-          </Link>
-        ) : null}
-        {title ? <h1 className="ac-title">{title}</h1> : null}
-        {intro ? <p className="ac-intro">{intro}</p> : null}
-        {children(me)}
+    <main className="ac is-signed">
+      <div className="container ac-wrap ac-layout">
+        <AccountNav name={me.name} phone={me.phone} />
+        <div className="ac-content">
+          {back ? (
+            <Link href="/account" className="ac-back">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 12H5m6-6-6 6 6 6" />
+              </svg>
+              My account
+            </Link>
+          ) : null}
+          {title ? <h1 className="ac-title">{title}</h1> : null}
+          {intro ? <p className="ac-intro">{intro}</p> : null}
+          {children(me)}
+        </div>
       </div>
     </main>
+  );
+}
+
+/* Desktop only (account.css): every account page keeps this menu on the left, so the pages read
+ * as one account area; on phones the pages link to each other as before. */
+const NAV: [string, string][] = [
+  ["/account", "My account"],
+  ["/account/rewards", "My rewards"],
+  ["/account/purchases", "My purchases"],
+  ["/wishlist", "Wishlist"],
+  ["/account/addresses", "Addresses & messages"],
+  ["/account/profile", "My profile"],
+];
+
+function AccountNav({ name, phone }: { name: string | null; phone: string | null }) {
+  const path = usePathname() || "/account";
+  const first = name?.split(" ")[0];
+  return (
+    <aside className="ac-nav" aria-label="Account menu">
+      <div className="ac-nav-who">
+        <span className="ac-avatar" aria-hidden="true">
+          {(first ?? "M").slice(0, 1).toUpperCase()}
+        </span>
+        <span>
+          <strong>{name || "My account"}</strong>
+          {phone ? <small>{formatMobile(phone)}</small> : null}
+        </span>
+      </div>
+      <nav>
+        <ul>
+          {NAV.map(([href, label]) => (
+            <li key={href}>
+              <Link href={href} className={path === href ? "is-on" : undefined} aria-current={path === href ? "page" : undefined}>
+                {label}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <a href={shopWhatsApp("I need help with my account.")} target="_blank" rel="noopener noreferrer">
+              Help on WhatsApp
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <SignOutButton />
+    </aside>
   );
 }
 

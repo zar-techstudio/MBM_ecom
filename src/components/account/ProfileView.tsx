@@ -142,7 +142,9 @@ function Profile({ me }: { me: Me }) {
         </ul>
       </section>
 
-      <SignOutButton />
+      <div className="ac-phone-only">
+        <SignOutButton />
+      </div>
     </>
   );
 }

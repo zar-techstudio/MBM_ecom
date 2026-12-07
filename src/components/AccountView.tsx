@@ -96,145 +96,153 @@ function Dashboard({ name, phone }: { name: string | null; phone: string | null 
         </span>
       </div>
 
-      {points ? (
-        <>
-          <LoyaltyCard
-            name={name}
-            phone={phone}
-            points={points.balance}
-            worthPaise={points.balance * points.point_value_paise}
-            pending={points.pending}
-            pendingUntil={points.pending_until}
-            memberCode={points.member_code}
-            tier={rules?.tiers?.enabled ? points.tier : undefined}
-          />
-          <TierPanel points={points} rules={rules?.tiers} />
-          <Link href="/account/rewards" className="ac-btn is-gold ac-rewards-btn">
-            My rewards
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14m-6-6 6 6-6 6" />
-            </svg>
-          </Link>
-        </>
-      ) : null}
-
-      <nav className="ac-tiles" aria-label="Quick links">
-        <Link href="/account/purchases" className="ac-tile">
-          <Icon d={ICON.receipt} />
-          <strong>My purchases</strong>
-          <small>Online &amp; showroom</small>
-        </Link>
-        <Link href="/wishlist" className="ac-tile">
-          <Icon d={ICON.heart} />
-          <strong>Wishlist</strong>
-          <small>{wish.length ? `${wish.length} saved` : "Your favourites"}</small>
-        </Link>
-        <Link href="/bag" className="ac-tile">
-          <Icon d={ICON.bag} />
-          <strong>My bag</strong>
-          <small>{bag.length ? `${bag.reduce((n, l) => n + l.qty, 0)} in bag` : "Empty"}</small>
-        </Link>
-        <a href={shopWhatsApp("I'd like to book a custom tailoring appointment.")} className="ac-tile" target="_blank" rel="noopener noreferrer">
-          <Icon d={ICON.scissors} />
-          <strong>Tailoring</strong>
-          <small>Book on WhatsApp</small>
-        </a>
-      </nav>
-
-      {goldItems.length ? (
-        <section className="ac-section" aria-label="New for Gold">
-          <div className="ac-section-head">
-            <h2>New for Gold</h2>
-          </div>
-          <p className="ac-muted">Yours to buy first. Everyone else can buy them from {openDay(goldOnlyUntil(goldItems[0].gold_until)!)}.</p>
-          <div className="sf-rail-row ac-gold-row">
-            {goldItems.map((p) => (
-              <ProductCard key={p.slug} product={p} />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {active ? (
-        <section className="ac-section" aria-label="Order on its way">
-          <div className="ac-section-head">
-            <h2>Your order</h2>
-            <StatusChip status={active.status} text={STATUS_TEXT[active.status]} />
-          </div>
-          <Link href={`/orders/${active.code}`} className="ac-order">
-            <OrderThumb src={thumb(active)} />
-            <span className="ac-order-text">
-              <strong>{active.items[0]?.title ?? `Order ${active.code}`}</strong>
-              <span>
-                {active.code} · {day(active.placed_at)}
-                {active.items.length > 1 ? ` · ${active.items.length} pieces` : ""}
-              </span>
-            </span>
-            <Chevron />
-          </Link>
-          <OrderSteps status={active.status} />
-        </section>
-      ) : null}
-
-      <section className="ac-section" aria-label="Recent purchases">
-        <div className="ac-section-head">
-          <h2>Recent purchases</h2>
-          {recent.length ? (
-            <Link href="/account/purchases" className="ac-more">
-              View all <Chevron />
-            </Link>
+      {/* Desktop (account.css): the card on the left, the rest on the right; phones read top to bottom. */}
+      <div className="ac-dash">
+        <div className="ac-dash-card">
+          {points ? (
+            <>
+              <LoyaltyCard
+                name={name}
+                phone={phone}
+                points={points.balance}
+                worthPaise={points.balance * points.point_value_paise}
+                pending={points.pending}
+                pendingUntil={points.pending_until}
+                memberCode={points.member_code}
+                tier={rules?.tiers?.enabled ? points.tier : undefined}
+              />
+              <TierPanel points={points} rules={rules?.tiers} />
+              <Link href="/account/rewards" className="ac-btn is-gold ac-rewards-btn">
+                My rewards
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14m-6-6 6 6-6 6" />
+                </svg>
+              </Link>
+            </>
           ) : null}
         </div>
-        {orders === undefined && points === undefined ? (
-          <p className="ac-muted">Loading…</p>
-        ) : recent.length ? (
-          <ul className="ac-rows">
-            {recent.map((r) =>
-              "order" in r && r.order ? (
-                <li key={r.key}>
-                  <Link href={`/orders/${r.order.code}`} className="ac-row">
-                    <OrderThumb src={thumb(r.order)} />
-                    <span className="ac-row-text">
-                      <strong>Order {r.order.code}</strong>
-                      <span>
-                        Online · {day(r.order.placed_at)} · {formatINR(r.order.total_paise)}
-                      </span>
-                    </span>
-                    <StatusChip status={r.order.status} text={STATUS_TEXT[r.order.status]} />
-                  </Link>
-                </li>
-              ) : "bill" in r && r.bill ? (
-                <li key={r.key}>
-                  <Link href="/account/purchases?tab=showroom" className="ac-row">
-                    <span className="ac-thumb is-bill" aria-hidden="true">
-                      <Icon d={ICON.receipt} />
-                    </span>
-                    <span className="ac-row-text">
-                      <strong>Bill {r.bill.bill}</strong>
-                      <span>Showroom · {day(r.bill.at)}</span>
-                    </span>
-                    <span className="ac-pts">+{r.bill.points} pts</span>
-                  </Link>
-                </li>
-              ) : null,
-            )}
-          </ul>
-        ) : (
-          <div className="ac-empty">
-            <p>No purchases yet. Showroom bills on your number show here too, with the points they earned.</p>
-            <div className="ac-empty-actions">
-              <Link href="/shop" className="ac-btn">
-                Shop the collection
-              </Link>
-              <Link href="/mahib" className="ac-btn is-line">
-                Explore MAHIB
-              </Link>
-            </div>
-          </div>
-        )}
-      </section>
 
-      <section className="ac-section" aria-label="Manage your account">
+        <div className="ac-dash-main">
+          <nav className="ac-tiles" aria-label="Quick links">
+            <Link href="/account/purchases" className="ac-tile">
+              <Icon d={ICON.receipt} />
+              <strong>My purchases</strong>
+              <small>Online &amp; showroom</small>
+            </Link>
+            <Link href="/wishlist" className="ac-tile">
+              <Icon d={ICON.heart} />
+              <strong>Wishlist</strong>
+              <small>{wish.length ? `${wish.length} saved` : "Your favourites"}</small>
+            </Link>
+            <Link href="/bag" className="ac-tile">
+              <Icon d={ICON.bag} />
+              <strong>My bag</strong>
+              <small>{bag.length ? `${bag.reduce((n, l) => n + l.qty, 0)} in bag` : "Empty"}</small>
+            </Link>
+            <a href={shopWhatsApp("I'd like to book a custom tailoring appointment.")} className="ac-tile" target="_blank" rel="noopener noreferrer">
+              <Icon d={ICON.scissors} />
+              <strong>Tailoring</strong>
+              <small>Book on WhatsApp</small>
+            </a>
+          </nav>
+
+          {goldItems.length ? (
+            <section className="ac-section" aria-label="New for Gold">
+              <div className="ac-section-head">
+                <h2>New for Gold</h2>
+              </div>
+              <p className="ac-muted">Yours to buy first. Everyone else can buy them from {openDay(goldOnlyUntil(goldItems[0].gold_until)!)}.</p>
+              <div className="sf-rail-row ac-gold-row">
+                {goldItems.map((p) => (
+                  <ProductCard key={p.slug} product={p} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {active ? (
+            <section className="ac-section" aria-label="Order on its way">
+              <div className="ac-section-head">
+                <h2>Your order</h2>
+                <StatusChip status={active.status} text={STATUS_TEXT[active.status]} />
+              </div>
+              <Link href={`/orders/${active.code}`} className="ac-order">
+                <OrderThumb src={thumb(active)} />
+                <span className="ac-order-text">
+                  <strong>{active.items[0]?.title ?? `Order ${active.code}`}</strong>
+                  <span>
+                    {active.code} · {day(active.placed_at)}
+                    {active.items.length > 1 ? ` · ${active.items.length} pieces` : ""}
+                  </span>
+                </span>
+                <Chevron />
+              </Link>
+              <OrderSteps status={active.status} />
+            </section>
+          ) : null}
+
+          <section className="ac-section" aria-label="Recent purchases">
+            <div className="ac-section-head">
+              <h2>Recent purchases</h2>
+              {recent.length ? (
+                <Link href="/account/purchases" className="ac-more">
+                  View all <Chevron />
+                </Link>
+              ) : null}
+            </div>
+            {orders === undefined && points === undefined ? (
+              <p className="ac-muted">Loading…</p>
+            ) : recent.length ? (
+              <ul className="ac-rows">
+                {recent.map((r) =>
+                  "order" in r && r.order ? (
+                    <li key={r.key}>
+                      <Link href={`/orders/${r.order.code}`} className="ac-row">
+                        <OrderThumb src={thumb(r.order)} />
+                        <span className="ac-row-text">
+                          <strong>Order {r.order.code}</strong>
+                          <span>
+                            Online · {day(r.order.placed_at)} · {formatINR(r.order.total_paise)}
+                          </span>
+                        </span>
+                        <StatusChip status={r.order.status} text={STATUS_TEXT[r.order.status]} />
+                      </Link>
+                    </li>
+                  ) : "bill" in r && r.bill ? (
+                    <li key={r.key}>
+                      <Link href="/account/purchases?tab=showroom" className="ac-row">
+                        <span className="ac-thumb is-bill" aria-hidden="true">
+                          <Icon d={ICON.receipt} />
+                        </span>
+                        <span className="ac-row-text">
+                          <strong>Bill {r.bill.bill}</strong>
+                          <span>Showroom · {day(r.bill.at)}</span>
+                        </span>
+                        <span className="ac-pts">+{r.bill.points} pts</span>
+                      </Link>
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            ) : (
+              <div className="ac-empty">
+                <p>No purchases yet. Showroom bills on your number show here too, with the points they earned.</p>
+                <div className="ac-empty-actions">
+                  <Link href="/shop" className="ac-btn">
+                    Shop the collection
+                  </Link>
+                  <Link href="/mahib" className="ac-btn is-line">
+                    Explore MAHIB
+                  </Link>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+
+      {/* Desktop has these in the menu on the left. */}
+      <section className="ac-section ac-phone-only" aria-label="Manage your account">
         <h2>Manage your account</h2>
         <ul className="ac-menu">
           <MenuRow href="/account/rewards" icon={ICON.star} title="Rewards & points" sub="Points, what they’re worth, history" />
@@ -245,7 +253,9 @@ function Dashboard({ name, phone }: { name: string | null; phone: string | null 
         </ul>
       </section>
 
-      <SignOutButton />
+      <div className="ac-phone-only">
+        <SignOutButton />
+      </div>
     </>
   );
 }

@@ -542,3 +542,12 @@ p.sf-tools-count { width: auto; margin: 0 0 0.8rem; font-size: 0.72rem; }
   .pc-info { padding: 0.6rem 0.65rem 0.7rem; }
   .pc-add { margin: 0 0.65rem 0.7rem; padding: 0.55rem 0.4rem; font-size: 0.76rem; }
 }
+
+/* Order page on desktop (owner, 7 Dec 2026: it was a phone column on a computer): status, progress
+   and items on the left; the delivery address, history and help beside them. Phones unchanged. */
+@media (min-width: 1024px) {
+  .co-narrow.ord-wrap { max-width: 1120px; }
+  .ord-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
+  .ord-side { position: sticky; top: 120px; padding-top: 3.2rem; }
+  .ord-side > .ord-box:first-child { margin-top: 0; }
+}
