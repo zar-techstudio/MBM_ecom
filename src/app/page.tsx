@@ -321,7 +321,7 @@ export default async function HomePage() {
           {
             mark: "1895",
             title: "Where it began",
-            text: "The Maqdoom family opens its doors in Hyderabad.",
+            text: "The Maqdoom family opens its doors in Hyderabad. Many older customers still remember us from our early years in the old city.",
           },
           {
             mark: "MAHIB",
