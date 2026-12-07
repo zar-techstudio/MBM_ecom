@@ -7,6 +7,7 @@ import { AddedSheet } from "@/components/AddedSheet";
 import { TabBar } from "@/components/TabBar";
 import { IntroSplash } from "@/components/IntroSplash";
 import { OfflineReady } from "@/components/OfflineReady";
+import { CookieBanner } from "@/components/CookieBanner";
 import { WelcomeCard, type Welcome } from "@/components/WelcomeCard";
 import { getSettings } from "@/lib/catalogue";
 import type { PointsExtras } from "@/lib/extras";
@@ -77,6 +78,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <TabBar />
         <OfflineReady />
         <WelcomeCard welcome={welcome} />
+        <CookieBanner />
       </body>
     </html>
   );

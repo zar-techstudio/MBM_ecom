@@ -53,9 +53,9 @@ Checked against the owner's launch checklist on the live site (crawl of all 51 s
   with ERP limits on requests, images compressed and cached, edge copy of pages.
 - **Fixed in this audit:** `www.maqdoomsbigmall.com` now redirects to `maqdoomsbigmall.com`
   (`worker.ts`); the 404 page is titled "Page not found" and is not indexed.
-- **Not set up (owner's choice):** Google Analytics / Tag Manager / Microsoft Clarity (only
-  Cloudflare's cookieless Web Analytics runs today, so no cookie banner is needed); Bing Webmaster
-  Tools; uptime and error alerts for the website. (Google Search Console is now verified.)
+- **Not set up (owner's choice):** Google Analytics / Tag Manager / Microsoft Clarity; Bing Webmaster
+  Tools; uptime and error alerts for the website. Cloudflare's cookieless Web Analytics runs today.
+  **PostHog** (with a cookie banner) is built and switched off until launch day (W8). (Google Search Console is now verified.)
 - **Still to do before launch:** the items in this section (keys, settings, clean start, policy
   approval, a full test order, real iPhone and Android).
 
@@ -150,7 +150,8 @@ come first; after them the rest is work for the website session (W) and the ERP 
     and looks; size chart and key facts per category. (HSN codes: set, per the owner.)
 12. **Tell the ERP session** to do the E list below (point it at this section and section 6).
 13. **At the end:** one full test order with me, a look on a real iPhone and Android, switch
-    sign-in codes from test to live (only after Turnstile is in), and approve the deploy. (Per the
+    sign-in codes from test to live (only after Turnstile is in), switch PostHog on
+    (`ANALYTICS_ON = true` in `src/lib/analytics.ts`), and approve the deploy. (Per the
     ERP, WhatsApp sign-in codes went live on 6 Dec; SMS and email codes stay off until their keys.)
 
 **E: ERP session (after the owner's steps)**
@@ -200,8 +201,10 @@ come first; after them the rest is work for the website session (W) and the ERP 
    shoppers' words (`CATEGORY_TITLE` in `site.ts`: wedding pagdi and safa, mojaris, indo-western…),
    and the home story's 1895 line now says older customers remember us from the old city (for
    people searching the shop's old name; the old name itself belongs to another shop now, so it is
-   not used anywhere on the site). PostHog with a consent banner: owner said yes, built switched off
-   until launch day (next).
+   not used anywhere on the site). **PostHog built 8 Dec, switched off until launch
+   day** (project "Default project" 797716, US Cloud, free plan, studio account; Product analytics,
+   Web analytics, Session replay with heatmaps and web vitals; Supabase not connected, on purpose).
+   See 5.7.
 9. Full test order with the owner, real phones, then deploy (owner approves).
 
 ### Accounts (7 Dec 2026)
@@ -216,7 +219,7 @@ belongs to the shop alone. Passwords and keys live only in the password manager,
 | GitHub (zar-techstudio: MBM_ecom, MBM_ERP) | Studio | — |
 | Supabase (main, spare, test) | Studio | — |
 | Resend (noreply@mail.maqdoomsbigmall.com) | Studio | — |
-| Sentry, UptimeRobot, Gemini | Studio | — |
+| Sentry, UptimeRobot, Gemini, PostHog | Studio | — |
 | Meta business portfolio "Maqdooms Big Mall" (WhatsApp Cloud API) | Studio (admin) | Shop Gmail invited 7 Dec, WhatsApp account full control; the owner accepts with their own Facebook by 6 Jan 2027. App "Maqdooms ERP" access only after they register as a Meta developer |
 | Google Search Console (maqdoomsbigmall.com) | Studio (verified owner) | Shop Gmail: owner |
 | Google Cloud project `maqdooms` ("Sign in with Google") | Shop | Studio: owner (invite sent 7 Dec) |
@@ -690,6 +693,14 @@ listed with `npx wrangler secret list --name mbm-website`; keep `.env` and the W
   the code; there is no Sentry secret.
 - Artwork in `public/images`: `mall-line.svg` (showroom drawing), `marble.svg`, `drape.svg`,
   `intro.webm` / `intro.mp4`.
+- **Visitor analytics (PostHog, 8 Dec 2026; off until launch):** `src/lib/analytics.ts`
+  (`ANALYTICS_ON`, the public project key) and `CookieBanner` (the banner, and "Cookie choices"
+  in the footer that opens it again). Nothing loads until the visitor taps Accept, and only on the
+  live site; "No thanks" is remembered (`mbm-cookies` in the browser). Visitors stay anonymous
+  (never identified), typing is never recorded, and the text of `main.ac` and `main.co` pages
+  (account, checkout, orders, invoices) shows as blocks in recordings. The privacy policy has a
+  "Cookies" section (`/policies/privacy#cookies`). In PostHog's settings keep "Mask all text
+  inputs" and "Discard client IP data" on, and PostHog AI off.
 - Account pages: `AccountShell` frames every page and holds `AccountNav` (the desktop menu on the
   left); the pages are in `src/components/account/`.
 - **Customer emails (8 Dec 2026):** `emails/` holds the HTML the ERP sends, made by

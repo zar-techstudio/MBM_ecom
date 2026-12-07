@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieChoicesLink } from "./CookieBanner";
 import { getCategories, getSettings } from "@/lib/catalogue";
 import { MAPS_URL, SITE_NAME, STORE, sectionPath, whatsappLink } from "@/lib/site";
 import { HeaderClient, type NavItem } from "./HeaderClient";
@@ -99,6 +100,7 @@ export function SiteFooter() {
               <Link href="/#heritage">Our Story</Link>
               <Link href="/policies/privacy">Privacy</Link>
               <Link href="/policies/terms">Terms</Link>
+              <CookieChoicesLink />
             </nav>
           </div>
         </div>

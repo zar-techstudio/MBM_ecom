@@ -94,3 +94,36 @@
 /* Footer hours: wrap only when they don't fit (screens.css keeps them on one line). */
 #siteFooter .sf-footer-hours { max-width: 100%; min-width: 0; }
 #siteFooter .sf-footer-hours > span { white-space: normal; min-width: 0; }
+
+/* Cookie banner (CookieBanner, owner 8 Dec 2026): a small card bottom left on desktop, above the
+   tab bar on phones; shown only while analytics is switched on (src/lib/analytics.ts). */
+.cookie {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 95;
+  width: min(400px, calc(100vw - 32px));
+  padding: 16px 18px;
+  border: 1px solid #e3d3b4;
+  border-radius: 14px;
+  background: #fffdf8;
+  box-shadow: 0 12px 32px rgba(20, 17, 14, 0.16);
+  animation: cookie-in 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.cookie p { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.5; color: #4a3f35; }
+.cookie a { color: #6e1f2a; font-weight: 600; text-underline-offset: 2px; white-space: nowrap; }
+.cookie-actions { display: flex; gap: 10px; }
+.cookie-actions button { flex: 1; min-height: 44px; border-radius: 999px; font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+.cookie-no { border: 1px solid #cbb994; background: transparent; color: #4a3f35; }
+.cookie-yes { border: 1px solid #6e1f2a; background: #6e1f2a; color: #fff; }
+@keyframes cookie-in { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 860px) {
+  .cookie { left: 16px; right: 16px; width: auto; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); }
+  html:not(.has-tabbar) .cookie { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .cookie { animation: none; } }
+/* "Cookie choices" in the footer looks like the links beside it */
+.sf-footer-btn { padding: 0; border: 0; background: none; font: inherit; color: var(--text-light-muted); font-size: 0.86rem; text-align: left; cursor: pointer; transition: color var(--transition-fast); }
+.sf-footer-btn:hover { color: var(--color-ivory); }
+body:has(main.home) .sf-footer-btn { color: var(--text-secondary); }
+@media (max-width: 860px) { .sf-footer-btn { font-size: 0.82rem; } }

@@ -122,6 +122,14 @@ const POLICIES: Record<string, Policy> = {
           "You can ask us to correct or delete your details, or to stop sending offers, at any time by contacting us.",
         ],
       },
+      {
+        h: "Cookies",
+        p: [
+          "If you allow it on the cookie banner, we use PostHog to learn how our website is used: the pages visited, the buttons tapped, and anonymous recordings of visits, so we can find what is confusing and fix it.",
+          "Nothing you type is recorded, and the text of your account, checkout and order pages (your name, mobile, address and amounts) is hidden in recordings. We don't tell PostHog who you are, and we don't use it for ads.",
+          "If you say no, PostHog is not loaded at all. You can change your choice at any time with “Cookie choices” at the bottom of every page.",
+        ],
+      },
       { h: "Grievances", p: [GRIEVANCE] },
     ],
   },
