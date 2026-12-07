@@ -204,7 +204,9 @@ come first; after them the rest is work for the website session (W) and the ERP 
    not used anywhere on the site). **PostHog built 8 Dec, switched off until launch
    day** (project "Default project" 797716, US Cloud, free plan, studio account; Product analytics,
    Web analytics, Session replay with heatmaps and web vitals; Supabase not connected, on purpose).
-   See 5.7.
+   Deployed switched off (version 2af7db99): no banner, nothing loaded from PostHog; the privacy
+   policy's Cookies section is live. PostHog settings checked 8 Dec: inputs masked, network
+   headers and bodies off, client IP discarded, PostHog AI and AI training off. See 5.7.
 9. Full test order with the owner, real phones, then deploy (owner approves).
 
 ### Accounts (7 Dec 2026)
