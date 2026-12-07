@@ -18,8 +18,8 @@ Contents: 1. Where things stand · 2. Before launch · 3. Owner decisions · 4. 
   (with photo search), bag, checkout, orders, invoices, account, loyalty points, reviews, WhatsApp
   choices. No website code is waiting.
 - **It cannot take orders yet**, only because of keys and settings on the ERP side (section 2):
-  sign-in codes are in test mode, and Razorpay, WhatsApp, SMS and Shiprocket keys are not in (email:
-  Resend is set up, per the owner on 18 Nov 2026).
+  Razorpay and Shiprocket keys are not in. WhatsApp is live (all templates approved, sign-in codes
+  by WhatsApp live since 6 Dec 2026); SMS and email codes stay off until their keys.
 - **Catalogue today:** 32 products, all MAHIB; the main shop (Maqdoom's) has none. 5 pieces are
   picked for the home page.
 - **Security: done (18 Nov 2026).** All six security headers are live and match the ERP; every
@@ -130,8 +130,8 @@ come first; after them the rest is work for the website session (W) and the ERP 
 5. **Razorpay:** finish KYC; live keys and the webhook secret on the ERP server.
 6. **Shiprocket:** account, pickup address, API user on the ERP server; pickup name and box size
    in the ERP.
-7. **Meta WhatsApp:** submit the remaining templates in the ERP's `docs/WHATSAPP_TEMPLATES.md`;
-   add a second admin to the Meta portfolio (**invite sent 7 Dec** to the shop Gmail; the owner
+7. **Meta WhatsApp:** **done**: business verified 6 Dec, all 15 templates approved, sign-in codes
+   live by WhatsApp (ERP `STATUS.md`). Left: a second admin to the Meta portfolio (**invite sent 7 Dec** to the shop Gmail; the owner
    accepts with their own Facebook by 6 Jan 2027).
 8. **Sentry:** free account; send the project link (DSN).
 9. **Google Search Console** and **Google Business Profile:** verify; later send the Search
@@ -147,7 +147,8 @@ come first; after them the rest is work for the website session (W) and the ERP 
     and looks; size chart and key facts per category; HSN codes.
 12. **Tell the ERP session** to do the E list below (point it at this section and section 6).
 13. **At the end:** one full test order with me, a look on a real iPhone and Android, switch
-    sign-in codes from test to live (only after Turnstile is in), and approve the deploy.
+    sign-in codes from test to live (only after Turnstile is in), and approve the deploy. (Per the
+    ERP, WhatsApp sign-in codes went live on 6 Dec; SMS and email codes stay off until their keys.)
 
 **E: ERP session (after the owner's steps)**
 1. Website sign-in channels: WhatsApp and email (SMS off).
