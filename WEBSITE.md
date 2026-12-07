@@ -181,6 +181,37 @@ come first; after them the rest is work for the website session (W) and the ERP 
 8. Page titles from Search Console; PostHog with a consent banner if the owner says yes.
 9. Full test order with the owner, real phones, then deploy (owner approves).
 
+### Accounts (7 Dec 2026)
+Two Google accounts. The **studio** (zar.techstudio@gmail.com) is the developer's and also holds
+other clients, so the shop is **not** added to studio-wide accounts. The **shop**
+(maqdoomsbigmall.shop@gmail.com, phone = the shop SIM, the WhatsApp sender number) owns what
+belongs to the shop alone. Passwords and keys live only in the password manager, never here.
+
+| Service | Owned by | Also has access |
+|---|---|---|
+| Cloudflare (Workers mbm-website and zar-techstudio-mbm-erp, DNS, R2 backups) | Studio | — (studio-wide, on purpose) |
+| GitHub (zar-techstudio: MBM_ecom, MBM_ERP) | Studio | — |
+| Supabase (main, spare, test) | Studio | — |
+| Resend (noreply@mail.maqdoomsbigmall.com) | Studio | — |
+| Sentry, UptimeRobot, Gemini | Studio | — |
+| Meta business portfolio "Maqdooms Big Mall" (WhatsApp Cloud API) | Studio (admin) | Shop Gmail invited 7 Dec, WhatsApp account full control; the owner accepts with their own Facebook by 6 Jan 2027. App "Maqdooms ERP" access only after they register as a Meta developer |
+| Google Search Console (maqdoomsbigmall.com) | Studio (verified owner) | Shop Gmail: owner |
+| Google Cloud project `maqdooms` ("Sign in with Google") | Shop | Studio: owner (invite sent 7 Dec) |
+| Google Business Profile ("Maqdoom's Big Mall", Maps) | Shop (claim started) | To do: video verification at the showroom (the listed landline 040 6620 4666 is not in use) |
+| Razorpay, Shiprocket | Shop (to make, week of 14 Dec) | Studio as team member |
+
+**Google sign-in (project `maqdooms`, made 7 Dec):** branding "MAQDOOM'S Big Mall" with the emblem,
+home, `/policies/privacy` and `/policies/terms`, domain maqdoomsbigmall.com: **verified and
+published**; audience External, **in production**; only name and email asked. Web client "MBM
+website": origins `https://maqdoomsbigmall.com` and `http://localhost:3100`; redirect links
+`https://maqdoomsbigmall.com/api/auth/google/callback` and `http://localhost:3100/api/auth/google/callback`
+(the website's Google sign-in route must use this path). Client ID and secret are in the password
+manager ("MBM - Google sign-in key (website)"); they become `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+
+**Still open on the shop Gmail:** 2-step verification (authenticator app on the shop phone, printed
+backup codes kept by the owner); recovery email is the studio's for now, better the owner's own.
+Google Maps lists the address as 22-7-**177**, the website as 22-7-**176**: confirm which is right.
+
 ### This computer
 - Drive C: has only about 2 GB free. Builds work because their temp files go to drive E (see 5.3).
   The folder `E:\Projects\LEADS\Maqdooms\.build-tmp` can be deleted between builds.
