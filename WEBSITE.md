@@ -71,7 +71,8 @@ Checked against the owner's launch checklist on the live site (crawl of all 51 s
 - **WhatsApp (Meta)**: order updates, review links and back-in-stock messages go once it is in.
 
 ### Owner settings in the ERP
-- Cash on delivery: **off** today; turn it on (optionally with a limit).
+- Cash on delivery: the owner set it on, with a limit, in the ERP (owner, 7 Dec 2026). The website
+  cannot read this setting (owner-only); it shows in the full test order.
 - Delivery charge (₹0 today) and the free-delivery amount (none set).
 - Shiprocket pickup name and box size.
 
@@ -85,10 +86,10 @@ Checked against the owner's launch checklist on the live site (crawl of all 51 s
    Razorpay test payment and a cash-on-delivery order (place one, cancel one), then the WhatsApp
    message, the invoice and the courier booking.
 5. Look at the site on a real iPhone and a real Android phone.
-6. Decide whether to hide the site from search engines until launch (it is open now).
+6. ~~Hide the site from search engines until launch~~: **no, it stays open** (owner, 7 Dec 2026).
 7. Later: Google Business profile (claim started; product structured data is already on product
-   pages); uptime and error alerts for the website (the ERP already has them); HSN codes per
-   product for the GST invoice [ERP].
+   pages); uptime and error alerts for the website (the ERP already has them). HSN codes come from
+   each product's GST rule in the ERP (owner: already set; check them on the test order's invoice).
 
 ### Launch plan (owner, 7 Dec 2026)
 The whole list to finish the website, the ERP, WhatsApp, email and sign-in. The owner's steps
@@ -141,10 +142,10 @@ come first; after them the rest is work for the website session (W) and the ERP 
 10. **Decide:** outfit-box and pay-online point rewards; welcome 100 points at sign-up or after the
     first paid bill (the ERP's rule today is after the first paid bill); whether the Counter takes
     Indian numbers only for new customers (foreign website customers can still be found);
-    cash on delivery on, with a limit; delivery charge; session recordings (PostHog, needs a
-    consent banner) yes or no; hide the site from search engines until launch or not.
+    ~~cash on delivery on, with a limit~~ (set in the ERP); delivery charge; session recordings
+    (PostHog, needs a consent banner) yes or no. ~~Hide from search engines~~: no (7 Dec 2026).
 11. **Content:** approve the policy pages; ERP clean start; publish the Maqdoom's and MAHIB products
-    and looks; size chart and key facts per category; HSN codes.
+    and looks; size chart and key facts per category. (HSN codes: set, per the owner.)
 12. **Tell the ERP session** to do the E list below (point it at this section and section 6).
 13. **At the end:** one full test order with me, a look on a real iPhone and Android, switch
     sign-in codes from test to live (only after Turnstile is in), and approve the deploy. (Per the
