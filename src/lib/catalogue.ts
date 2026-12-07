@@ -165,7 +165,9 @@ export async function getReviews(slug: string): Promise<Reviews> {
 
 /** The points rules, public (ERP item 16f; absent until the ERP sends them). */
 export type PointsRules = { enabled: boolean; earn_per_paise: number; point_value_paise: number; min_bill_paise: number | null; max_share_bps: number | null; expiry_months: number | null };
-export type Settings = { whatsapp_number: string; points?: PointsRules | null };
+/** Silver and Gold: spend levels over the last 12 months and earn rates in basis points (10000 = 1x). */
+export type TierRules = { enabled: boolean; silver_from_paise: number; gold_from_paise: number; silver_earn_bps: number; gold_earn_bps: number; gold_early_days: number };
+export type Settings = { whatsapp_number: string; points?: PointsRules | null; tiers?: TierRules | null };
 
 export async function getSettings(): Promise<Settings> {
   return remember("settings", MINUTE, () => call<Settings>("storefront_settings"));

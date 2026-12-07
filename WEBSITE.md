@@ -1,7 +1,7 @@
 # MAQDOOM'S Big Mall: the e-commerce website
 
 The one document for the website (`MBM_03`): where it stands, what is left, what is built, how it
-is built, and what it needs from the ERP. Updated 18 Nov 2026.
+is built, and what it needs from the ERP. Updated 7 Dec 2026.
 
 - Live: https://maqdoomsbigmall.com (Cloudflare Worker `mbm-website`).
 - The ERP (`E:\Projects\LEADS\Maqdooms\mbm_inv_v2`, erp.maqdoomsbigmall.com) owns the database,
@@ -14,9 +14,9 @@ Contents: 1. Where things stand · 2. Before launch · 3. Owner decisions · 4. 
 
 ## 1. Where things stand
 
-- **The website is finished and live.** Every screen is built: browsing, MAHIB runway, search
+- **The website is live.** Every shopping screen is built: browsing, MAHIB runway, search
   (with photo search), bag, checkout, orders, invoices, account, loyalty points, reviews, WhatsApp
-  choices. No website code is waiting.
+  choices. Website work still waiting is the "W" list in the launch plan (section 2).
 - **It cannot take orders yet**, only because of keys and settings on the ERP side (section 2):
   Razorpay and Shiprocket keys are not in. WhatsApp is live (all templates approved, sign-in codes
   by WhatsApp live since 6 Dec 2026); SMS and email codes stay off until their keys.
@@ -60,8 +60,8 @@ Checked against the owner's launch checklist on the live site (crawl of all 51 s
   approval, a full test order, real iPhone and Android).
 
 ### Keys
-- **Sign-in codes are in test mode.** Switch them live only after a sender has its keys, or no code
-  is sent and nobody can sign in:
+- **Sign-in codes are live** (the ERP's `test_mode` is off; WhatsApp is the only channel offered,
+  checked 7 Dec 2026). Each further sender needs its keys before it is offered:
   - email (Resend): **set up (owner, 18 Nov 2026)**; shoppers can sign in by email once codes go live;
   - SMS (MSG91 with DLT) or WhatsApp (Meta, with templates): needed to **confirm a mobile**, and an
     order cannot be placed without one. So taking orders needs SMS or WhatsApp, not email alone.
@@ -174,15 +174,14 @@ come first; after them the rest is work for the website session (W) and the ERP 
 **W: website session (after the owner's steps)**
 1. Phone fixes: **done 7 Dec** (light only, address draft kept, tap a tab for the top, instant
    press, undo in the bag, offline page). Still to do: big-text and sheet tests with screenshots.
-2. Sign-in: country picker for the mobile (section 6, item 17, ready in the ERP); hide SMS;
-   Turnstile on "Send code"; "Continue with Google"; password sign-in, set and forgot password.
+2. Sign-in: ~~country picker for the mobile; hide SMS~~ (**done 7 Dec**); Turnstile on "Send code"; "Continue with Google"; password sign-in, set and forgot password.
 3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP.
 4. Sentry error reports.
 5. Points: points in rupees at checkout and "You earn X points" on the order page **done 7 Dec**.
    Scratch card that reveals the welcome points waits for the owner's choice on when the 100 come. **Silver and Gold tiers** (live in the ERP since 26 Nov; not on the
    website yet): tier and progress on the account page, "Earn X points" times the tier, the Gold-only
-   "New for Gold" section and `gold_until` badge, and the tiers on `/policies/points`
-   (`STOREFRONT_API.md`, "Silver and Gold").
+   "New for Gold" section and `gold_until` badge (`STOREFRONT_API.md`, "Silver and Gold"). The tiers
+   on `/policies/points` are **done (7 Dec)**.
 6. Checkout and bag: padlock payment box and "You save ₹X" **done 7 Dec** (one-tap add and the
    free-delivery bar were already there).
 7. Once the ERP sends them: size finder, "Get it by <date>", key facts and "Loved by N shoppers",
@@ -235,7 +234,7 @@ Google Maps lists the address as 22-7-**177**, the website as 22-7-**176**: conf
 | Free delivery amount | **₹10,000** across India (6 Dec 2026). The bag uses `FREE_DELIVERY_FROM_PAISE` in `src/lib/site.ts`; the ERP's delivery setting must say the same (section 6, item 15) |
 | Online exchanges | **None** (damaged or wrong items replaced or refunded; unboxing video within 48 hours); showroom: 2 days |
 | Loyalty | **Both showroom and online**, linked by mobile number |
-| Sign-in | Mobile (WhatsApp or SMS code) or email (email code) |
+| Sign-in | Mobile from India or abroad (WhatsApp code) or email (email code), plus Google later. **No SMS for now** (7 Dec 2026) |
 | Payment and courier | Razorpay and Shiprocket keys added last, before launch |
 | Grievance officer | **Moghny Maqdoom**, +91 96104 15415 (call or WhatsApp) |
 | Instagram | @maqdooms_bigmall and @mahib_by_moghnymaqdoom |
@@ -384,9 +383,12 @@ newest); custom tailoring with step icons; Recently viewed.
   "Removed … Undo" bar at the bottom for 6 seconds (`shop.restore` puts the line back where it was).
   "You save ₹X on MRP" under the total when pieces have an MRP above their price (only pieces with
   one price in every size, as on the cards; `/api/products` now sends `mrp_paise`) (7 Dec 2026).
-- **Sign-in:** a mobile number or an email and a one-time code; WhatsApp or SMS for a mobile
-  (switches to SMS by itself when a number is not on WhatsApp), email for an email; only the ways
-  the ERP offers. Name asked once.
+- **Sign-in (7 Dec 2026):** a mobile number or an email and a one-time code; WhatsApp for a mobile,
+  email for an email (only when the ERP offers it). **No SMS** (owner), even if the ERP offers it.
+  A country picker sits in front of the number, with the countries the ERP lists (India first);
+  India sends 10 digits, others `+<code><number>`; pasting "+971 50…" picks the country itself.
+  Numbers abroad are shown as sent (`formatMobile` in `site.ts`) and never filled into a delivery
+  address, which must stay an Indian mobile (`deliveryPhone`). Name asked once.
 - **Checkout:** 1-2-3 tracker; step 1 sign-in, and a mobile confirmed before ordering (an email
   sign-in adds one; "Your showroom account is now linked" when it matches showroom bills); step 2
   saved or new address (state decides GST; a new address being typed is kept in the tab's
@@ -437,6 +439,9 @@ newest); custom tailoring with step icons; Recently viewed.
 - After an order is placed, the ERP is asked to send the "order confirmed" WhatsApp at once.
 
 ### Loyalty and reviews
+- `/policies/points` builds "Earning points", "Using points", "Silver and Gold" and "Expiry" from the
+  ERP's live `storefront_settings` (points and tiers), so the rules page always matches the ERP
+  (1 point = ₹2 on 7 Dec 2026).
 - "Use my points" at checkout (priced by the ERP like a coupon); points in the account.
 - `/review/<code>`: the one-time link for a bill: stars, comment and photo per product; showroom
   customers are then asked to review on Google.
@@ -730,7 +735,7 @@ the existing storefront functions (same names and arguments).
      (public; shows "Earn X points" on the product page and bag); `storefront_points` adds
      `pending, pending_until, next_expiry_at, next_expiry_points` (account page). The shopper
      rules page is `/policies/points`; keep the ERP's behaviour the same as it says.
-17. **International mobile numbers (owner, 7 Dec 2026).** Today sign-in, "mobile before checkout"
+17. **International mobile numbers (owner, 7 Dec 2026).** **Sign-in part done on both sides (7 Dec 2026); delivery abroad (country in the address) is still open.** Today sign-in, "mobile before checkout"
    and orders accept only a 10-digit Indian mobile, and the website shows a fixed +91.
    - **ERP:** accept and store mobiles as E.164 (`+971501234567`); `/api/shop/otp` takes
      `{ target, channel, country? }` or a `+`-prefixed target; `storefront_verify_code`,
@@ -827,7 +832,7 @@ COD fewer returns to origin (WhatsApp "will you collect it?" confirmation, point
 instead of COD, risky-order flags, tracking updates; ERP); page titles rewritten from Search Console
 searches; local, image and AI-overview SEO. Not used: paywall bypass list (nothing paid behind a
 flag here; all checks are on the server), Google sign-in branding (no Google sign-in), email
-signatures, AI design patterns, GST micro-SaaS.
+signatures, AI design patterns, GST micro-SaaS. (Google sign-in itself is now planned: W2.)
 
 **Ideas:** size finder, outfit builder, scratch-card welcome offer, family matching sets, gift
 cards, showroom fitting appointments, analytics with consent, `storefront_products_page` for very

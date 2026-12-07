@@ -3,23 +3,42 @@
 import { useEffect, useRef, useState } from "react";
 import { api, mergeAfterSignIn, refreshMe, setMe, type Me } from "@/lib/account";
 
-type Channel = "whatsapp" | "sms" | "email";
-const CHANNEL_TEXT: Record<Channel, string> = { whatsapp: "WhatsApp", sms: "SMS", email: "email" };
+// No SMS for now (owner): a mobile gets its code by WhatsApp, an email by email.
+type Channel = "whatsapp" | "email";
+const CHANNEL_TEXT: Record<Channel, string> = { whatsapp: "WhatsApp", email: "email" };
 
-// The ways the ERP offers (asked once per visit).
-let optionsCache: Promise<Channel[]> | null = null;
-function signInChannels() {
-  optionsCache ??= api<{ channels: Channel[] }>("signin-options")
-    .then((o) => (o.channels?.length ? o.channels : (["whatsapp", "sms"] as Channel[])))
-    .catch(() => ["whatsapp", "sms"] as Channel[]);
+type Country = { code: string; dial: string; name: string };
+const INDIA: Country = { code: "IN", dial: "+91", name: "India" };
+
+// The ways and countries the ERP offers (asked once per visit).
+type Options = { channels: Channel[]; countries: Country[] };
+let optionsCache: Promise<Options> | null = null;
+function signInOptions() {
+  optionsCache ??= api<{ channels?: string[]; countries?: Country[] }>("signin-options")
+    .then((o) => ({
+      channels: (o.channels ?? []).filter((c): c is Channel => c === "whatsapp" || c === "email"),
+      countries: o.countries?.length ? o.countries : [INDIA],
+    }))
+    .catch(() => ({ channels: ["whatsapp"] as Channel[], countries: [INDIA] }));
   return optionsCache;
 }
 
+/** A country's flag from its two letters (shown as letters where flags are not drawn). */
+const flag = (code: string) => String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
+
 const isEmail = (v: string) => v.includes("@");
 const digits = (v: string) => v.replace(/\D/g, "");
-/** A 10-digit Indian mobile, from any way of writing it (+91, spaces, a leading 0). */
-const mobileOf = (v: string) => digits(v).slice(-10);
-const looksValid = (v: string) => (isEmail(v) ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) : mobileOf(v).length === 10);
+/** The number without its country code or a leading 0: 10 digits for India, 7 to 12 elsewhere. */
+function localOf(v: string, c: Country) {
+  const d = digits(v);
+  if (c.code === "IN") return d.slice(-10);
+  const dial = digits(c.dial);
+  const rest = v.trim().startsWith("+") && d.startsWith(dial) ? d.slice(dial.length) : d;
+  return rest.replace(/^0+/, "");
+}
+const mobileValid = (v: string, c: Country) => (c.code === "IN" ? localOf(v, c).length === 10 : /^\d{7,12}$/.test(localOf(v, c)));
+/** What the ERP takes: 10 digits for India, + and the country code for numbers abroad. */
+const fullNumber = (v: string, c: Country) => (c.code === "IN" ? localOf(v, c) : `${c.dial}${localOf(v, c)}`);
 
 const WA = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -29,8 +48,8 @@ const WA = (
 );
 
 /**
- * Sign in with a mobile number or an email: the code comes by WhatsApp or SMS (mobile) or by
- * email, as the ERP offers. Then (first time only) the shopper's name.
+ * Sign in with a mobile number (India or a country the ERP lists) or an email: the code comes by
+ * WhatsApp (mobile) or by email, as the ERP offers. Then (first time only) the shopper's name.
  * With mode "phone": add and confirm a mobile number on the signed-in account (needed before
  * checkout); if that number already has showroom bills, the account joins that customer.
  */
@@ -46,22 +65,22 @@ export function SignIn({
   const phoneOnly = mode === "phone";
   const [step, setStep] = useState<"target" | "code" | "name">("target");
   const [target, setTarget] = useState("");
-  const [channels, setChannels] = useState<Channel[]>(["whatsapp", "sms"]);
-  const [channel, setChannel] = useState<Channel>("whatsapp");
+  const [channels, setChannels] = useState<Channel[]>(["whatsapp"]);
+  const [countries, setCountries] = useState<Country[]>([INDIA]);
+  const [country, setCountry] = useState<Country>(INDIA);
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [wait, setWait] = useState(0); // seconds until "send again"
   const codeInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let live = true;
-    void signInChannels().then((c) => {
+    void signInOptions().then((o) => {
       if (!live) return;
-      setChannels(c);
-      setChannel((now) => (c.includes(now) ? now : (c.find((x) => x !== "email") ?? c[0])));
+      setChannels(o.channels);
+      setCountries(o.countries);
     });
     return () => {
       live = false;
@@ -75,34 +94,39 @@ export function SignIn({
   }, [wait]);
 
   const email = !phoneOnly && isEmail(target);
-  const mobileWays: Channel[] = channels.filter((c) => c !== "email");
   const emailOffered = !phoneOnly && channels.includes("email");
   // The way the code goes for what was typed.
-  const way: Channel = email ? "email" : mobileWays.includes(channel) ? channel : (mobileWays[0] ?? "sms");
-  const shown = email ? target.trim() : `+91 ${mobileOf(target)}`;
+  const way: Channel = email ? "email" : "whatsapp";
+  const sendTo = email ? target.trim() : fullNumber(target, country);
+  const shown = email ? target.trim() : `${country.dial} ${localOf(target, country)}`;
+  const valid = email ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(target.trim()) : mobileValid(target, country);
 
-  const send = async (via: Channel = way) => {
+  /** Typing or pasting "+971 50…" picks that country (the longest matching code wins) and leaves the rest. */
+  const changeTarget = (v: string) => {
+    const d = digits(v);
+    const match = v.trim().startsWith("+")
+      ? countries.filter((c) => d.startsWith(digits(c.dial))).sort((a, b) => b.dial.length - a.dial.length)[0]
+      : undefined;
+    if (!match) return setTarget(v.slice(0, 120));
+    if (match.dial !== country.dial) setCountry(match);
+    setTarget(d.slice(digits(match.dial).length));
+  };
+
+  const send = async () => {
     setBusy(true);
     setError(null);
-    setNotice(null);
     try {
       await api("otp", {
-        target: email ? target.trim() : mobileOf(target),
-        channel: via,
+        target: sendTo,
+        channel: way,
         ...(phoneOnly ? { purpose: "phone" } : {}),
       });
-      setChannel(via);
       setStep("code");
       setCode("");
       setWait(30);
       window.setTimeout(() => codeInput.current?.focus(), 50);
     } catch (e) {
-      const msg = (e as Error).message;
-      // Not on WhatsApp: switch to SMS and let the shopper send again.
-      if (/not on whatsapp/i.test(msg) && mobileWays.includes("sms")) {
-        setChannel("sms");
-        setNotice("This number is not on WhatsApp. We'll send the code by SMS instead.");
-      } else setError(msg);
+      setError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -115,7 +139,7 @@ export function SignIn({
     try {
       if (phoneOnly) {
         const r = await api<{ ok: boolean; me?: Me; joined?: boolean; error?: string }>("verify-phone", {
-          phone: mobileOf(target),
+          phone: sendTo,
           code: value,
         });
         if (!r.ok) {
@@ -128,7 +152,7 @@ export function SignIn({
         return;
       }
       const r = await api<{ ok: boolean; needs_name?: boolean; error?: string }>("verify", {
-        target: email ? target.trim() : mobileOf(target),
+        target: sendTo,
         code: value,
       });
       if (!r.ok) {
@@ -171,7 +195,24 @@ export function SignIn({
           <label className="field">
             <span>{phoneOnly ? "Mobile number" : emailOffered ? "Mobile number or email" : "Mobile number"}</span>
             <div className={`field-phone${email ? " is-email" : ""}`}>
-              {email ? null : <span>+91</span>}
+              {email ? null : (
+                <span className="field-cc">
+                  <span aria-hidden="true">
+                    {flag(country.code)} {country.dial}
+                  </span>
+                  <select
+                    aria-label="Country code"
+                    value={country.code}
+                    onChange={(e) => setCountry(countries.find((c) => c.code === e.target.value) ?? INDIA)}
+                  >
+                    {countries.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name} ({c.dial})
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              )}
               <input
                 type={emailOffered ? "text" : "tel"}
                 inputMode={emailOffered ? "email" : "numeric"}
@@ -179,28 +220,16 @@ export function SignIn({
                 autoCapitalize="none"
                 spellCheck={false}
                 value={target}
-                onChange={(e) => setTarget(e.target.value.slice(0, 120))}
-                placeholder={emailOffered ? "Mobile number or email" : "10-digit mobile number"}
+                onChange={(e) => changeTarget(e.target.value)}
+                placeholder={emailOffered ? "Mobile number or email" : country.code === "IN" ? "10-digit number" : "Mobile number"}
                 required
               />
             </div>
           </label>
-          {!email && mobileWays.length > 1 ? (
-            <div className="signin-ways" role="radiogroup" aria-label="Send the code by">
-              <span>Send the code by</span>
-              {mobileWays.map((c) => (
-                <label key={c} className={way === c ? "on" : undefined}>
-                  <input type="radio" name="way" checked={way === c} onChange={() => setChannel(c)} />
-                  {CHANNEL_TEXT[c]}
-                </label>
-              ))}
-            </div>
-          ) : null}
-          {notice ? <p className="co-ok">{notice}</p> : null}
           <p className="co-small signin-note">
             We&rsquo;ll send a one-time code by {CHANNEL_TEXT[way]}. No password needed.
           </p>
-          <button className="co-btn signin-send" disabled={busy || !looksValid(target)}>
+          <button className="co-btn signin-send" disabled={busy || !valid}>
             {way === "whatsapp" ? WA : null}
             {busy ? "Sending…" : "Send Verification Code"}
           </button>
@@ -247,19 +276,6 @@ export function SignIn({
                 <button type="button" className="co-link" onClick={() => void send()} disabled={busy}>
                   Send again
                 </button>
-                {!email && mobileWays.length > 1 ? (
-                  <>
-                    {" · "}
-                    <button
-                      type="button"
-                      className="co-link"
-                      onClick={() => void send(way === "whatsapp" ? "sms" : "whatsapp")}
-                      disabled={busy}
-                    >
-                      Send by {way === "whatsapp" ? "SMS" : "WhatsApp"} instead
-                    </button>
-                  </>
-                ) : null}
               </>
             )}
           </p>

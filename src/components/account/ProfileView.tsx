@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, setMe, type Me } from "@/lib/account";
 import { usePoints } from "@/lib/account-data";
-import { formatINR } from "@/lib/site";
+import { formatINR, formatMobile } from "@/lib/site";
 import { AccountShell, Chevron, SignOutButton, shopWhatsApp } from "./AccountShell";
 
 /** My profile: details shown plainly with an Edit button, points at a glance, and the data controls. */
@@ -21,7 +21,7 @@ function Profile({ me }: { me: Me }) {
   const [form, setForm] = useState<{ name: string; email: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const mobile = me.phone ? `+91 ${me.phone.replace(/\D/g, "").slice(-10)}` : null;
+  const mobile = me.phone ? formatMobile(me.phone) : null;
 
   const save = async () => {
     if (!form) return;

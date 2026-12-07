@@ -57,6 +57,11 @@
 .field select:focus { outline: 2px solid var(--color-gold); outline-offset: -1px; border-color: var(--color-gold); }
 .field-phone { display: flex; }
 .field-phone > span { display: grid; place-items: center; padding: 0 0.8rem; border: 1px solid var(--color-taupe-light); border-right: 0; background: var(--color-ivory-warm); font-weight: 600; }
+/* Country code: the flag and code are shown; a see-through select over them opens the list. */
+.field-cc { position: relative; display: flex !important; align-items: center; gap: 0.3rem; white-space: nowrap; cursor: pointer; }
+.field-cc::after { content: ""; width: 7px; height: 7px; margin-left: 0.3rem; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.field-cc select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.field-cc:focus-within { outline: 2px solid #6e1f2a; outline-offset: -2px; }
 .field-code { letter-spacing: 0.6em; font-size: 1.4rem !important; text-align: center; max-width: 260px; }
 .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.75rem; }
 .field-row-3 { grid-template-columns: 1.2fr 1.2fr 0.8fr; }

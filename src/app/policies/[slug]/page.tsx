@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { STORE, STORE_ADDRESS } from "@/lib/site";
+import { getSettings, type Settings } from "@/lib/catalogue";
+import { STORE, STORE_ADDRESS, formatINR } from "@/lib/site";
 
 /**
  * Store policies. DRAFT wording written from the showroom's bill terms (exchange within 2 days,
  * no refund) — the owner should review it before card payments go live.
  */
-const UPDATED = "11 November 2026";
+const UPDATED = "7 December 2026";
 const CONTACT = `${STORE.phone} (call or WhatsApp), ${STORE.name}, ${STORE_ADDRESS}`;
 /** Grievance officer, as Indian e-commerce rules require (Consumer Protection (E-Commerce) Rules, 2020). */
 const GRIEVANCE = `Grievance Officer: Moghny Maqdoom, ${STORE.phone} (call or WhatsApp), ${STORE.name}, ${STORE_ADDRESS}. We acknowledge complaints within 48 hours and resolve them within one month.`;
@@ -72,36 +73,13 @@ const POLICIES: Record<string, Policy> = {
     title: "Loyalty points",
     intro: "One points balance for the showroom and the website, linked to your mobile number.",
     sections: [
-      {
-        h: "Earning points",
-        p: [
-          "Earn 1 point for every ₹100 you pay, in the showroom or online, on ready-made pieces, tailoring and fabric. Points are worked out on the amount you actually pay, after any discount or points used.",
-          "Showroom bills earn when they are fully paid. Online orders earn once they are shipped (cash on delivery: once delivered).",
-          "Points become usable after the return window: 2 days after a showroom bill, 7 days after an online order is delivered.",
-          "Delivery charges, gift cards and credit notes do not earn points.",
-        ],
-      },
-      {
-        h: "Using points",
-        p: [
-          "1 point is worth ₹1 off. Use points on bills of ₹1,000 or more, for up to 10% of the bill.",
-          "Points come off the price before GST, so GST is charged only on what you pay.",
-          "Online, choose to use your points at checkout. In the showroom, tell us your mobile number when you pay.",
-        ],
-      },
+      // Earning, using, Silver and Gold and expiry come first, from the ERP's live rules (pointsSections).
       {
         h: "Returns and cancellations",
         p: [
           "If you return or cancel all of a purchase, the money you paid is refunded and the points you used come back to your balance.",
           "If you return part of a purchase, points you used come back in proportion to what you return. For example, return half the value of a bill on which you used 300 points, and 150 points come back.",
           "Points you used keep their original expiry date when they come back. Points earned on the returned part are taken away.",
-        ],
-      },
-      {
-        h: "Expiry",
-        p: [
-          "Points last 12 months from the day they are earned. The oldest points are used first.",
-          "You can see your balance, points waiting to become usable and the next expiry date on your account page.",
         ],
       },
       {
@@ -121,14 +99,14 @@ const POLICIES: Record<string, Policy> = {
       {
         h: "What we collect",
         p: [
-          "Your name, mobile number, delivery address and the orders you place, when you buy from us online or in the showroom.",
+          "Your name, mobile number, email (if you give one), delivery address and the orders you place, when you buy from us online or in the showroom.",
           "Basic, anonymous information about how the website is used, so we can keep it fast and working.",
         ],
       },
       {
         h: "How we use it",
         p: [
-          "To confirm, deliver and support your orders; to run your loyalty points; and to send order updates and, if you agree, occasional offers on WhatsApp or SMS.",
+          "To confirm, deliver and support your orders; to run your loyalty points; and to send order updates and, if you agree, occasional offers on WhatsApp.",
           "Payments are handled by our payment provider. We never see or store your full card details.",
         ],
       },
@@ -176,6 +154,56 @@ const POLICIES: Record<string, Policy> = {
   },
 };
 
+/** The points rules as the ERP has them now, so the page never says something the ERP does not do. */
+function pointsSections({ points: r, tiers: t }: Partial<Settings>): Policy["sections"] {
+  const times = (bps: number) => `${bps / 10000} times`;
+  const sections: Policy["sections"] = [
+    {
+      h: "Earning points",
+      p: [
+        r
+          ? `Earn 1 point for every ${formatINR(r.earn_per_paise)} you pay, in the showroom or online, on ready-made pieces, tailoring and fabric. Points are worked out on the amount you actually pay, after any discount or points used.`
+          : "Earn points on what you pay, in the showroom or online, on ready-made pieces, tailoring and fabric. Points are worked out on the amount you actually pay, after any discount or points used.",
+        "Showroom bills earn when they are fully paid. Online orders earn once they are shipped (cash on delivery: once delivered).",
+        "Points become usable after the return window: 2 days after a showroom bill, 7 days after an online order is delivered.",
+        "Delivery charges, gift cards and credit notes do not earn points.",
+      ],
+    },
+    {
+      h: "Using points",
+      p: [
+        r
+          ? `1 point is worth ${formatINR(r.point_value_paise)} off.${r.min_bill_paise ? ` Use points on bills of ${formatINR(r.min_bill_paise)} or more` : " Use points on any bill"}${r.max_share_bps ? `, for up to ${r.max_share_bps / 100}% of the bill.` : "."}`
+          : "Your points come off your bill; your account page shows what they are worth.",
+        "Points come off the price before GST, so GST is charged only on what you pay.",
+        "Online, choose to use your points at checkout. In the showroom, tell us your mobile number when you pay.",
+      ],
+    },
+  ];
+  if (t?.enabled)
+    sections.push({
+      h: "Silver and Gold",
+      p: [
+        `Pay ${formatINR(t.silver_from_paise)} or more in the last 12 months, in the showroom and online together, and you are Silver; ${formatINR(t.gold_from_paise)} or more makes you Gold. Refunds do not count.`,
+        `Silver members earn ${times(t.silver_earn_bps)} the points on every bill, Gold members ${times(t.gold_earn_bps)}. A bill keeps the rate it first earned at.`,
+        ...(t.gold_early_days > 0
+          ? [`Gold members can buy new MAHIB pieces online ${t.gold_early_days === 1 ? "1 day" : `${t.gold_early_days} days`} before everyone else, and get free alterations in the showroom.`]
+          : ["Gold members get free alterations in the showroom."]),
+        "Your level is checked with every bill and every night. If what you paid in the last 12 months falls below a level, it changes straight away.",
+      ],
+    });
+  sections.push({
+    h: "Expiry",
+    p: [
+      r?.expiry_months
+        ? `Points last ${r.expiry_months} months from the day they are earned. The oldest points are used first.`
+        : "The oldest points are used first.",
+      "You can see your balance, points waiting to become usable and the next expiry date on your account page.",
+    ],
+  });
+  return sections;
+}
+
 export function generateStaticParams() {
   return Object.keys(POLICIES).map((slug) => ({ slug }));
 }
@@ -187,8 +215,12 @@ export async function generateMetadata({ params }: PageProps<"/policies/[slug]">
 
 export default async function PolicyPage({ params }: PageProps<"/policies/[slug]">) {
   const { slug } = await params;
-  const p = POLICIES[slug];
-  if (!p) notFound();
+  const policy = POLICIES[slug];
+  if (!policy) notFound();
+  const p =
+    slug === "points"
+      ? { ...policy, sections: [...pointsSections((await getSettings().catch(() => null)) ?? {}), ...policy.sections] }
+      : policy;
   return (
     <main className="sf-doc">
       <div className="container sf-doc-inner">

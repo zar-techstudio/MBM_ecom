@@ -252,6 +252,10 @@
 }
 .ck .field-phone > span::after { content: ""; width: 9px; height: 9px; margin-left: 0.35rem; border-right: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor; transform: translateY(-3px) rotate(45deg); }
 .ck .field-phone input { flex: 1; min-width: 0; padding: 0.95rem 1rem; border: 0; font-family: var(--font-serif-editorial); font-size: 1.2rem; background: transparent; }
+@media (max-width: 370px) {
+  .ck .field-phone > span { padding: 0 0.7rem; font-size: 1.15rem; }
+  .ck .field-phone input { padding: 0.95rem 0.75rem; font-size: 1.1rem; }
+}
 .ck .co-btn {
   display: flex;
   align-items: center;
@@ -456,11 +460,6 @@
 }
 
 /* ---------- Sign-in choices, WhatsApp switches, back-in-stock ---------- */
-.signin-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.8rem 0 0.2rem; font-size: 0.9rem; color: var(--text-secondary); }
-.signin-ways > span { margin-right: 0.2rem; }
-.signin-ways label { padding: 0.45rem 0.95rem; border: 1px solid #d8c7a8; border-radius: 999px; background: #fff; font-weight: 600; color: var(--sx-ink, #2b1417); cursor: pointer; }
-.signin-ways label.on { border-color: var(--sx-maroon, #6e1f2a); background: var(--sx-maroon, #6e1f2a); color: #fff; }
-.signin-ways input { position: absolute; opacity: 0; pointer-events: none; }
 .field-phone.is-email > input { padding-left: 1rem; }
 .acc-readonly { display: block; padding: 0.6rem 0; color: var(--text-secondary); }
 .acc-switch { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.7rem 0; cursor: pointer; }

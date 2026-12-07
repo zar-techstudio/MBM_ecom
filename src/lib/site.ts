@@ -22,6 +22,14 @@ export function imageUrl(path: string | null | undefined, size: "large" | "card"
     .join("/")}`;
 }
 
+/** A shopper's mobile as the ERP sends it: 10 digits for India, + and the country code for others. */
+export function formatMobile(phone: string) {
+  return phone.startsWith("+") ? phone : `+91 ${phone.replace(/\D/g, "").slice(-10)}`;
+}
+
+/** The delivery mobile stays Indian (the courier calls it), so a number abroad is not filled in. */
+export const deliveryPhone = (phone: string | null | undefined) => (phone && !phone.startsWith("+") ? phone : "");
+
 export function formatINR(paise: number | null | undefined) {
   if (paise == null) return "";
   const rupees = paise / 100;

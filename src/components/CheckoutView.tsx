@@ -7,7 +7,7 @@ import { api, signOut, useAccount, type Order, type Quote } from "@/lib/account"
 import type { PointsRules } from "@/lib/catalogue";
 import { openRazorpay, type PayInfo } from "@/lib/razorpay";
 import { shop, useShop } from "@/lib/shop-store";
-import { formatINR, imageUrl } from "@/lib/site";
+import { deliveryPhone, formatINR, formatMobile, imageUrl } from "@/lib/site";
 import { AddressForm } from "./AddressForm";
 import { SignIn } from "./SignIn";
 
@@ -160,7 +160,7 @@ export function CheckoutView({ points = null }: { points?: PointsRules | null })
                 <div className="co-done">
                   <span>
                     {me.name ? `${me.name} · ` : ""}
-                    {me.phone ? `+91 ${me.phone.replace(/\D/g, "").slice(-10)}` : me.email}
+                    {me.phone ? formatMobile(me.phone) : me.email}
                   </span>
                   <button type="button" className="co-link" onClick={() => void signOut()}>
                     Not you?
@@ -189,7 +189,7 @@ export function CheckoutView({ points = null }: { points?: PointsRules | null })
               adding || !addresses.length ? (
                 <AddressForm
                   defaultName={me.name}
-                  defaultPhone={me.phone ?? ""}
+                  defaultPhone={deliveryPhone(me.phone)}
                   onSaved={(a) => {
                     setAddressId(a.id);
                     setAdding(false);

@@ -17,13 +17,13 @@ type Body = Record<string, unknown>;
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 const actions: Record<string, (b: Body, req: Request) => Promise<unknown>> = {
-  // ---- sign-in (a mobile number or an email; the code comes by WhatsApp, SMS or email) ----
+  // ---- sign-in (a mobile number or an email; the code comes by WhatsApp or email, no SMS for now) ----
   async "signin-options"() {
-    return rpc<{ channels: string[]; test_mode: boolean }>("storefront_sign_in_options", {});
+    return rpc<{ channels: string[]; test_mode: boolean; countries?: unknown[] }>("storefront_sign_in_options", {});
   },
   async otp(b, req) {
     const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-    const channel = ["whatsapp", "sms", "email"].includes(str(b.channel)) ? str(b.channel) : "whatsapp";
+    const channel = str(b.channel) === "email" ? "email" : "whatsapp";
     // "phone" asks for a code to add a mobile number to the signed-in account (before checkout).
     const session = b.purpose === "phone" ? await requireSession() : undefined;
     return erpPost("/api/shop/otp", { target: str(b.target, 120), channel, ...(session ? { session } : {}) }, ip);

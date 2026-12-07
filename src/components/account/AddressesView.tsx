@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, refreshMe, type Address, type Me } from "@/lib/account";
-import { STORE } from "@/lib/site";
+import { STORE, deliveryPhone } from "@/lib/site";
 import { AddressForm } from "../AddressForm";
 import { AccountShell, Chevron, SignOutButton, shopWhatsApp } from "./AccountShell";
 
@@ -46,7 +46,7 @@ function Addresses({ me }: { me: Me }) {
             <AddressForm
               initial={editing}
               defaultName={me.name}
-              defaultPhone={me.phone ?? ""}
+              defaultPhone={deliveryPhone(me.phone)}
               onSaved={() => setEditing(null)}
               onCancel={() => setEditing(null)}
             />
