@@ -179,7 +179,10 @@ come first; after them the rest is work for the website session (W) and the ERP 
 3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP.
 4. Sentry error reports.
 5. Points: scratch card that reveals the welcome points, points shown in rupees, "You earned X
-   points" on the order page.
+   points" on the order page. **Silver and Gold tiers** (live in the ERP since 26 Nov; not on the
+   website yet): tier and progress on the account page, "Earn X points" times the tier, the Gold-only
+   "New for Gold" section and `gold_until` badge, and the tiers on `/policies/points`
+   (`STOREFRONT_API.md`, "Silver and Gold").
 6. Checkout and bag: payment in its own box with a padlock, "You save ₹X", one-tap add, the
    free-delivery bar in the phone's bottom bar.
 7. Once the ERP sends them: size finder, "Get it by <date>", key facts and "Loved by N shoppers",
