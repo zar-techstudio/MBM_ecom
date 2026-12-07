@@ -466,7 +466,7 @@ newest); custom tailoring with step icons; Recently viewed.
   seconds, and a sideways swipe turns it with the finger (it flips past 60 px; a tap flips too).
   Until the member code exists, the back says "Give your mobile number at the billing counter",
   with the masked mobile. All motion is off for "reduce motion". Code: `useCardMotion` in
-  `LoyaltyCard.tsx`, styles at the end of `loyalty-card.css`.
+  `LoyaltyCard.tsx`, styles at the end of `loyalty-card.css`. Live 8 Dec 2026 (version 0db9ef04).
 - **Account pages** (owner's plan, 7 Dec 2026; ChatGPT's layout kept to what is real; reel rules:
   8 / 16 / 24 spacing, 48 px buttons, no boxes in boxes, borderless lists, quick staggered entrance):
   - `/account`: hello and initial, the member card and "My rewards", four tiles (My purchases,
@@ -902,7 +902,15 @@ Done: home featured for both sections (staff pick any piece; the website shows e
 (bold, italic), one header picture, buttons and a footer line. Suggested: the maroon logo banner
 (1.91:1, about 800 × 418 px; the website can make it from `emails/pictures/`) as the header
 picture of the order messages (confirmed, dispatched, delivered). It means editing those approved
-templates (Meta reviews them again) and an ERP change to send the picture. Not started.
+templates (Meta reviews them again) and an ERP change to send the picture.
+Plan (owner, 8 Dec 2026): a picture for every utility message, in families a customer can tell
+apart at a glance: **orders** maroon (confirmed, on its way, out for delivery, delivered, confirm
+cash on delivery), **loyalty and showroom** emerald like the member card (points earned with the
+customer's own card, bill receipt), **tailoring** ivory with maroon (stitching started, stitched
+and pressing, ready to collect, handed over, balance reminder). Offers use the product's photo;
+sign-in codes can't carry a picture. The owner makes ChatGPT samples; the website rebuilds each
+in code with the real logo files (as `emails/pictures/`). WhatsApp charges by message type, not
+by the picture, so utility stays utility while the wording is about the order.
 
 **Principles** (from Amazon, Myntra, Flipkart, Blinkit, Zepto): browse freely, sign in only to
 pay; the phone number is the identity, the same customer as at the showroom; fewest steps to pay;
