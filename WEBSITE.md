@@ -906,7 +906,7 @@ the existing storefront functions (same names and arguments).
    items and the optional blocks. The pictures in `public/email/` are live (8 Dec 2026, version
    d52d88d5).
 28. **WhatsApp header pictures (owner, 8 Dec 2026: do it now, before launch).** Twelve pictures are
-   ready on the website (`public/whatsapp/`, served at `https://maqdoomsbigmall.com/whatsapp/<file>.jpg`;
+   live on the website (8 Dec 2026, version a8c776ea) (`public/whatsapp/`, served at `https://maqdoomsbigmall.com/whatsapp/<file>.jpg`;
    `whatsapp/README.md` has the table). Because an approved template can't change through the API
    and a template with an image header must always be sent with one, each picture goes into a
    **new** Utility template (`order_confirmed_img`, `order_dispatched_img`,
