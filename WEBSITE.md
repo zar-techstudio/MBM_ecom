@@ -893,8 +893,11 @@ the existing storefront functions (same names and arguments).
 25. **Pay-online bonus (7 Dec 2026; amount is the owner's choice):** `storefront_settings.points`
    adds `pay_online_points` (e.g. 50); the quote and order add `{ kind: "pay_online", points,
    label: "Paying online" }` to `bonus_points` when the method is online. Website built.
-26. **Google sign-in (owner, 7 Dec 2026; launch plan E3).** The website side is built. The ERP offers
-   it (8 Dec), so it only waits for the two keys below; until then the website hides the button.
+26. **Google sign-in (owner, 7 Dec 2026; launch plan E3).** **Live 8 Dec 2026:** the ERP offers it and
+   both keys are on the Worker; the button shows on the live site and Google's screen reads "Sign in
+   to continue to MAQDOOM'S Big Mall" with the privacy and terms links. A full sign-in with a real
+   Google account is still to be tried by the owner. (`.env` still has the two lines commented out;
+   fill them from the password manager to test Google on this computer.)
    - **ERP:** `POST /api/shop/google` with the shop key (`x-shop-key`, as `/api/shop/otp`), body
      `{ email, google_id, name }` (the email already checked as verified by Google on the website's
      server), answering `{ session, expires_in_days, needs_name, needs_phone }` like
