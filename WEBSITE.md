@@ -185,7 +185,7 @@ come first; after them the rest is work for the website session (W) and the ERP 
    "Continue with Google" (**website side built 7 Dec**; the ERP turned it on by 8 Dec, so the
    button showed on the live site and failed: since 8 Dec the website also hides it until its own
    Google keys are on the Worker, section 6 item 26); ~~password sign-in, set and forgot password~~
-   (**built 8 Dec**; the ERP already offers passwords, so it shows once deployed). Sign-in box: "Use a
+   (**built and live 8 Dec**, version 8042c4a1; the Google button is hidden on the live site since then). Sign-in box: "Use a
    password instead" (mobile or email + password, Show/Hide, Turnstile check, "Forgot password?",
    "Use a code instead"); "Forgot password?" sends a code, then My profile opens its new-password
    form (no current password needed for 15 minutes; from checkout it waits for the next visit).
