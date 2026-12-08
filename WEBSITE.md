@@ -409,6 +409,12 @@ newest); custom tailoring with step icons; Recently viewed.
   (remembered); 12 at a time with a "Show 12 more" button under "Showing 12 of 32 pieces" (8 Dec
   2026; was endless scrolling, which the reels found lowers purchases); sort by price, price ranges,
   in stock.
+- **Product video in the photos** (8 Dec 2026, `ProductGallery`): when staff add a video to a
+  product in the ERP, it is the second slide on the product page (after the main photo), with a ▶
+  thumbnail on desktop. It plays muted on a loop while shown; a tap or click turns the sound on or
+  off ("Tap for sound" / "Sound on"). Zoom and the full-screen viewer stay for photos only. Cards
+  still play it when a finger is held on them. Checked 8 Dec with a sample clip at 390, 340 and
+  1440 px (no product has a video yet).
 - **Back closes panels** (8 Dec 2026, `useBackCloses` in `src/lib/use-back-closes.ts`): on phones a
   Back or swipe back closes the size guide, the "Added to your bag" panel, the welcome card and the
   phone menu instead of leaving the page. Their own close buttons take that history step off again;

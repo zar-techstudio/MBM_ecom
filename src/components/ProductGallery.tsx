@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Img = { large: string; card: string };
+/* What the main box shows: a photo (n = its place among the photos) or the product's video. */
+type Slide = { kind: "img"; img: Img; n: number } | { kind: "video"; src: string };
 
 const SWIPE_PX = 40; // a finger moving further than this sideways changes the photo
 const TAP_PX = 10; // ...and less than this counts as a tap
@@ -21,16 +23,33 @@ const TAP_ZOOM = 2.5;
  * Product photos. Swipe (phones) or thumbnails change the photo. The photo zooms in under the cursor
  * (desktop) or under a finger held on it (phones); a tap or click opens it full screen, where it can be pinched, double-tapped
  * (or clicked) to zoom, dragged when zoomed, and swiped to the next photo. URLs are built on the server.
+ *
+ * The product's video (staff add it in the ERP) is the second slide, right after the main photo
+ * (reels, 8 Dec 2026: a real try-on video near the top): it plays muted on a loop while shown, and a
+ * tap turns the sound on or off. Zoom and the full-screen viewer are for photos only.
  */
-export function ProductGallery({ images, title, overlay }: { images: Img[]; title: string; overlay?: React.ReactNode }) {
+export function ProductGallery({
+  images,
+  title,
+  overlay,
+  video = null,
+}: {
+  images: Img[];
+  title: string;
+  overlay?: React.ReactNode;
+  video?: string | null;
+}) {
   const [index, setIndex] = useState(0);
+  const [muted, setMuted] = useState(true);
   const [zoom, setZoom] = useState(false); // desktop hover zoom
   const [viewer, setViewer] = useState(false);
   const main = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const holdTimer = useRef<number | undefined>(undefined);
   const holding = useRef(false); // a finger is holding the photo: zoomed in under it
-  const count = images.length;
+  const slides: Slide[] = images.map((img, n) => ({ kind: "img", img, n }));
+  if (video) slides.splice(Math.min(1, slides.length), 0, { kind: "video", src: video });
+  const count = slides.length;
 
   // While a finger holds the photo, its movement looks around the zoomed photo instead of scrolling.
   useEffect(() => {
@@ -57,16 +76,18 @@ export function ProductGallery({ images, title, overlay }: { images: Img[]; titl
 
   if (!count) return <div className="sf-gallery-main sf-gallery-empty" aria-hidden="true" />;
   const at = Math.min(index, count - 1);
-  const current = images[at];
+  const current = slides[at];
+  const isVideo = current.kind === "video";
 
   return (
     <div className="sf-gallery">
       <div
         ref={main}
-        className={`sf-gallery-main${zoom ? " is-zoom" : ""}`}
+        className={`sf-gallery-main${zoom ? " is-zoom" : ""}${isVideo ? " is-video" : ""}`}
         onPointerDown={(e) => {
           if (e.pointerType === "mouse") return;
           touch.current = { x: e.clientX, y: e.clientY };
+          if (isVideo) return; // no hold-to-zoom on the video
           const el = e.currentTarget;
           const { clientX, clientY } = e;
           window.clearTimeout(holdTimer.current);
@@ -86,7 +107,7 @@ export function ProductGallery({ images, title, overlay }: { images: Img[]; titl
           const t = touch.current;
           touch.current = null;
           window.clearTimeout(holdTimer.current);
-          if (e.pointerType === "mouse") return setViewer(true);
+          if (e.pointerType === "mouse") return isVideo ? setMuted((m) => !m) : setViewer(true);
           if (holding.current) {
             holding.current = false;
             return setZoom(false);
@@ -95,7 +116,10 @@ export function ProductGallery({ images, title, overlay }: { images: Img[]; titl
           const dx = e.clientX - t.x;
           const dy = e.clientY - t.y;
           if (count > 1 && Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
-          else if (Math.hypot(dx, dy) < TAP_PX) setViewer(true);
+          else if (Math.hypot(dx, dy) < TAP_PX) {
+            if (isVideo) setMuted((m) => !m);
+            else setViewer(true);
+          }
         }}
         onPointerCancel={() => {
           touch.current = null;
@@ -104,27 +128,47 @@ export function ProductGallery({ images, title, overlay }: { images: Img[]; titl
           setZoom(false);
         }}
         onContextMenu={(e) => e.preventDefault()}
-        onMouseEnter={() => window.matchMedia("(hover: hover)").matches && setZoom(true)}
+        onMouseEnter={() => !isVideo && window.matchMedia("(hover: hover)").matches && setZoom(true)}
         onMouseLeave={() => setZoom(false)}
         onMouseMove={(e) => aimZoom(e.currentTarget, e.clientX, e.clientY)}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={current.large}
-          alt={`${title} — photo ${at + 1} of ${count}`}
-          width={1600}
-          height={2000}
-          fetchPriority="high"
-          draggable={false}
-          onLoad={warmOthers}
-        />
+        {current.kind === "video" ? (
+          <>
+            <video
+              key={current.src}
+              className="sf-gallery-video"
+              src={current.src}
+              poster={images[0]?.large}
+              muted={muted}
+              autoPlay
+              loop
+              playsInline
+              preload="metadata"
+              aria-label={`${title}: video`}
+            />
+            <span className="sf-gallery-sound" aria-hidden="true">
+              {muted ? "Tap for sound" : "Sound on"}
+            </span>
+          </>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={current.img.large}
+            alt={`${title} — photo ${current.n + 1} of ${images.length}`}
+            width={1600}
+            height={2000}
+            fetchPriority="high"
+            draggable={false}
+            onLoad={warmOthers}
+          />
+        )}
         {count > 1 ? (
           <>
             <span className="sf-gallery-count" aria-hidden="true">
               {at + 1} / {count}
             </span>
             <span className="sf-gallery-dots" aria-hidden="true">
-              {images.map((_, i) => (
+              {slides.map((_, i) => (
                 <span key={i} className={i === at ? "on" : undefined} />
               ))}
             </span>
@@ -139,23 +183,37 @@ export function ProductGallery({ images, title, overlay }: { images: Img[]; titl
       </div>
       {count > 1 ? (
         <div className="sf-gallery-thumbs" role="tablist" aria-label="Product photos">
-          {images.map((img, i) => (
+          {slides.map((sl, i) => (
             <button
-              key={img.large}
+              key={sl.kind === "img" ? sl.img.large : sl.src}
               type="button"
               role="tab"
               aria-selected={i === at}
-              aria-label={`Photo ${i + 1}`}
-              className={`sf-thumb${i === at ? " active" : ""}`}
+              aria-label={sl.kind === "img" ? `Photo ${sl.n + 1}` : "Video"}
+              className={`sf-thumb${i === at ? " active" : ""}${sl.kind === "video" ? " is-video" : ""}`}
               onClick={() => setIndex(i)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img.card} alt="" width={120} height={150} loading="lazy" />
+              {sl.kind === "img" ? <img src={sl.img.card} alt="" width={120} height={150} loading="lazy" /> : images[0] ? <img src={images[0].card} alt="" width={120} height={150} loading="lazy" /> : null}
+              {sl.kind === "video" ? (
+                <svg className="sf-thumb-play" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="11" />
+                  <path d="M10 8.2v7.6l6-3.8z" />
+                </svg>
+              ) : null}
             </button>
           ))}
         </div>
       ) : null}
-      {viewer ? <Viewer images={images} title={title} index={at} onIndex={setIndex} onClose={() => setViewer(false)} /> : null}
+      {viewer && current.kind === "img" ? (
+        <Viewer
+          images={images}
+          title={title}
+          index={current.n}
+          onIndex={(n) => setIndex(Math.max(0, slides.findIndex((sl) => sl.kind === "img" && sl.n === n)))}
+          onClose={() => setViewer(false)}
+        />
+      ) : null}
     </div>
   );
 }

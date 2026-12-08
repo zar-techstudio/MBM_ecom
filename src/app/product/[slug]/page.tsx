@@ -82,6 +82,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <ProductGallery
             images={images}
             title={product.title}
+            video={imageUrl(product.video)}
             overlay={<PhotoActions product={{ ...product, rating: reviews.rating ?? product.rating }} url={url} />}
           />
           <div className="sf-product-info">
