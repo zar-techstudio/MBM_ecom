@@ -312,7 +312,14 @@ export function SignIn({
           </label>
           {withPassword ? (
             <>
-              <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="current-password" autoFocus />
+              <PasswordField
+                label="Password"
+                value={password}
+                onChange={setPassword}
+                autoComplete="current-password"
+                autoFocus
+                hint="Signed up with a code or Google? You don’t have a password yet: sign in that way, then set one in My profile."
+              />
               <button className="co-btn signin-send" disabled={busy || !valid || !password}>
                 {busy ? "Signing in…" : "Sign in"}
               </button>
