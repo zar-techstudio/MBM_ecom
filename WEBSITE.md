@@ -36,6 +36,10 @@ Contents: 1. Where things stand · 2. Before launch · 3. Owner decisions · 4. 
   one floating filter button with a filter panel on phones; the short address form (PIN code fills
   city and state). Details in section 4.
 - **What is left to deliver:** the list "What's left to deliver (8 Dec 2026)" in section 2.
+- **Order tracking on WhatsApp:** "Order dispatched" (courier and tracking number) and "Order
+  delivered" (with the review link) are approved and live in the ERP, now with header pictures; they go
+  when staff book the courier and when it is delivered. "Out for delivery" was submitted to Meta on
+  8 Dec (waiting) and also needs Shiprocket's tracking reports, so it starts once Shiprocket is set up.
 - **Catalogue today:** 32 products, all MAHIB; the main shop (Maqdoom's) has none. 5 pieces are
   picked for the home page.
 - **Security: done (18 Nov 2026).** All six security headers are live and match the ERP; every
@@ -268,14 +272,29 @@ the owner asks.
    visitors from abroad (country from Cloudflare, a rate refreshed daily), "Charged in ₹"; payment
    stays in rupees.
 6. **Trust line:** "Handcrafted" on MAHIB pieces; "Ships in 48 hours" only if the shop can keep it.
-7. **Once the ERP sends the data:** colour swatches (items 2, 30), size and colour filters shown only
-   when there is more than one choice (item 31), "Model is 180 cm, wears M" (item 4), the offer
-   price with "You save" (item 29), delivery abroad (country in the address, item 17).
-8. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
+7. **The ERP sends these since 8 Dec 2026 (live, ERP Worker `ea9d0f70`); the website has still to
+   show them** (`STOREFRONT_API.md`, "Website requests of 8 Dec 2026"):
+   - **Colours** (item 30): colour swatches on the product page (`variants`), the colour kept with the
+     bag line, the quote and the order (the same size in two colours is two lines).
+   - **Size and colour filters** (item 31): cards now carry `sizes` and `colours`; add them to the
+     filter panel, each shown only when there is more than one choice.
+   - **"Model is 180 cm and wears M"** and the fit, fabric and care lines (item 4, `fit`).
+   - **Offer price** (item 29): the ERP now charges the offer price online and sends the SP as
+     `mrp_paise`; the website already shows it crossed out with "You save"; check the product page per
+     size (`sizes[].mrp_paise`) and the bag, checkout and order lines (`mrp_paise`).
+   - **Measurements on the order** (item 32): send the size window's answers (or a tape measurement)
+     with each quote line (`measurements`, `size_chosen_by`) on every quote call.
+   - Still waiting on the ERP: delivery abroad (country in the address, item 17).
+8. **Delete my account by the shopper** (owner, 8 Dec 2026; ERP item 34): today "Delete my account"
+   on My profile opens WhatsApp to ask the shop; the owner deletes in the ERP (Customer care). To do:
+   the shopper deletes it there with a code on WhatsApp (see item 34).
+9. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
 
-**ERP session** (section 6): items 29 to 33 below (offer price, variants by scanning, sizes and
-colours on cards, measurements on orders, GSTR-1 export), plus item 4 (model height and size) and
-item 17 (addresses abroad). Older "later" items: 6 (review stars and tags), 7 (questions and
+**ERP session** (section 6): items 4 and 29 to 33 are **built and live (8 Dec 2026)**. Left: item 34
+(delete my account by the shopper, with a code), item 17 (addresses abroad); WhatsApp templates
+waiting for Meta: `cod_confirm`, `order_out_for_delivery`, `points_earned_img`,
+`order_out_for_delivery_img`; `measurements_confirm` not yet submitted (ERP
+`docs/WHATSAPP_TEMPLATES_NEW.md`). Older "later" items: 6 (review stars and tags), 7 (questions and
 answers), 8 (stock signal on cards), 9 (unboxing-video claims), 10 (occasion on looks).
 
 **Owner and developer (outside the code)**
@@ -1058,28 +1077,43 @@ the existing storefront functions (same names and arguments).
    and add the new names to `docs/WHATSAPP_TEMPLATES.md`. **Owner:** create the templates in
    WhatsApp Manager (or let the ERP session submit them through the API, as it did for
    `cod_confirm`).
-29. **Offer price below the selling price (owner, 8 Dec 2026).** The ERP never sends item 1's
+29. **Offer price below the selling price (owner, 8 Dec 2026). Built and live in the ERP 8 Dec 2026,
+   website only (the Counter keeps the SP); see `STOREFRONT_API.md`.** The ERP never sends item 1's
    `mrp_paise`; the owner's way: in the product editor of a published product, an optional **offer
    price** lower than the SP. Online (and at the Counter too, if the owner says so) the offer price is
    charged; `storefront_products` and `storefront_product` send `mrp_paise` = the SP (the real tag
    price) and the prices = the offer price. The website already shows the SP crossed out, "x% off"
    and "You save ₹X" from `mrp_paise`.
-30. **Variants by scanning more barcodes (owner, 8 Dec 2026).** On a published product, "Add pieces"
+30. **Variants by scanning more barcodes (owner, 8 Dec 2026). Built and live in the ERP 8 Dec 2026
+   (`variants`; colour on bag, quote and order lines); the website has still to show them.** On a published product, "Add pieces"
    by scanning more labels; each added piece gets a colour (picked, or suggested by AI from its photo
    and confirmed) and its own size; the SP comes from the piece, with an optional offer price (item
    29). `storefront_product` sends the sizes per colour and `variants: [{ colour, swatch_image,
    sizes, sold_out }]`.
-31. **Sizes and colours on product cards (owner, 8 Dec 2026):** `storefront_products` adds `sizes`
+31. **Sizes and colours on product cards (owner, 8 Dec 2026; built and live in the ERP 8 Dec 2026):** `storefront_products` adds `sizes`
    (in stock) and `colours`, for size and colour filters that show only when there is more than one
    choice.
-32. **Measurements on orders (8 Dec 2026):** an order line may carry `{ chest, waist, length, shoulder,
+32. **Measurements on orders (8 Dec 2026; built and live in the ERP 8 Dec 2026 as `measurements: {
+   chest, waist, length, shoulder, height_cm, note, unit }` and `size_chosen_by` on quote lines; the
+   WhatsApp template `measurements_confirm` is not yet submitted to Meta):** an order line may carry `{ chest, waist, length, shoulder,
    height_cm, weight_kg, build, fit, note }` and how the size was chosen (the size window, section 2);
    keep them on the line, show them to staff, and a WhatsApp "Please confirm your measurements"
    before stitching made-to-measure pieces.
-33. **GSTR-1 export (8 Dec 2026; also useful for other clients):** a monthly GSTR-1 JSON or Excel in
+33. **GSTR-1 export (8 Dec 2026; built in the ERP 8 Dec 2026, Reports → GST; nothing on the website):** a monthly GSTR-1 JSON or Excel in
    the GST portal's format (B2C large and small, HSN summary, credit notes) for Counter and website
    bills. (From the reel about e-commerce GST files; marketplace report import only if the shop
    sells on Amazon, Flipkart or Meesho.)
+34. **Delete my account by the shopper, with a code (owner, 8 Dec 2026; DPDP Act).** Today only the
+   Owner can delete (`owner_delete_customer`, Customer care). Wanted: the shopper deletes their own
+   account on the website. `POST /api/shop/otp` gets a purpose "delete" (the code goes by WhatsApp to the
+   account's mobile, or by email when there is no mobile); `storefront_delete_account(p_session, p_code)`
+   checks that code (5 minutes, the usual limits) and runs the same steps as `owner_delete_customer`:
+   refused while a website order is still going on; points removed; sign-ins, passwords, bag,
+   wishlist, alerts, queued messages removed; addresses and the customer's details blanked; bills and
+   website orders kept for GST; recorded in customer care as "Deleted by the customer on the website".
+   Also `storefront_delete_preview(p_session)` → `{ points, pending, open_orders, bills }` so the website
+   can say what goes and what stays before the code is sent. Website: a "Delete my account" screen on My
+   profile (what is lost, what the law keeps, the code, a final confirm), then signed out.
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---
