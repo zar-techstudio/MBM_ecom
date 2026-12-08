@@ -14,6 +14,17 @@ Contents: 1. Where things stand · 2. Before launch · 3. Owner decisions · 4. 
 
 ## 1. Where things stand
 
+> **Handoff (8 Dec 2026, late):** live website version `4214be47` = commit `1226d80` (all pushed).
+> Nothing is half-done on the website. Next, only when the owner asks: the list "What's left to
+> deliver" in section 2. Open with the owner: the handover of the ERP, WhatsApp and loyalty is on
+> hold until (1) the ERP session finishes its in-progress change (W-number lookup at the Counter,
+> ERP item 35) and deploys, (2) the loyalty values are settled (signed scope says 1 point = ₹1 and
+> welcome points on the first paid bill; the live ERP has ₹2 and welcome at sign-up), (3) the
+> owner decides the WhatsApp price (₹15,000) and its monthly part; then update the letterhead set in
+> `E:\Projects\LEADS\ZAR_new\documents\clients\maqdooms\` (dated 3 Dec; WhatsApp still listed as
+> optional, go-live 18 Nov). Deploy: section 5.3, from a clean worktree of the commit, owner's OK
+> first. Tests: headless Chrome via playwright-core in `E:\pwtmp` (scripts there), 390 / 340 px.
+
 - **The website is live.** Every shopping screen is built: browsing, MAHIB runway, search
   (with photo search), bag, checkout, orders, invoices, account, loyalty points, reviews, WhatsApp
   choices. Website work still waiting is the "W" list in the launch plan (section 2).
