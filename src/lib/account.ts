@@ -29,6 +29,8 @@ export type Me = {
   phone_verified?: boolean;
   /** The email the shopper signed in with (it cannot be changed in the profile). */
   email_verified?: boolean;
+  /** Whether the shopper has set a password (ERP, once passwords are on). */
+  has_password?: boolean;
   addresses: Address[];
   bag: { size: string | null; qty: number; product: ProductCard }[];
   wishlist: ProductCard[];

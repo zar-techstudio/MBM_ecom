@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, mergeAfterSignIn, refreshMe, setMe, type Me } from "@/lib/account";
 import { useTurnstile } from "@/lib/turnstile";
+import { PasswordField } from "./PasswordField";
 
 // No SMS for now (owner): a mobile gets its code by WhatsApp, an email by email.
 type Channel = "whatsapp" | "email";
@@ -12,18 +14,33 @@ type Country = { code: string; dial: string; name: string };
 const INDIA: Country = { code: "IN", dial: "+91", name: "India" };
 
 // The ways and countries the ERP offers (asked once per visit).
-type Options = { channels: Channel[]; countries: Country[]; google: boolean };
+type Options = { channels: Channel[]; countries: Country[]; google: boolean; password: boolean };
 let optionsCache: Promise<Options> | null = null;
-function signInOptions() {
-  optionsCache ??= api<{ channels?: string[]; countries?: Country[] }>("signin-options")
+export function signInOptions() {
+  optionsCache ??= api<{ channels?: string[]; countries?: Country[]; password?: boolean }>("signin-options")
     .then((o) => ({
       channels: (o.channels ?? []).filter((c): c is Channel => c === "whatsapp" || c === "email"),
       countries: o.countries?.length ? o.countries : [INDIA],
       // "Continue with Google" only once the ERP offers it (it gives the session).
       google: (o.channels ?? []).includes("google"),
+      // passwords are optional; offered only once the ERP turns them on
+      password: o.password === true,
     }))
-    .catch(() => ({ channels: ["whatsapp"] as Channel[], countries: [INDIA], google: false }));
+    .catch(() => ({ channels: ["whatsapp"] as Channel[], countries: [INDIA], google: false, password: false }));
   return optionsCache;
+}
+
+/** After "Forgot password?" and a code: My profile opens its new-password form (no current
+ * password needed for 15 minutes). From the account pages it goes there now; from checkout it
+ * waits for the next visit, so paying isn't interrupted. */
+export const NEW_PASSWORD_KEY = "mbm-new-password";
+function askForNewPassword(go: (path: string) => void) {
+  try {
+    sessionStorage.setItem(NEW_PASSWORD_KEY, String(Date.now()));
+  } catch {
+    // storage refused: the shopper can still set one from My profile
+  }
+  if (window.location.pathname.startsWith("/account")) go("/account/profile");
 }
 
 /** A country's flag from its two letters (shown as letters where flags are not drawn). */
@@ -62,7 +79,9 @@ const WA = (
 
 /**
  * Sign in with a mobile number (India or a country the ERP lists) or an email: the code comes by
- * WhatsApp (mobile) or by email, as the ERP offers. Then (first time only) the shopper's name.
+ * WhatsApp (mobile) or by email, as the ERP offers. Or, once the ERP offers passwords, with the
+ * same number or email and a password; "Forgot password?" signs in with a code and then asks for
+ * a new one. Then (first time only) the shopper's name.
  * With mode "phone": add and confirm a mobile number on the signed-in account (needed before
  * checkout); if that number already has showroom bills, the account joins that customer.
  */
@@ -76,12 +95,17 @@ export function SignIn({
   mode?: "signin" | "phone";
 }) {
   const phoneOnly = mode === "phone";
+  const router = useRouter();
   const [step, setStep] = useState<"target" | "code" | "name">("target");
   const [target, setTarget] = useState("");
   const [channels, setChannels] = useState<Channel[]>(["whatsapp"]);
   const [countries, setCountries] = useState<Country[]>([INDIA]);
   const [country, setCountry] = useState<Country>(INDIA);
   const [google, setGoogle] = useState(false);
+  const [passwords, setPasswords] = useState(false); // the ERP offers passwords
+  const [withPassword, setWithPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [reset, setReset] = useState(false); // "Forgot password?": a new one after the code
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -98,6 +122,7 @@ export function SignIn({
       setChannels(o.channels);
       setCountries(o.countries);
       setGoogle(o.google);
+      setPasswords(o.password);
     });
     // Back from Google without a session: say so once.
     const url = new URL(window.location.href);
@@ -186,6 +211,7 @@ export function SignIn({
         return;
       }
       await mergeAfterSignIn();
+      if (reset) askForNewPassword(router.push);
       if (r.needs_name) setStep("name");
       else onDone?.();
     } catch (e) {
@@ -208,14 +234,46 @@ export function SignIn({
     }
   };
 
+  const signInWithPassword = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const turnstile = await humanPass();
+      const r = await api<{ ok: boolean; needs_name?: boolean; error?: string }>("password-signin", { target: sendTo, password, turnstile });
+      if (!r.ok) {
+        setError(r.error ?? "Wrong mobile number, email or password");
+        return;
+      }
+      setPassword("");
+      await mergeAfterSignIn();
+      if (r.needs_name) setStep("name");
+      else onDone?.();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** "Forgot password?": a code to the same number or email, then a new password. */
+  const forgot = () => {
+    setReset(true);
+    setWithPassword(false);
+    setPassword("");
+    if (valid) void send();
+  };
+
+  const heading =
+    step === "name" ? "Welcome! What should we call you?" : withPassword ? "Sign in with your password" : title;
+
   return (
     <div className="signin">
-      {step === "name" || title ? <h2 className="co-h">{step === "name" ? "Welcome! What should we call you?" : title}</h2> : null}
+      {step === "name" || title ? <h2 className="co-h">{heading}</h2> : null}
       {step === "target" ? (
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void send();
+            void (withPassword ? signInWithPassword() : send());
           }}
         >
           <label className="field">
@@ -242,7 +300,7 @@ export function SignIn({
               <input
                 type={emailOffered ? "text" : "tel"}
                 inputMode={emailOffered ? "email" : "numeric"}
-                autoComplete={emailOffered ? "username" : "tel-national"}
+                autoComplete={emailOffered || withPassword ? "username" : "tel-national"}
                 autoCapitalize="none"
                 spellCheck={false}
                 value={target}
@@ -252,13 +310,48 @@ export function SignIn({
               />
             </div>
           </label>
-          <p className="co-small signin-note">
-            We&rsquo;ll send a one-time code by {CHANNEL_TEXT[way]}. No password needed.
-          </p>
-          <button className="co-btn signin-send" disabled={busy || !valid}>
-            {way === "whatsapp" ? WA : null}
-            {busy ? "Sending…" : "Send Verification Code"}
-          </button>
+          {withPassword ? (
+            <>
+              <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="current-password" autoFocus />
+              <button className="co-btn signin-send" disabled={busy || !valid || !password}>
+                {busy ? "Signing in…" : "Sign in"}
+              </button>
+              <p className="co-small signin-alt">
+                <button type="button" className="co-link" onClick={forgot} disabled={busy || !valid}>
+                  Forgot password?
+                </button>
+                {" · "}
+                <button type="button" className="co-link" onClick={() => setWithPassword(false)}>
+                  Use a code instead
+                </button>
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="co-small signin-note">
+                We&rsquo;ll send a one-time code by {CHANNEL_TEXT[way]}.{passwords ? null : " No password needed."}
+              </p>
+              <button className="co-btn signin-send" disabled={busy || !valid}>
+                {way === "whatsapp" ? WA : null}
+                {busy ? "Sending…" : "Send Verification Code"}
+              </button>
+              {passwords && !phoneOnly ? (
+                <p className="co-small signin-alt">
+                  <button
+                    type="button"
+                    className="co-link"
+                    onClick={() => {
+                      setReset(false);
+                      setError(null);
+                      setWithPassword(true);
+                    }}
+                  >
+                    Use a password instead
+                  </button>
+                </p>
+              ) : null}
+            </>
+          )}
           {google && !phoneOnly ? (
             <>
               <p className="signin-or">

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { api, setMe, type Me } from "@/lib/account";
+import { useEffect, useState } from "react";
+import { api, refreshMe, setMe, type Me } from "@/lib/account";
 import { usePoints } from "@/lib/account-data";
 import { formatINR, formatMobile } from "@/lib/site";
+import { PASSWORD_RULE, PasswordField, passwordProblem } from "../PasswordField";
+import { NEW_PASSWORD_KEY, signInOptions } from "../SignIn";
 import { AccountShell, Chevron, SignOutButton, shopWhatsApp } from "./AccountShell";
 
 /** My profile: details shown plainly with an Edit button, points at a glance, and the data controls. */
@@ -103,6 +105,8 @@ function Profile({ me }: { me: Me }) {
         <p className="ac-muted">Your mobile number links your online orders and showroom bills, and your points.</p>
       </section>
 
+      <PasswordSection hasPassword={me.has_password === true} />
+
       {points ? (
         <Link href="/account/rewards" className="ac-strip is-green">
           <span>
@@ -146,5 +150,132 @@ function Profile({ me }: { me: Me }) {
         <SignOutButton />
       </div>
     </>
+  );
+}
+
+/**
+ * An optional password, on top of codes (launch plan E4). Shown only once the ERP offers passwords.
+ * The current password isn't needed for the first one, or within 15 minutes of signing in with a code.
+ */
+function PasswordSection({ hasPassword }: { hasPassword: boolean }) {
+  const [offered, setOffered] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [fresh, setFresh] = useState(false); // just signed in with a code after "Forgot password?"
+
+  useEffect(() => {
+    let live = true;
+    void signInOptions().then((o) => {
+      if (!live) return;
+      setOffered(o.password);
+      // the ERP lets a new password go without the current one for 15 minutes after a code
+      try {
+        const at = Number(sessionStorage.getItem(NEW_PASSWORD_KEY));
+        sessionStorage.removeItem(NEW_PASSWORD_KEY);
+        if (o.password && at && Date.now() - at < 14 * 60_000) {
+          setFresh(true);
+          setOpen(true);
+        }
+      } catch {
+        // no storage: nothing to open
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (!offered) return null;
+
+  const close = () => {
+    setOpen(false);
+    setFresh(false);
+    setCurrent("");
+    setNext("");
+    setError(null);
+  };
+
+  const save = async () => {
+    const problem = passwordProblem(next);
+    if (problem) return setError(problem);
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await api<{ ok: boolean; error?: string }>("password-set", { password: next, current: current || null });
+      if (!r.ok) {
+        setError(r.error ?? "That password could not be saved. Please try again.");
+        return;
+      }
+      close();
+      setSaved(true);
+      await refreshMe();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="ac-section" aria-label="Password">
+      <div className="ac-section-head">
+        <h2>Password</h2>
+        {open ? null : (
+          <button
+            type="button"
+            className="ac-link"
+            onClick={() => {
+              setSaved(false);
+              setOpen(true);
+            }}
+          >
+            {hasPassword ? "Change" : "Set a password"}
+          </button>
+        )}
+      </div>
+      {open ? (
+        <form
+          className="ac-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save();
+          }}
+        >
+          {fresh ? <p className="ac-muted">You&rsquo;re signed in with a code. Choose a new password; the old one isn&rsquo;t needed.</p> : null}
+          {hasPassword && !fresh ? (
+            <PasswordField
+              label="Current password"
+              value={current}
+              onChange={setCurrent}
+              autoComplete="current-password"
+              hint="Forgot it? Sign out, sign in with a code, and set a new one."
+              autoFocus
+            />
+          ) : null}
+          <PasswordField label="New password" value={next} onChange={setNext} autoComplete="new-password" hint={PASSWORD_RULE} autoFocus={!hasPassword || fresh} />
+          <div className="ac-form-actions">
+            <button className="ac-btn" disabled={busy || !next}>
+              {busy ? "Saving…" : "Save password"}
+            </button>
+            <button type="button" className="ac-link is-quiet" onClick={close}>
+              Cancel
+            </button>
+          </div>
+          {error ? <p className="ac-error">{error}</p> : null}
+        </form>
+      ) : (
+        <p className="ac-muted">
+          {saved
+            ? "Password saved. Sign in with your mobile number or email and this password, or with a code as before."
+            : hasPassword
+              ? "You can sign in with your password or with a code."
+              : "Optional. You can always sign in with a code instead."}
+        </p>
+      )}
+    </section>
   );
 }

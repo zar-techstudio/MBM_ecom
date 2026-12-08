@@ -182,8 +182,15 @@ come first; after them the rest is work for the website session (W) and the ERP 
    screen (the title now takes two lines there) and the footer hours. Left as designed: at 130%
    text the footer's one-line links ("Maqdoom's", "Contact") touch.
 2. Sign-in: ~~country picker for the mobile; hide SMS~~ (**done 7 Dec**); ~~Turnstile on "Send code"~~ (**done and live 7 Dec**);
-   "Continue with Google" (**website side built 7 Dec**, hidden until the ERP offers it: section 6,
-   item 26, plus the two Google secrets on the Worker); password sign-in, set and forgot password.
+   "Continue with Google" (**website side built 7 Dec**; the ERP turned it on by 8 Dec, so the
+   button showed on the live site and failed: since 8 Dec the website also hides it until its own
+   Google keys are on the Worker, section 6 item 26); ~~password sign-in, set and forgot password~~
+   (**built 8 Dec**; the ERP already offers passwords, so it shows once deployed). Sign-in box: "Use a
+   password instead" (mobile or email + password, Show/Hide, Turnstile check, "Forgot password?",
+   "Use a code instead"); "Forgot password?" sends a code, then My profile opens its new-password
+   form (no current password needed for 15 minutes; from checkout it waits for the next visit).
+   My profile: a Password section ("Set a password" / "Change"). Code: `PasswordField`,
+   `SignIn`, `ProfileView`, actions `password-signin` and `password-set`.
 3. Email designs (HTML, the shop's look) for every email in E2, handed to the ERP. **All ten
    done 8 Dec** (`emails/`, made by `emails/build.mjs` in the look of the owner's reference;
    section 6, item 27). Left: the ERP uses them, then a test send to Gmail and Outlook.
@@ -886,7 +893,8 @@ the existing storefront functions (same names and arguments).
 25. **Pay-online bonus (7 Dec 2026; amount is the owner's choice):** `storefront_settings.points`
    adds `pay_online_points` (e.g. 50); the quote and order add `{ kind: "pay_online", points,
    label: "Paying online" }` to `bonus_points` when the method is online. Website built.
-26. **Google sign-in (owner, 7 Dec 2026; launch plan E3).** The website side is built and hidden.
+26. **Google sign-in (owner, 7 Dec 2026; launch plan E3).** The website side is built. The ERP offers
+   it (8 Dec), so it only waits for the two keys below; until then the website hides the button.
    - **ERP:** `POST /api/shop/google` with the shop key (`x-shop-key`, as `/api/shop/otp`), body
      `{ email, google_id, name }` (the email already checked as verified by Google on the website's
      server), answering `{ session, expires_in_days, needs_name, needs_phone }` like

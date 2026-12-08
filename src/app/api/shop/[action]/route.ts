@@ -1,4 +1,5 @@
 import { getSettings } from "@/lib/catalogue";
+import { googleKeys } from "@/lib/google-auth";
 import {
   ShopError,
   checkHuman,
@@ -17,14 +18,23 @@ import {
  */
 type Body = Record<string, unknown>;
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+/** A password as typed (spaces count); the ERP checks the length rules. */
+const secret = (v: unknown) => (typeof v === "string" ? v.slice(0, 200) : "");
+const clientIp = (req: Request) =>
+  req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+
+type SignedIn = { ok: boolean; session?: string; expires_in_days?: number; needs_name?: boolean; needs_phone?: boolean; error?: string };
 
 const actions: Record<string, (b: Body, req: Request) => Promise<unknown>> = {
   // ---- sign-in (a mobile number or an email; the code comes by WhatsApp or email, no SMS for now) ----
   async "signin-options"() {
-    return rpc<{ channels: string[]; test_mode: boolean; countries?: unknown[] }>("storefront_sign_in_options", {});
+    const o = await rpc<{ channels: string[]; test_mode: boolean; countries?: unknown[]; password?: boolean }>("storefront_sign_in_options", {});
+    // "Continue with Google" needs this site's Google keys as well as the ERP's yes; without them the
+    // button would only fail, so it stays hidden until the keys are on the Worker (WEBSITE.md 6, item 26).
+    return { ...o, channels: (o.channels ?? []).filter((c) => c !== "google" || googleKeys() !== null) };
   },
   async otp(b, req) {
-    const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+    const ip = clientIp(req);
     const channel = str(b.channel) === "email" ? "email" : "whatsapp";
     await checkHuman(str(b.turnstile, 4096), ip);
     // "phone" asks for a code to add a mobile number to the signed-in account (before checkout).
@@ -32,17 +42,28 @@ const actions: Record<string, (b: Body, req: Request) => Promise<unknown>> = {
     return erpPost("/api/shop/otp", { target: str(b.target, 120), channel, ...(session ? { session } : {}) }, ip);
   },
   async verify(b) {
-    const r = await rpc<{
-      ok: boolean;
-      session?: string;
-      expires_in_days?: number;
-      needs_name?: boolean;
-      needs_phone?: boolean;
-      error?: string;
-    }>("storefront_verify_code", { p_target: str(b.target, 120), p_code: str(b.code, 10) });
+    const r = await rpc<SignedIn>("storefront_verify_code", { p_target: str(b.target, 120), p_code: str(b.code, 10) });
     if (!r.ok || !r.session) return { ok: false, error: r.error ?? "That code didn't work. Please try again." };
     await setSession(r.session, r.expires_in_days ?? 60);
     return { ok: true, needs_name: Boolean(r.needs_name), needs_phone: Boolean(r.needs_phone) };
+  },
+  /** A mobile number or email and a password (optional, once the ERP offers passwords). The robot
+   * check slows down guessing; the ERP locks an account for 15 minutes after 5 wrong passwords. */
+  async "password-signin"(b, req) {
+    await checkHuman(str(b.turnstile, 4096), clientIp(req));
+    const r = await rpc<SignedIn>("storefront_password_sign_in", { p_target: str(b.target, 120), p_password: secret(b.password) });
+    if (!r.ok || !r.session) return { ok: false, error: r.error ?? "Wrong mobile number, email or password" };
+    await setSession(r.session, r.expires_in_days ?? 60);
+    return { ok: true, needs_name: Boolean(r.needs_name), needs_phone: Boolean(r.needs_phone) };
+  },
+  /** Set or change the password. The current one is not needed for the first password, or within
+   * 15 minutes of signing in with a code ("forgot password"). */
+  async "password-set"(b) {
+    return rpc("storefront_set_password", {
+      p_session: await requireSession(),
+      p_password: secret(b.password),
+      p_current: secret(b.current) || null,
+    });
   },
   async "verify-phone"(b) {
     return rpc("storefront_verify_phone", {
