@@ -11,6 +11,7 @@ import { shop, toSaved } from "@/lib/shop-store";
 import { formatINR, imageUrl } from "@/lib/site";
 import { pointsFor } from "./EarnPoints";
 import { SignIn } from "./SignIn";
+import { Receipt } from "./Receipt";
 import { ThankYou } from "./ThankYou";
 
 const STEPS = ["Confirmed", "Packed", "Shipped", "Delivered"];
@@ -133,7 +134,10 @@ export function OrderView({ code, points = null }: { code: string; points?: Poin
                 {order.status === "awaiting_payment" && checking ? "Confirming your payment…" : STATUS_TEXT[order.status]}
               </h1>
               {fresh && (order.status === "paid" || order.status === "placed") ? (
-                <ThankYou order={order} name={order.address?.name || me?.name || null} />
+                <>
+                  <ThankYou order={order} name={order.address?.name || me?.name || null} />
+                  <Receipt order={order} points={earned} />
+                </>
               ) : null}
               {order.status === "awaiting_payment" && !checking ? (
                 <p className="co-small">
