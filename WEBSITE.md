@@ -1,7 +1,7 @@
 # MAQDOOM'S Big Mall: the e-commerce website
 
 The one document for the website (`MBM_03`): where it stands, what is left, what is built, how it
-is built, and what it needs from the ERP. Updated 7 Dec 2026.
+is built, and what it needs from the ERP. Updated 8 Dec 2026.
 
 - Live: https://maqdoomsbigmall.com (Cloudflare Worker `mbm-website`).
 - The ERP (`E:\Projects\LEADS\Maqdooms\mbm_inv_v2`, erp.maqdoomsbigmall.com) owns the database,
@@ -19,14 +19,24 @@ Contents: 1. Where things stand · 2. Before launch · 3. Owner decisions · 4. 
   choices. Website work still waiting is the "W" list in the launch plan (section 2).
 - **It cannot take orders yet**, only because of keys and settings on the ERP side (section 2):
   Razorpay and Shiprocket keys are not in. WhatsApp is live (all templates approved, sign-in codes
-  by WhatsApp live since 6 Dec 2026); SMS and email codes stay off until their keys.
+  by WhatsApp live since 6 Dec 2026).
+- **Sign-in (live, 8 Dec 2026):** a code by WhatsApp (any listed country) or by email (the ERP
+  offers email since 8 Dec; one test sign-in by email still to do), an optional password, and
+  "Continue with Google" (Google's screen shows "MAQDOOM'S Big Mall"; a full sign-in with a real
+  Google account still to be tried by the owner). No SMS. Turnstile guards code and password.
+- **Done on 8 Dec 2026:** account and order pages laid out for desktop; the member card floats,
+  tilts and turns over; category page titles in shoppers' search words; all ten customer emails
+  designed (`emails/`, waiting for the ERP to send them, section 6 item 27); twelve WhatsApp header
+  pictures live (`public/whatsapp/`, waiting for new templates, section 6 item 28); PostHog with a
+  cookie banner built and switched off until launch day; password sign-in; Google sign-in.
 - **Catalogue today:** 32 products, all MAHIB; the main shop (Maqdoom's) has none. 5 pieces are
   picked for the home page.
 - **Security: done (18 Nov 2026).** All six security headers are live and match the ERP; every
   plain-http request goes to https (Cloudflare "Always Use HTTPS", with `worker.ts` as the
   fallback); Next.js is on 16.4.6. Confirmed by the owner; nothing more is planned on security.
-  The four npm warnings left are in OpenNext's build tools (only used on this computer while
-  building): update `@opennextjs/cloudflare` when OpenNext releases a fix.
+  The npm warnings left (11 on 8 Dec) are all in the build and deploy tools (OpenNext, wrangler),
+  only used on this computer while building, never sent to shoppers: update `@opennextjs/cloudflare`
+  and `wrangler` when fixes come out.
 - **Not tested yet:** the screens that need a real signed-in shopper (adding a mobile at checkout,
   WhatsApp switches, "Tell me when it's back") and a full order. Both need the keys first.
 
@@ -60,9 +70,10 @@ Checked against the owner's launch checklist on the live site (crawl of all 51 s
   approval, a full test order, real iPhone and Android).
 
 ### Keys
-- **Sign-in codes are live** (the ERP's `test_mode` is off; WhatsApp is the only channel offered,
-  checked 7 Dec 2026). Each further sender needs its keys before it is offered:
-  - email (Resend): **set up (owner, 18 Nov 2026)**; shoppers can sign in by email once codes go live;
+- **Sign-in codes are live** (the ERP's `test_mode` is off). Checked 8 Dec 2026: the ERP offers
+  WhatsApp, email, Google and passwords. Each sender needs its keys:
+  - email (Resend): **set up (owner, 18 Nov 2026)** and offered since 8 Dec; send one test code by
+    email to confirm `RESEND_API_KEY` is on the ERP server;
   - SMS (MSG91 with DLT) or WhatsApp (Meta, with templates): needed to **confirm a mobile**, and an
     order cannot be placed without one. So taking orders needs SMS or WhatsApp, not email alone.
 - **Razorpay**: until set, online payment says it isn't available yet.
@@ -127,8 +138,8 @@ come first; after them the rest is work for the website session (W) and the ERP 
    terms links, domain maqdoomsbigmall.com), a Web OAuth client with the redirect link the website
    gives, then submit the branding for verification (so Google shows our name, not a Supabase
    link). **Done 7 Dec** on the shop Gmail (project `maqdooms`, branding verified and published,
-   see "Accounts" below). The client ID and secret are in the password manager, not sent in chat;
-   they go straight into the secrets when Google sign-in is built.
+   see "Accounts" below). The client ID and secret are in the password manager, not sent in chat.
+   **On the Worker 8 Dec** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`): Google sign-in is live.
 5. **Razorpay:** finish KYC; live keys and the webhook secret on the ERP server.
 6. **Shiprocket:** account, pickup address, API user on the ERP server; pickup name and box size
    in the ERP.
@@ -144,25 +155,27 @@ come first; after them the rest is work for the website session (W) and the ERP 
 10. **Decide:** outfit-box and pay-online point rewards; welcome 100 points at sign-up or after the
     first paid bill (the ERP's rule today is after the first paid bill); whether the Counter takes
     Indian numbers only for new customers (foreign website customers can still be found);
-    ~~cash on delivery on, with a limit~~ (set in the ERP); delivery charge; session recordings
-    (PostHog, needs a consent banner) yes or no. ~~Hide from search engines~~: no (7 Dec 2026).
+    ~~cash on delivery on, with a limit~~ (set in the ERP); delivery charge; ~~session recordings
+    (PostHog) yes or no~~: **yes** (8 Dec; built with a consent banner, on at launch).
+    ~~Hide from search engines~~: no (7 Dec 2026).
 11. **Content:** approve the policy pages; ERP clean start; publish the Maqdoom's and MAHIB products
     and looks; size chart and key facts per category. (HSN codes: set, per the owner.)
 12. **Tell the ERP session** to do the E list below (point it at this section and section 6).
 13. **At the end:** one full test order with me, a look on a real iPhone and Android, switch
     sign-in codes from test to live (only after Turnstile is in), switch PostHog on
-    (`ANALYTICS_ON = true` in `src/lib/analytics.ts`), and approve the deploy. (Per the
-    ERP, WhatsApp sign-in codes went live on 6 Dec; SMS and email codes stay off until their keys.)
+    (`ANALYTICS_ON = true` in `src/lib/analytics.ts`), and approve the deploy. (WhatsApp sign-in codes went live on 6 Dec, email codes are offered
+    since 8 Dec; SMS stays off.)
 
 **E: ERP session (after the owner's steps)**
-1. Website sign-in channels: WhatsApp and email (SMS off).
+1. ~~Website sign-in channels: WhatsApp and email (SMS off).~~ Seen live from the website 8 Dec.
 2. Customer emails through Resend with the website's designs (W): sign-in code, welcome, order
    confirmed, dispatched, delivered, cancelled or refunded, points earned and points expiring,
    password reset.
-3. Google sign-in: from the website's server (shop key) `{ email, google_id, name }` → a session.
-   Same rules as an email account (find a verified email, else a new account that joins on mobile).
-4. Customer passwords: set after signing in with a code; sign in with mobile or email + password;
-   bcrypt hash; 5 wrong tries lock it for 15 minutes; "forgot password" = sign in with a code and set a new one.
+3. ~~Google sign-in~~: offered by the ERP and live on the website 8 Dec (from the website's server,
+   shop key, `{ email, google_id, name }` → a session; same rules as an email account).
+4. ~~Customer passwords~~: offered by the ERP and live on the website 8 Dec (set after a code;
+   mobile or email + password; bcrypt; 5 wrong tries lock it for 15 minutes; forgot = a code, then
+   a new one).
 5. Staff sign-in by email or Indian mobile (+91 only), with a password (mobile codes for staff
    need SMS, which is off).
 6. Counter: Indian numbers only for new customers, if the owner says so (step 10).
@@ -182,10 +195,11 @@ come first; after them the rest is work for the website session (W) and the ERP 
    screen (the title now takes two lines there) and the footer hours. Left as designed: at 130%
    text the footer's one-line links ("Maqdoom's", "Contact") touch.
 2. Sign-in: ~~country picker for the mobile; hide SMS~~ (**done 7 Dec**); ~~Turnstile on "Send code"~~ (**done and live 7 Dec**);
-   "Continue with Google" (**website side built 7 Dec**; the ERP turned it on by 8 Dec, so the
-   button showed on the live site and failed: since 8 Dec the website also hides it until its own
-   Google keys are on the Worker, section 6 item 26); ~~password sign-in, set and forgot password~~
-   (**built and live 8 Dec**, version 8042c4a1; the Google button is hidden on the live site since then). Sign-in box: "Use a
+   ~~"Continue with Google"~~ (**live 8 Dec**: the website shows it only while the ERP offers it
+   **and** the site's Google keys are on the Worker; before the keys were added the button had
+   shown and failed for a few hours, section 6 item 26); ~~password sign-in, set and forgot
+   password~~ (**live 8 Dec**, version 8042c4a1; a hint under the password box for shoppers who
+   signed up with a code or Google, version 7a63d29f). Sign-in box: "Use a
    password instead" (mobile or email + password, Show/Hide, Turnstile check, "Forgot password?",
    "Use a code instead"); "Forgot password?" sends a code, then My profile opens its new-password
    form (no current password needed for 15 minutes; from checkout it waits for the next visit).
@@ -215,6 +229,9 @@ come first; after them the rest is work for the website session (W) and the ERP 
    policy's Cookies section is live. PostHog settings checked 8 Dec: inputs masked, network
    headers and bodies off, client IP discarded, PostHog AI and AI training off. See 5.7.
 9. Full test order with the owner, real phones, then deploy (owner approves).
+10. Also done 8 Dec: account and order pages on desktop (section 4, Account pages); the living member
+    card (section 4, Member card); twelve WhatsApp header pictures (section 6, item 28;
+    `whatsapp/README.md`).
 
 ### Accounts (7 Dec 2026)
 Two Google accounts. The **studio** (zar.techstudio@gmail.com) is the developer's and also holds
