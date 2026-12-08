@@ -29,6 +29,13 @@ Contents: 1. Where things stand · 2. Before launch · 3. Owner decisions · 4. 
   designed (`emails/`, waiting for the ERP to send them, section 6 item 27); twelve WhatsApp header
   pictures live (`public/whatsapp/`, waiting for new templates, section 6 item 28); PostHog with a
   cookie banner built and switched off until launch day; password sign-in; Google sign-in.
+- **Also done on 8 Dec 2026 (live, version a2d11ca8):** Back closes panels on phones; "Show 12
+  more" instead of endless scrolling; the free-delivery amount comes from the ERP (₹9,999 set there
+  as a test, section 3); the product video in the product page photos; logo in the middle of the
+  phone header; the footer colour under the bottom bar; a free-delivery pill above the bottom bar;
+  one floating filter button with a filter panel on phones; the short address form (PIN code fills
+  city and state). Details in section 4.
+- **What is left to deliver:** the list "What's left to deliver (8 Dec 2026)" in section 2.
 - **Catalogue today:** 32 products, all MAHIB; the main shop (Maqdoom's) has none. 5 pieces are
   picked for the home page.
 - **Security: done (18 Nov 2026).** All six security headers are live and match the ERP; every
@@ -38,7 +45,11 @@ Contents: 1. Where things stand · 2. Before launch · 3. Owner decisions · 4. 
   only used on this computer while building, never sent to shoppers: update `@opennextjs/cloudflare`
   and `wrangler` when fixes come out.
 - **Not tested yet:** the screens that need a real signed-in shopper (adding a mobile at checkout,
-  WhatsApp switches, "Tell me when it's back") and a full order. Both need the keys first.
+  WhatsApp switches, "Tell me when it's back", setting and resetting a password) and a full order
+  (online payment needs the Razorpay keys; a cash-on-delivery order does not). The owner's plan
+  (8 Dec 2026): once only Razorpay and Shiprocket are left, a clean start of the ERP, real products
+  on the website, then real purchases at the Counter and on the website, checking every email and
+  WhatsApp message on the way.
 
 ---
 
@@ -233,6 +244,69 @@ come first; after them the rest is work for the website session (W) and the ERP 
     card (section 4, Member card); twelve WhatsApp header pictures (section 6, item 28;
     `whatsapp/README.md`).
 
+### What's left to deliver (8 Dec 2026)
+Kept here on the owner's word ("keep it written; later, if I want"): nothing below is started until
+the owner asks.
+
+**Website (this session)**
+1. **Size window without a tape (the "FITTING" reel, 7 Dec 2026).** Inside "Find my size": height
+   and weight sliders (cm/kg, or ft-in/lb), a tap on Slim / Average / Broad (simple drawings), and
+   Snug / Regular / Roomy → "Your size: 40 (L)" with the reason ("most men 175 cm and 72 kg with an
+   average build wear 40; you like it roomy, so one size up"), the size picked on the page, or "not
+   in this piece" with WhatsApp. A second tab "I have a tape" is today's measurement finder; the
+   chart in inches or cm. It is an estimate from a standard body formula (chest from height, weight
+   and build) against the chart, and says so; with the ERP's chart per category (item 3) it follows
+   the shop's own chart. The answers are remembered on the phone (every product then shows "Your
+   size: L") and sent with the order once the ERP keeps measurements on orders (item 32).
+2. **Fit votes** (item 14, ERP ready): "Most buyers say: true to size" beside the sizes; "How did it
+   fit?" in the review form (`storefront_review_fit`).
+3. **"Arrives by Thu, 17 Dec"** on the order page and the thank-you screen, from the order's
+   `estimate_from` / `estimate_to` (ERP ready).
+4. **Order history wording:** the order `timeline` may hold `cod_yes` / `cod_no` (the customer's answer
+   to "Will you collect it?"); show them as a sentence, not the raw word.
+5. **Prices in the visitor's currency** (owner: yes in principle): "≈ AED 245" under the price for
+   visitors from abroad (country from Cloudflare, a rate refreshed daily), "Charged in ₹"; payment
+   stays in rupees.
+6. **Trust line:** "Handcrafted" on MAHIB pieces; "Ships in 48 hours" only if the shop can keep it.
+7. **Once the ERP sends the data:** colour swatches (items 2, 30), size and colour filters shown only
+   when there is more than one choice (item 31), "Model is 180 cm, wears M" (item 4), the offer
+   price with "You save" (item 29), delivery abroad (country in the address, item 17).
+8. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
+
+**ERP session** (section 6): items 29 to 33 below (offer price, variants by scanning, sizes and
+colours on cards, measurements on orders, GSTR-1 export), plus item 4 (model height and size) and
+item 17 (addresses abroad). Older "later" items: 6 (review stars and tags), 7 (questions and
+answers), 8 (stock signal on cards), 9 (unboxing-video claims), 10 (occasion on looks).
+
+**Owner and developer (outside the code)**
+1. **Cloudflare Workers Paid plan** (US$5 a month): paid by the studio from the maintenance (the
+   proposal puts hosting in the monthly package). A launch blocker (Launch audit).
+2. **Meta:** a payment card in WhatsApp Manager → Payment methods, paid by the studio from the
+   maintenance (sign-in codes and order updates are in the package; offer broadcasts are the shop's).
+3. **Razorpay** (sign-up with the shop Gmail and shop SIM; business type Proprietorship; legal name
+   BIG BOSS CLOTHIERS; brand MAQDOOM'S Big Mall): needs the proprietor **Shafia Maqdoom's** PAN and
+   Aadhaar (the Aadhaar OTP goes to her phone; maybe a short selfie or video check), the **business
+   bank account** in the business's or her name (number, IFSC, cancelled cheque or statement), the GST
+   certificate, and the website and policy links. The PAN, GST and bank must match (the GSTIN
+   36AIAPM2102M2ZI is hers); the owner's own personal account would not. Then the live keys, the
+   webhook link and its secret on the ERP server. International cards: a separate approval.
+4. **Shiprocket (India)**: same KYC (GSTIN, Aadhaar OTP), pickup address and contact, the bank account
+   for COD money, the first wallet top-up, an API user in the ERP. Delivery dates per PIN come from
+   Shiprocket once its keys and the pickup PIN are in; fill the **delivery days per state** in the
+   ERP as the fallback for a PIN not yet asked.
+5. **ShiprocketX (abroad, only if shipping abroad):** IEC code (DGFT, in her PAN's name), GST LUT
+   (every year), bank AD code at customs; the CA can do these.
+6. **SMS:** not needed now (WhatsApp, email and Google cover sign-in). Later it needs DLT registration
+   with her PAN, GST and a signed letter.
+7. **Owner:** approve the policy pages, send the size charts, accept the Meta second-admin invite with
+   their own Facebook (by 6 Jan 2027), confirm the address (22-7-176 or 177), Google Business Profile
+   video at the showroom (any staff member with the shop phone).
+8. **Decide:** outfit-box points (suggestion: 3 different categories in one order = 250 points, ₹500);
+   pay-online bonus stays off; the free-delivery amount (₹9,999 in the ERP today, set as a test).
+9. **Launch:** ERP clean start, real products and looks (the main shop has none yet), the test
+   purchases at the Counter and online, a look on a real iPhone and Android, PostHog on
+   (`ANALYTICS_ON` in `src/lib/analytics.ts`), the final deploy.
+
 ### Accounts (7 Dec 2026)
 Two Google accounts. The **studio** (zar.techstudio@gmail.com) is the developer's and also holds
 other clients, so the shop is **not** added to studio-wide accounts. The **shop**
@@ -275,7 +349,7 @@ Google Maps lists the address as 22-7-**177**, the website as 22-7-**176**: conf
 | Question | Decision |
 |---|---|
 | Cash on delivery | **Yes** (turn it on in the ERP's checkout settings) |
-| Free delivery amount | **₹10,000** across India (6 Dec 2026). The bag uses `FREE_DELIVERY_FROM_PAISE` in `src/lib/site.ts`; the ERP's delivery setting must say the same (section 6, item 15) |
+| Free delivery amount | Set by the owner in the ERP's Checkout settings; the website reads it (`free_delivery_from_paise`) on every page since 8 Dec 2026. Chosen ₹10,000 on 6 Dec; **₹9,999 in the ERP today**, set by the developer as a test that the website follows it |
 | Online exchanges | **None** (damaged or wrong items replaced or refunded; unboxing video within 48 hours); showroom: 2 days |
 | Loyalty | **Both showroom and online**, linked by mobile number |
 | Sign-in | Mobile from India or abroad (WhatsApp code) or email (email code), plus Google later. **No SMS for now** (7 Dec 2026) |
@@ -283,6 +357,11 @@ Google Maps lists the address as 22-7-**177**, the website as 22-7-**176**: conf
 | Grievance officer | **Moghny Maqdoom**, +91 96104 15415 (call or WhatsApp) |
 | Instagram | @maqdooms_bigmall and @mahib_by_moghnymaqdoom |
 | Showroom hours | Every day, 9 am – 11 pm |
+| Pay-online bonus points (8 Dec 2026) | **Not for now** (left at 0 in the ERP; the website shows nothing) |
+| MAHIB runway (8 Dec 2026) | Keeps moving by itself (the reels advise against it; owner prefers it) |
+| Prices abroad (8 Dec 2026) | INR at the Counter; on the website INR plus an approximate price in the visitor's currency, if easily done (to do, section 2) |
+| Who pays Cloudflare and Meta (8 Dec 2026) | The studio, from the maintenance package |
+| Razorpay and Shiprocket accounts (8 Dec 2026) | In the business's name (BIG BOSS CLOTHIERS, proprietor Shafia Maqdoom); set up from home with the shop Gmail and SIM; her OTP and documents needed (section 2) |
 | Offers use points, not coupons (7 Dec 2026) | The scratch-card welcome reveals the **100 welcome points** new members already get (no coupon code). Bundle and "build a box" rewards are also given as points, not a discount. Points stay priced by the ERP |
 
 Still open: loyalty rates (points per ₹100, value, expiry), international delivery charges.
@@ -979,6 +1058,28 @@ the existing storefront functions (same names and arguments).
    and add the new names to `docs/WHATSAPP_TEMPLATES.md`. **Owner:** create the templates in
    WhatsApp Manager (or let the ERP session submit them through the API, as it did for
    `cod_confirm`).
+29. **Offer price below the selling price (owner, 8 Dec 2026).** The ERP never sends item 1's
+   `mrp_paise`; the owner's way: in the product editor of a published product, an optional **offer
+   price** lower than the SP. Online (and at the Counter too, if the owner says so) the offer price is
+   charged; `storefront_products` and `storefront_product` send `mrp_paise` = the SP (the real tag
+   price) and the prices = the offer price. The website already shows the SP crossed out, "x% off"
+   and "You save ₹X" from `mrp_paise`.
+30. **Variants by scanning more barcodes (owner, 8 Dec 2026).** On a published product, "Add pieces"
+   by scanning more labels; each added piece gets a colour (picked, or suggested by AI from its photo
+   and confirmed) and its own size; the SP comes from the piece, with an optional offer price (item
+   29). `storefront_product` sends the sizes per colour and `variants: [{ colour, swatch_image,
+   sizes, sold_out }]`.
+31. **Sizes and colours on product cards (owner, 8 Dec 2026):** `storefront_products` adds `sizes`
+   (in stock) and `colours`, for size and colour filters that show only when there is more than one
+   choice.
+32. **Measurements on orders (8 Dec 2026):** an order line may carry `{ chest, waist, length, shoulder,
+   height_cm, weight_kg, build, fit, note }` and how the size was chosen (the size window, section 2);
+   keep them on the line, show them to staff, and a WhatsApp "Please confirm your measurements"
+   before stitching made-to-measure pieces.
+33. **GSTR-1 export (8 Dec 2026; also useful for other clients):** a monthly GSTR-1 JSON or Excel in
+   the GST portal's format (B2C large and small, HSN summary, credit notes) for Counter and website
+   bills. (From the reel about e-commerce GST files; marketplace report import only if the shop
+   sells on Amazon, Flipkart or Meesho.)
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---
@@ -1062,6 +1163,21 @@ instead of COD, risky-order flags, tracking updates; ERP); page titles rewritten
 searches; local, image and AI-overview SEO. Not used: paywall bypass list (nothing paid behind a
 flag here; all checks are on the server), Google sign-in branding (no Google sign-in), email
 signatures, AI design patterns, GST micro-SaaS. (Google sign-in itself is now planned: W2.)
+
+**Status of the reel ideas (checked 8 Dec 2026).** Built and live: phone fixes and tests, Back closes
+panels, "Show 12 more", scratch card, points in rupees and "You earn X points", padlock payment box,
+"You save" and the MRP line (shows once the ERP sends a higher price), "goes well with", undo, size
+finder with a tape, key facts, "Loved by", delivery date box, outfit box, product video, the
+free-delivery pill, the short address form, page titles. OTP-safety reel: all five done (Turnstile,
+ERP rate limits, SMS off, abroad by WhatsApp only, the sent-vs-confirmed alert). Tools reels: Sentry,
+Resend, PostHog in use; Upstash and Trigger.dev not needed (rate limits and jobs in the ERP and
+Cloudflare); Clerk not used (sign-in must stay in the ERP, shared with the Counter). AI-patterns reel:
+only for photo search; maybe later a cache by photo and a small test set. Still to do: the size
+window without a tape ("FITTING" reel), "Model is 180 cm, wears M" (item 4), section 2's list. From
+the COD reel, not yet planned: address check, part-payment for COD, a COD fee, turning COD into
+prepaid, failed-delivery (NDR) handling; the ERP has the WhatsApp "Will you collect it?", risky-order
+flags and tracking. The owner's "cart details form" video was not among the 27 watched; ask for it
+again.
 
 **Ideas:** size finder, outfit builder, scratch-card welcome offer, family matching sets, gift
 cards, showroom fitting appointments, analytics with consent, `storefront_products_page` for very
