@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { PointsRules, ProductCard, SizeOption } from "@/lib/catalogue";
 import type { SizeChart } from "@/lib/extras";
-import { announceAdded, shop, toSaved } from "@/lib/shop-store";
-import { FREE_DELIVERY_FROM_PAISE, formatINR, whatsappLink } from "@/lib/site";
+import { announceAdded, shop, toSaved, useShop } from "@/lib/shop-store";
+import { formatINR, whatsappLink } from "@/lib/site";
 import { goldOnlyUntil, openDay } from "@/lib/tiers";
 import { DeliveryCheck } from "./DeliveryCheck";
 import { EarnPoints } from "./EarnPoints";
@@ -31,13 +31,15 @@ type Props = {
   sizeChart?: SizeChart | null;
   /** True once the ERP can estimate delivery dates by PIN code. */
   deliveryReady?: boolean;
+  /** Free delivery from this bag total, from the ERP's Checkout settings (null = none set). */
+  freeFrom?: number | null;
 };
 
 type Action = { label: string; href?: string; onClick?: () => void; disabled?: boolean; dark?: boolean };
 
 /** Size picker, Add to bag / Buy now and the wishlist heart, plus a sticky bar on phones.
  * Fabric is enquire-only (cut to length in the showroom); sold-out pieces offer a WhatsApp ask. */
-export function OrderPanel({ title, url, kind, priceText, sizes, soldOut, whatsappNumber, checking, card, points, sizeChart, deliveryReady }: Props) {
+export function OrderPanel({ title, url, kind, priceText, sizes, soldOut, whatsappNumber, checking, card, points, sizeChart, deliveryReady, freeFrom = null }: Props) {
   const router = useRouter();
   const [added, setAdded] = useState(false);
   const [nudge, setNudge] = useState(0); // shakes the sizes when Add is tapped without one
@@ -50,6 +52,16 @@ export function OrderPanel({ title, url, kind, priceText, sizes, soldOut, whatsa
   const sizesRef = useRef<HTMLFieldSetElement>(null);
   const actionRef = useRef<HTMLDivElement>(null);
   const showBar = useOutOfView(actionRef, !checking);
+  // Phones: how far the bag (with this piece) is from free delivery, above the buy bar (reels, 7 Dec
+  // 2026). Bag prices here are the saved ones; the bag and checkout work out the real amount.
+  const { bag } = useShop();
+  const inBag = bag.some((l) => l.slug === card.slug);
+  const bagTotal = bag.reduce((n, l) => n + (l.price_min_paise ?? 0) * l.qty, 0) + (inBag ? 0 : (card.price_min_paise ?? 0));
+  const freeLine = freeFrom
+    ? bagTotal >= freeFrom
+      ? { done: true, text: inBag ? "Your bag gets free delivery" : "With this piece, your bag gets free delivery" }
+      : { done: false, text: `${formatINR(freeFrom - bagTotal)} more for free delivery` }
+    : null;
 
   // Real MRP from the ERP, shown only while the price shown is the card's single price.
   const goldOpens = goldOnlyUntil(card.gold_until);
@@ -117,7 +129,7 @@ ${url}`);
       {kind === "garment" && !soldOut ? <EarnPoints amountPaise={choice?.price_paise ?? card.price_min_paise} rules={points} /> : null}
       {kind === "garment" && !soldOut ? (
         <p className="sf-trust">
-          <span>Free delivery over {formatINR(FREE_DELIVERY_FROM_PAISE)}</span>
+          {freeFrom ? <span>Free delivery over {formatINR(freeFrom)}</span> : null}
           <span>Secure payment</span>
           <span>Since 1895</span>
         </p>
@@ -228,6 +240,7 @@ ${url}`)}
       ) : null}
       {showBar && buyable ? (
         <div className="sf-order-bar sf-order-bar-2" role="region" aria-label="Buy">
+          {freeLine ? <p className={`sf-bar-free${freeLine.done ? " is-done" : ""}`}>{freeLine.text}</p> : null}
           <button type="button" className="sf-bar-add" onClick={action.onClick}>
             {added ? "In your bag" : "Add to bag"}
           </button>

@@ -406,7 +406,20 @@ newest); custom tailoring with step icons; Recently viewed.
 ### Browsing
 - Product cards: soft boxes with a gap, wishlist heart, Add to Bag (In Bag · View after); hold
   (0.18 s, phone) or hover (0.1 s, desktop) shows the 2nd photo or video; grid / list switch
-  (remembered); 12 at a time, more on scroll; sort by price, price ranges, in stock.
+  (remembered); 12 at a time with a "Show 12 more" button under "Showing 12 of 32 pieces" (8 Dec
+  2026; was endless scrolling, which the reels found lowers purchases); sort by price, price ranges,
+  in stock.
+- **Back closes panels** (8 Dec 2026, `useBackCloses` in `src/lib/use-back-closes.ts`): on phones a
+  Back or swipe back closes the size guide, the "Added to your bag" panel, the welcome card and the
+  phone menu instead of leaving the page. Their own close buttons take that history step off again;
+  links inside them navigate as normal. Checked: Back closes each, a second Back leaves, "View bag"
+  and menu links work, Back from the bag returns to the product.
+- **Free delivery amount from the ERP** (8 Dec 2026): the bag, its free-delivery bar and the product
+  page read `free_delivery_from_paise` from `storefront_settings` (the owner's Checkout settings; null
+  hides the free-delivery lines). On phones a thin strip above the buy bar says "₹X more for free
+  delivery" or "Your bag gets free delivery" (bag prices as saved; the bag and checkout have the real
+  amount). Phone checks 8 Dec: no field under 16 px (no zoom on iPhone), five fast taps add once and
+  send one code.
 - Product page: swipe photos, hold-to-zoom (0.16 s), hover zoom, full-screen pinch; rating,
   wishlist and share on the photo; size, size guide (over the whole page), Add to bag, Buy now;
   trust row; "See it live on a video call"; highlights, details, delivery & returns; Complete the

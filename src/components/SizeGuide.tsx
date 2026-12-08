@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useBackCloses } from "@/lib/use-back-closes";
 import type { SizeOption } from "@/lib/catalogue";
 import type { SizeChart } from "@/lib/extras";
 
@@ -118,6 +119,7 @@ export function SizeGuide({
   /** Chooses a size on the page. */
   onPick?: (size: string) => void;
 }) {
+  const dismiss = useBackCloses(true, onClose);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -140,11 +142,11 @@ export function SizeGuide({
 
   // Drawn on the page body: inside the buy box it sat in a lower layer than the photo's buttons.
   return createPortal(
-    <div className="sg-back" role="dialog" aria-modal="true" aria-label="Size guide" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="sg-back" role="dialog" aria-modal="true" aria-label="Size guide" onClick={(e) => e.target === e.currentTarget && dismiss()}>
       <div className="sg">
         <div className="sg-head">
           <h2>Size guide</h2>
-          <button type="button" className="sg-close" aria-label="Close" onClick={onClose}>
+          <button type="button" className="sg-close" aria-label="Close" onClick={dismiss}>
             &times;
           </button>
         </div>
@@ -194,7 +196,7 @@ export function SizeGuide({
                           className="co-btn sf-finder-pick"
                           onClick={() => {
                             onPick(result.option!.size!);
-                            onClose();
+                            dismiss();
                           }}
                         >
                           Choose size {result.option.size}

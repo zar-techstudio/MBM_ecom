@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Look, PointsRules, ProductCard } from "@/lib/catalogue";
 import { shop, useShop, type BagLine } from "@/lib/shop-store";
-import { FREE_DELIVERY_FROM_PAISE, formatINR, imageUrl, priceText, whatsappLink } from "@/lib/site";
+import { formatINR, imageUrl, priceText, whatsappLink } from "@/lib/site";
 import { pickable, priceOf, useLive, type Live } from "@/lib/use-live";
 import { DeliveryCheck } from "./DeliveryCheck";
 import { EarnPoints } from "./EarnPoints";
@@ -92,6 +92,7 @@ export function BagView({
   browseHref = "/mahib",
   points = null,
   deliveryReady = false,
+  freeFrom = null,
 }: {
   whatsappNumber: string;
   siteUrl: string;
@@ -104,6 +105,8 @@ export function BagView({
   points?: PointsRules | null;
   /** True once the ERP can estimate delivery dates by PIN code. */
   deliveryReady?: boolean;
+  /** Free delivery from this bag total, from the ERP's Checkout settings (null = none set). */
+  freeFrom?: number | null;
 }) {
   const { bag } = useShop();
   const live = useLive(bag.map((l) => l.slug));
@@ -320,9 +323,9 @@ export function BagView({
               </div>
               <div className="bx-sum-row">
                 <span title="Worked out from your address at checkout">Delivery {I.info}</span>
-                <span>{ready && subtotal >= FREE_DELIVERY_FROM_PAISE ? "Free" : "Calculated at checkout"}</span>
+                <span>{ready && freeFrom && subtotal >= freeFrom ? "Free" : "Calculated at checkout"}</span>
               </div>
-              {ready && subtotal > 0 ? <FreeDeliveryBar subtotal={subtotal} /> : null}
+              {ready && subtotal > 0 ? <FreeDeliveryBar subtotal={subtotal} from={freeFrom} /> : null}
               <div className="bx-sum-row is-total">
                 <span>Total</span>
                 <span>{ready ? formatINR(subtotal) : "…"}</span>
@@ -382,8 +385,9 @@ export function BagView({
 }
 
 /** How far the bag is from free delivery: a gold bar that fills, then a tick once it is reached. */
-function FreeDeliveryBar({ subtotal }: { subtotal: number }) {
-  const left = FREE_DELIVERY_FROM_PAISE - subtotal;
+function FreeDeliveryBar({ subtotal, from }: { subtotal: number; from: number | null }) {
+  if (!from) return null;
+  const left = from - subtotal;
   const done = left <= 0;
   return (
     <div className={`bx-free${done ? " is-done" : ""}`} role="status">
@@ -399,7 +403,7 @@ function FreeDeliveryBar({ subtotal }: { subtotal: number }) {
         )}
       </p>
       <span className="bx-free-track" aria-hidden="true">
-        <span style={{ width: `${Math.min(100, (subtotal / FREE_DELIVERY_FROM_PAISE) * 100)}%` }} />
+        <span style={{ width: `${Math.min(100, (subtotal / from) * 100)}%` }} />
       </span>
     </div>
   );

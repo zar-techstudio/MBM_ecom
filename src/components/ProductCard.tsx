@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ProductCard as Card } from "@/lib/catalogue";
 import { announceAdded, shop, toSaved, useShop } from "@/lib/shop-store";
 import { formatINR, imageUrl, priceText } from "@/lib/site";
@@ -147,7 +147,6 @@ export function ProductGrid({ products, empty }: { products: Card[]; empty: stri
   const [range, setRange] = useState("");
   const [inStock, setInStock] = useState(false);
   const [view, setView] = useState<"grid" | "list">("grid");
-  const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let saved: string | null = null;
@@ -183,14 +182,6 @@ export function ProductGrid({ products, empty }: { products: Card[]; empty: stri
     fn(v);
     setShown(PAGE);
   };
-
-  useEffect(() => {
-    const el = end.current;
-    if (!el || !more) return;
-    const io = new IntersectionObserver((e) => e[0]?.isIntersecting && setShown((n) => n + PAGE), { rootMargin: "600px 0px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [more, shown]);
 
   if (!products.length) return <p className="sf-empty">{empty}</p>;
   const tipAt = list.findIndex((p) => p.hover_image || p.video);
@@ -283,12 +274,16 @@ export function ProductGrid({ products, empty }: { products: Card[]; empty: stri
       ) : (
         <p className="sf-empty">Nothing matches these filters.</p>
       )}
+      {/* A button, not endless scrolling (reels: infinite scroll lowered Etsy's purchases), so the
+          footer stays reachable and shoppers keep their place. */}
       {more ? (
-        <div ref={end} className="sf-more" aria-live="polite">
-          <span className="sf-more-dot" />
-          <span className="sf-more-dot" />
-          <span className="sf-more-dot" />
-          <span className="sr-only">Loading more pieces</span>
+        <div className="sf-more">
+          <p className="sf-more-count">
+            Showing {shown} of {list.length} pieces
+          </p>
+          <button type="button" className="btn-outline sf-more-btn" onClick={() => setShown((n) => n + PAGE)}>
+            <span>Show {Math.min(PAGE, list.length - shown)} more</span>
+          </button>
         </div>
       ) : list.length > PAGE ? (
         <div className="sf-end-wrap">

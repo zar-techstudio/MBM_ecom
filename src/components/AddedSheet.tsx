@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useBackCloses } from "@/lib/use-back-closes";
 import { type SavedProduct, useShop } from "@/lib/shop-store";
 import { formatINR, imageUrl } from "@/lib/site";
 
@@ -28,6 +29,7 @@ export function AddedSheet() {
     const t = window.setTimeout(() => setItem(null), 0);
     return () => window.clearTimeout(t);
   }, [path]);
+  const dismiss = useBackCloses(Boolean(item), () => setItem(null));
   useEffect(() => {
     if (!item) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setItem(null);
@@ -44,7 +46,7 @@ export function AddedSheet() {
 
   return (
     <>
-      <button type="button" className="added-scrim" aria-label="Close" tabIndex={-1} onClick={close} />
+      <button type="button" className="added-scrim" aria-label="Close" tabIndex={-1} onClick={dismiss} />
       <div className="added" role="dialog" aria-modal="false" aria-labelledby="added-title">
         <div className="added-head">
           <p id="added-title" className="added-title">
@@ -53,7 +55,7 @@ export function AddedSheet() {
             </svg>
             Added to your bag
           </p>
-          <button type="button" className="added-x" aria-label="Close" onClick={close}>
+          <button type="button" className="added-x" aria-label="Close" onClick={dismiss}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
@@ -69,7 +71,7 @@ export function AddedSheet() {
           </div>
         </div>
         <div className="added-actions">
-          <button type="button" className="added-keep" onClick={close}>
+          <button type="button" className="added-keep" onClick={dismiss}>
             Continue shopping
           </button>
           <Link href="/bag" className="added-go" onClick={close}>

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAccount } from "@/lib/account";
+import { useBackCloses } from "@/lib/use-back-closes";
 import type { MeExtras } from "@/lib/extras";
 
 const SEEN = "mbm-welcome-seen";
@@ -80,6 +81,7 @@ function WelcomeFor({ welcome, onDone }: { welcome: Welcome; onDone: () => void 
 function Card({ points, worth, line, guest, onClose }: { points: number; worth: number | null; line: string; guest: boolean; onClose: (revealed: boolean) => void }) {
   const [revealed, setRevealed] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const dismiss = useBackCloses(true, () => onClose(revealed));
   const moves = useRef(0);
 
   // The gold foil: drawn on a canvas over the prize and rubbed away with a finger or the mouse.
@@ -138,9 +140,9 @@ function Card({ points, worth, line, guest, onClose }: { points: number; worth: 
   };
 
   return createPortal(
-    <div className="wc-back" role="dialog" aria-modal="true" aria-label="Welcome gift" onClick={(e) => e.target === e.currentTarget && onClose(revealed)}>
+    <div className="wc-back" role="dialog" aria-modal="true" aria-label="Welcome gift" onClick={(e) => e.target === e.currentTarget && dismiss()}>
       <div className="wc">
-        <button type="button" className="wc-close" aria-label="Close" onClick={() => onClose(revealed)}>
+        <button type="button" className="wc-close" aria-label="Close" onClick={dismiss}>
           &times;
         </button>
         <p className="wc-kicker">A welcome gift</p>
@@ -171,7 +173,7 @@ function Card({ points, worth, line, guest, onClose }: { points: number; worth: 
                 Join now
               </Link>
             ) : (
-              <button type="button" className="bx-btn is-block wc-cta" onClick={() => onClose(true)}>
+              <button type="button" className="bx-btn is-block wc-cta" onClick={dismiss}>
                 Start shopping
               </button>
             )}

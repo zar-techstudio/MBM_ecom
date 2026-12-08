@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useBackCloses } from "@/lib/use-back-closes";
 import { ShopIcons } from "./ShopIcons";
 
 export type NavLink = { href: string; label: string };
@@ -153,6 +154,8 @@ export function HeaderClient({
     return () => window.clearTimeout(t);
   }, [path]);
 
+  // Back or a swipe back closes the phone menu instead of leaving the page.
+  useBackCloses(open, () => setOpen(false));
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     const onKey = (e: KeyboardEvent) => {

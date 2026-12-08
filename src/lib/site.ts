@@ -80,13 +80,6 @@ export const CATEGORY_TITLE: Record<string, string> = {
   "shop/waistcoat": "Waistcoats & Nehru Jackets",
 };
 
-/**
- * Free delivery across India from this bag total (owner: ₹10,000). The bag shows progress towards it
- * before checkout; at checkout the ERP's quote (`free_delivery_from_paise`) has the final say, so
- * keep the ERP's delivery setting at the same amount (WEBSITE.md 6).
- */
-export const FREE_DELIVERY_FROM_PAISE = 1_000_000;
-
 /** The showroom (from the ERP's bill details). Used by the footer, contact page and policies. */
 export const STORE = {
   name: "MAQDOOM’S Big Mall",

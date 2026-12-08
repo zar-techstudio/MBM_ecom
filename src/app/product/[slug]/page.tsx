@@ -71,6 +71,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       card={p}
       sizeChart={(p as Product & ProductExtras).size_chart ?? extra.size_chart ?? null}
       deliveryReady={deliveryReady}
+      freeFrom={settings.free_delivery_from_paise ?? null}
     />
   );
 

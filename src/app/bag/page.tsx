@@ -22,6 +22,7 @@ export default async function BagPage() {
     <BagView
       whatsappNumber={settings.whatsapp_number}
       points={settings.points ?? null}
+      freeFrom={settings.free_delivery_from_paise ?? null}
       deliveryReady={deliveryReady}
       siteUrl={SITE_URL}
       looks={[...mahib, ...main]}
