@@ -288,7 +288,13 @@ the owner asks.
 8. **Delete my account by the shopper** (owner, 8 Dec 2026; ERP item 34): today "Delete my account"
    on My profile opens WhatsApp to ask the shop; the owner deletes in the ERP (Customer care). To do:
    the shopper deletes it there with a code on WhatsApp (see item 34).
-9. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
+9. **Printed receipt after an order (the "Kitchen" UI reel, 7 Dec 2026; missed in the first
+   summaries).** On the order-placed screen, after the emblem: a small printer slot "prints" a paper
+   receipt that slides down (shop logo, order number and date, each piece with size and price, delivery,
+   total, "Paid online" or "Pay on delivery", "You earn X points", a barcode of the order number, "Thank
+   you"); then "Save as picture" or "View invoice". Still for shoppers who prefer less motion. The same
+   reel's "hold to confirm" button suits Delete my account (item 8).
+10. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
 
 **ERP session** (section 6): items 4 and 29 to 33 are **built and live (8 Dec 2026)**. Left: item 34
 (delete my account by the shopper, with a code), item 17 (addresses abroad); WhatsApp templates
