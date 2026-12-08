@@ -1,31 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import JsBarcode from "jsbarcode";
+import { useEffect, useRef, useState } from "react";
 import type { Order } from "@/lib/account";
 import { SITE_NAME, formatINR } from "@/lib/site";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
-/** Bars for the order number: a barcode-style strip drawn from its letters (for looks; the order
- * number is printed under it). Each character gives three bars of varying width. */
-function bars(code: string) {
-  const out: { w: number; gap: number }[] = [];
-  for (const ch of `*${code}*`) {
-    const n = ch.charCodeAt(0);
-    out.push({ w: 1 + (n % 3), gap: 1 + ((n >> 2) % 2) }, { w: 1 + ((n >> 1) % 2), gap: 1 + ((n >> 3) % 3) }, { w: 2 + ((n >> 4) % 2), gap: 2 });
-  }
-  return out;
-}
+/* The order number as a real CODE128 barcode, the same kind as the shop's labels and Counter bills
+ * (ERP `barcode-encoding.ts`), with a white margin either side so scanners read it. The ERP's
+ * Counter scan box and Orders search find the order by it (`web_order_lookup`). */
+const BARCODE = { format: "CODE128", displayValue: false, lineColor: "#2a211b", background: "#fffdf8" } as const;
 
 const pay = (o: Order) => (o.method === "cod" ? "Pay on delivery" : "Paid online");
 
 /**
  * Order placed (the "Kitchen" UI reel, 7 Dec 2026: a checkout that prints a receipt the moment the
  * payment goes through): after the thank-you mark, a small printer prints a paper receipt that slides
- * down: the order, each piece, the total, how it is paid, the points, a barcode-style strip of the
- * order number. "Save as picture" draws the same receipt as a PNG; "View invoice" once there is one.
+ * down: the order, each piece, the total, how it is paid, the points, the order number's barcode. "Save as picture" draws the same receipt as a PNG; "View invoice" once there is one.
  * Shoppers who prefer less motion see it printed already (motion is in CSS).
  */
 export function Receipt({ order, points }: { order: Order; points: number }) {
@@ -40,7 +34,10 @@ export function Receipt({ order, points }: { order: Order; points: number }) {
     };
   }, []);
 
-  const strip = bars(order.code);
+  const code = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    if (code.current) JsBarcode(code.current, order.code, { ...BARCODE, width: 2, height: 46, margin: 14 });
+  }, [order.code]);
   return (
     <div className={`rc is-${stage}`} aria-live="polite">
       <div className="rc-printer" aria-hidden="true">
@@ -99,11 +96,7 @@ export function Receipt({ order, points }: { order: Order; points: number }) {
           </dl>
           <p className="rc-pay">{pay(order)}</p>
           {points > 0 ? <p className="rc-points">You earn {points} points on this order</p> : null}
-          <div className="rc-bars" aria-hidden="true">
-            {strip.map((b, i) => (
-              <i key={i} style={{ width: b.w * 2, marginRight: b.gap * 2 }} />
-            ))}
-          </div>
+          <svg ref={code} className="rc-barcode" role="img" aria-label={`Barcode of order ${order.code}`} />
           <p className="rc-code">{order.code}</p>
           <p className="rc-thanks">Thank you for shopping with us</p>
         </article>
@@ -192,16 +185,10 @@ async function saveReceipt(order: Order, points: number) {
     text(`You earn ${points} points on this order`, W / 2, "center", "20px Georgia, serif", "#1f6b3e");
     y += 34;
   }
-  let x = 0;
-  const strip = bars(order.code);
-  const total = strip.reduce((n, b) => n + b.w * 3 + b.gap * 3, 0);
-  x = (W - total) / 2;
-  g.fillStyle = "#2a211b";
-  for (const b of strip) {
-    g.fillRect(x, y, b.w * 3, 60);
-    x += b.w * 3 + b.gap * 3;
-  }
-  y += 90;
+  const bc = document.createElement("canvas");
+  JsBarcode(bc, order.code, { ...BARCODE, width: 3, height: 80, margin: 24 });
+  g.drawImage(bc, (W - bc.width) / 2, y - 10);
+  y += bc.height + 10;
   text(order.code, W / 2, "center", "20px monospace");
   y += 34;
   text("Thank you for shopping with us", W / 2, "center", "italic 20px Georgia, serif", "#6b6258");

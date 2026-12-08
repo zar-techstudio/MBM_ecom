@@ -275,8 +275,7 @@ body:has(main.home) .sf-footer-btn { color: var(--text-secondary); }
 .rc-sum .is-total dt { color: #2a211b; }
 .rc-pay { margin: 12px 0 2px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6e1f2a; }
 .rc-points { margin: 2px 0 0; color: #1f6b3e; }
-.rc-bars { display: flex; justify-content: center; align-items: stretch; height: 46px; margin: 16px 0 4px; }
-.rc-bars i { display: block; flex: none; background: #2a211b; }
+.rc-barcode { display: block; max-width: 100%; height: auto; margin: 12px auto 0; }
 .rc-code { margin: 0; letter-spacing: 0.3em; font-size: 0.8rem; }
 .rc-thanks { margin: 10px 0 0; font-style: italic; color: #6b6258; }
 .rc-actions { display: flex; justify-content: center; gap: 22px; margin-top: 12px; }
@@ -284,3 +283,4 @@ body:has(main.home) .sf-footer-btn { color: var(--text-secondary); }
 @keyframes rc-print { 0% { transform: translateY(-100%); } 12% { transform: translateY(-88%); } 30% { transform: translateY(-62%); } 48% { transform: translateY(-45%); } 66% { transform: translateY(-24%); } 84% { transform: translateY(-8%); } 100% { transform: none; } }
 @keyframes rc-blink { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .rc-paper, .rc-light { animation: none !important; } }
+.inv-barcode { display: block; grid-column: 1 / -1; max-width: 100%; height: auto; margin-top: 6px; }

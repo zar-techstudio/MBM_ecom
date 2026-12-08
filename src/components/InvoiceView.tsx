@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import JsBarcode from "jsbarcode";
+import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/lib/account";
 import { formatINR } from "@/lib/site";
 import { SignIn } from "./SignIn";
@@ -125,6 +126,7 @@ export function InvoiceView({ code }: { code: string }) {
                 <dt>Invoice</dt>
                 <dd>{inv.bill}</dd>
               </div>
+              <BillBarcode code={inv.bill} />
               <div>
                 <dt>Date</dt>
                 <dd>{day(inv.date)}</dd>
@@ -247,4 +249,17 @@ export function InvoiceView({ code }: { code: string }) {
       </div>
     </main>
   );
+}
+
+/** The bill number as a CODE128 barcode, like the shop's Counter bills, so staff can scan a printed or
+ * on-screen invoice at the Counter (returns, questions). */
+function BillBarcode({ code }: { code: string }) {
+  const ref = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    if (!ref.current || !code) return;
+    try {
+      JsBarcode(ref.current, code, { format: "CODE128", displayValue: false, width: 1.6, height: 38, margin: 10, lineColor: "#14110e", background: "#ffffff" });
+    } catch {}
+  }, [code]);
+  return <svg ref={ref} className="inv-barcode" role="img" aria-label={`Barcode of invoice ${code}`} />;
 }

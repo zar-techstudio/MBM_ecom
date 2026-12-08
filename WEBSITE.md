@@ -287,7 +287,7 @@ the owner asks.
    - Still waiting on the ERP: delivery abroad (country in the address, item 17).
 8. **Delete my account by the shopper** (owner, 8 Dec 2026; ERP item 34): today "Delete my account"
    on My profile opens WhatsApp to ask the shop; the owner deletes in the ERP (Customer care). To do:
-   the shopper deletes it there with a code on WhatsApp (see item 34).
+   the shopper deletes it there with a code on WhatsApp (see item 34; the ERP part is live since 8 Dec).
 9. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
 
 **ERP session** (section 6): items 4 and 29 to 33 are **built and live (8 Dec 2026)**. Left: item 34
@@ -591,9 +591,12 @@ newest); custom tailoring with step icons; Recently viewed.
   the thank-you message, a small dark printer ("Printing your receipt…", then a green "Receipt printed")
   slides out a paper receipt with a torn edge: logo, order number and date, each piece with its size and
   price, items, discount, delivery, total, "Paid online" or "Pay on delivery", "You earn X points", a
-  barcode-style strip of the order number (for looks, not for scanning), "Thank you". "Save as
-  picture" draws the same receipt as a PNG (`MAQDOOMS-order-<code>.png`); "View invoice" once the
-  order has a bill. Printed at once for shoppers who prefer less motion. Checked 8 Dec with a sample
+  real **CODE128 barcode of the website order number** (W + 5 digits; the same barcode kind as the
+  shop's labels and Counter bills, `jsbarcode` 3.12.3 as in the ERP), "Thank you". "Save as
+  picture" draws the same receipt as a PNG (`MAQDOOMS-order-<code>.png`, barcode included); "View
+  invoice" once the order has a bill. The invoice page shows the bill number (B number) as a
+  CODE128 barcode too. Checked 8 Dec: both barcodes read back correctly with a barcode reader
+  (receipt at 390, 340 and 1440 px, the saved picture, the invoice). Printed at once for shoppers who prefer less motion. Checked 8 Dec with a sample
   order at 390, 340 and 1440 px.
 - **Order page points** (7 Dec 2026): for confirmed to delivered orders, "You earn X points on this
   order (worth ₹Y). They can be used 7 days after delivery." Worked out with the ERP's points rule
@@ -1111,7 +1114,7 @@ the existing storefront functions (same names and arguments).
    the GST portal's format (B2C large and small, HSN summary, credit notes) for Counter and website
    bills. (From the reel about e-commerce GST files; marketplace report import only if the shop
    sells on Amazon, Flipkart or Meesho.)
-34. **Delete my account by the shopper, with a code (owner, 8 Dec 2026; DPDP Act).** Today only the
+34. **Delete my account by the shopper, with a code (owner, 8 Dec 2026; DPDP Act). Built and live in the ERP 8 Dec 2026 (`storefront_delete_preview`, OTP purpose "delete", `storefront_delete_account`; see `STOREFRONT_API.md`); the website screen is still to do.** Today only the
    Owner can delete (`owner_delete_customer`, Customer care). Wanted: the shopper deletes their own
    account on the website. `POST /api/shop/otp` gets a purpose "delete" (the code goes by WhatsApp to the
    account's mobile, or by email when there is no mobile); `storefront_delete_account(p_session, p_code)`
@@ -1122,6 +1125,11 @@ the existing storefront functions (same names and arguments).
    Also `storefront_delete_preview(p_session)` → `{ points, pending, open_orders, bills }` so the website
    can say what goes and what stays before the code is sent. Website: a "Delete my account" screen on My
    profile (what is lost, what the law keeps, the code, a final confirm), then signed out.
+35. **Website order number as a barcode (8 Dec 2026).** The order receipt carries a CODE128 barcode of
+   the website order number (W + 5 digits); no new number series (W for website orders, B for every
+   bill). Website side done 8 Dec (receipt and its saved picture; the invoice shows the B number's
+   barcode). ERP side being built 8 Dec (`web_order_lookup`: the Counter scan box and the Orders search find
+   the order, and its bill once shipped; the B-number scan places also take a shipped order's W number).
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---
