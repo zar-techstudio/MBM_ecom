@@ -409,6 +409,21 @@ newest); custom tailoring with step icons; Recently viewed.
   (remembered); 12 at a time with a "Show 12 more" button under "Showing 12 of 32 pieces" (8 Dec
   2026; was endless scrolling, which the reels found lowers purchases); sort by price, price ranges,
   in stock.
+- **Phone changes of 8 Dec 2026 (owner's screenshots):**
+  - Header: the logo in the middle; on pages without the bottom bar (product, bag, checkout) search
+    moves beside the menu so two icons sit on each side.
+  - The footer's dark strip runs on under the bottom bar (no band of page colour behind it).
+  - "₹X more for free delivery" / "Your bag gets free delivery": a small pill just above the bottom
+    bar on the browsing pages (home, shop, MAHIB, search, wishlist) while the bag has pieces; tapping
+    it opens the bag. Uses the ERP's free-delivery amount.
+  - Filter: on phones the row of pills is one round filter button in the middle of the "32 Pieces"
+    row; once scrolled past it floats at the top centre (below the header when that shows). It opens
+    a panel (`FilterSheet`): sort, price, in stock only, Clear all, "Show N pieces"; the number on it
+    is how many filters are on. Desktop keeps the row of pills.
+  - Address form: name and mobile we know show as one line with "Change"; the PIN code fills in the
+    city and state (`/api/pincode`, India Post's directory, kept a day; if it finds nothing the city
+    and state boxes show); area and landmark behind "+ Add area or landmark". A new address is three
+    boxes to fill instead of eight. The state list moved to `src/lib/states.ts` (shared with the server).
 - **Product video in the photos** (8 Dec 2026, `ProductGallery`): when staff add a video to a
   product in the ERP, it is the second slide on the product page (after the main photo), with a ▶
   thumbnail on desktop. It plays muted on a loop while shown; a tap or click turns the sound on or

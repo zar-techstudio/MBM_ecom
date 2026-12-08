@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useShop } from "@/lib/shop-store";
+import { formatINR } from "@/lib/site";
 
 /* Pages with their own buy bar at the bottom (product, bag, checkout) and one-off pages don't
  * get the tab bar. */
@@ -86,11 +87,17 @@ function TabIcon({ tab }: { tab: Tab }) {
  * into the bar and slides it across; after a moment it sinks back into the bar (motion.css). The
  * current place is the maroon tab with a gold underline.
  */
-export function TabBar() {
+export function TabBar({ freeFrom = null }: { freeFrom?: number | null }) {
   const path = usePathname() || "/";
   const { bag } = useShop();
   const show = !HIDDEN.test(path);
   const pieces = bag.reduce((n, l) => n + l.qty, 0);
+  // Free delivery progress above the bar while the bag has pieces (reels: on the browsing pages, not
+  // only in the bag). Saved bag prices; the bag and checkout work out the real amount.
+  const bagTotal = bag.reduce((n, l) => n + (l.price_min_paise ?? 0) * l.qty, 0);
+  // Only while browsing; on account and form pages it would sit over buttons.
+  const browsing = /^\/($|shop|mahib|search|wishlist)/.test(path);
+  const free = freeFrom && pieces && browsing ? { done: bagTotal >= freeFrom, left: freeFrom - bagTotal } : null;
   // On the home page the bar comes up once the shopper scrolls, so it never covers the hero buttons.
   const home = path === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -174,6 +181,11 @@ export function TabBar() {
   const up = pop == null ? null : TABS[pop];
   return (
     <nav className={`tabbar tone-${on?.tone ?? "ivory"}${home && !scrolled ? " is-tucked" : ""}`} aria-label="Main">
+      {free && pop == null ? (
+        <Link href="/bag" className={`tabbar-free${free.done ? " is-done" : ""}`}>
+          {free.done ? "Your bag gets free delivery" : `${formatINR(free.left)} more for free delivery`}
+        </Link>
+      ) : null}
       {up ? (
         <span ref={bubble} className="tabbar-bubble" style={{ transform: `translateX(${pop! * 100}%)` }} aria-hidden="true">
           <span className={`tabbar-bubble-in${sinking ? " is-sinking" : ""}`}>

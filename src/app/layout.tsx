@@ -61,6 +61,7 @@ async function welcomeRule(): Promise<Welcome | null> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const welcome = await welcomeRule();
+  const freeFrom = (await getSettings().catch(() => null))?.free_delivery_from_paise ?? null;
   return (
     // data-scroll-behavior: page changes jump straight to the top instead of smooth-scrolling there
     <html lang="en" data-scroll-behavior="smooth" className={`${cinzel.variable} ${cormorant.variable} ${jakarta.variable}`}>
@@ -75,7 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <IntroSplash />
         <ScrollToTop />
         <AddedSheet />
-        <TabBar />
+        <TabBar freeFrom={freeFrom} />
         <OfflineReady />
         <WelcomeCard welcome={welcome} />
         <CookieBanner />

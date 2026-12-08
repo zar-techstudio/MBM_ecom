@@ -1,5 +1,6 @@
 "use client";
 
+import { FilterButton } from "./FilterSheet";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ProductCard as Card } from "@/lib/catalogue";
@@ -245,6 +246,23 @@ export function ProductGrid({ products, empty }: { products: Card[]; empty: stri
           <p className="sf-tools-count">
             {list.length} {list.length === 1 ? "Piece" : "Pieces"}
           </p>
+          <FilterButton
+            active={(sort !== "featured" ? 1 : 0) + (range ? 1 : 0) + (inStock ? 1 : 0)}
+            count={list.length}
+            sort={sort}
+            onSort={reset(setSort)}
+            range={range}
+            ranges={usable}
+            onRange={reset(setRange)}
+            inStock={inStock}
+            onInStock={reset(setInStock)}
+            onClear={() => {
+              setSort("featured");
+              setRange("");
+              setInStock(false);
+              setShown(PAGE);
+            }}
+          />
           <div className="sf-view" role="group" aria-label="Layout">
             <button type="button" className={view === "grid" ? "on" : undefined} aria-pressed={view === "grid"} aria-label="Grid" onClick={() => pickView("grid")}>
               <svg viewBox="0 0 20 20" aria-hidden="true">

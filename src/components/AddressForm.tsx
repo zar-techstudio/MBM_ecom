@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { STATES, api, refreshMe, type Address } from "@/lib/account";
 
 const DRAFT = "mbm-address-draft";
@@ -25,7 +25,14 @@ function writeDraft(d: Draft | null) {
   } catch {}
 }
 
-/** Add or edit a delivery address. The state decides GST (Telangana: CGST+SGST, else IGST). */
+/**
+ * Add or edit a delivery address. The state decides GST (Telangana: CGST+SGST, else IGST).
+ *
+ * Short form (owner, 8 Dec 2026, from the reels: fewer boxes, the PIN code does the work): the name
+ * and mobile we already know show as one line ("Change" opens them); the PIN code fills in the city
+ * and state (India Post, through /api/pincode), shown as one line; area and landmark wait behind
+ * "+ Add area or landmark". Any box opens again when it is needed or a lookup finds nothing.
+ */
 export function AddressForm({
   initial,
   defaultName,
@@ -55,6 +62,12 @@ export function AddressForm({
   }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const knownWho = Boolean(a.name.trim() && /^\d{10}$/.test(a.phone.replace(/\D/g, "")));
+  const [whoOpen, setWhoOpen] = useState(!knownWho);
+  const [placeOpen, setPlaceOpen] = useState(false);
+  const [looking, setLooking] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(Boolean(a.line2 || a.landmark));
+  const lastPin = useRef(a.pincode);
   const change = (next: (x: typeof a) => typeof a) =>
     setA((x) => {
       const n = next(x);
@@ -64,7 +77,37 @@ export function AddressForm({
   const set = (k: keyof typeof a) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     change((x) => ({ ...x, [k]: e.target.value }));
 
+  // A full PIN code fills in the city and state (only when it changes, so an edit keeps its own).
+  useEffect(() => {
+    const pin = a.pincode;
+    if (!/^[1-9]\d{5}$/.test(pin) || pin === lastPin.current) return;
+    lastPin.current = pin;
+    let live = true;
+    const t = window.setTimeout(() => setLooking(true), 0);
+    fetch(`/api/pincode?pin=${pin}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((v: { city: string; state: string } | null) => {
+        if (!live) return;
+        if (v) {
+          change((x) => ({ ...x, city: v.city, state: v.state }));
+          setPlaceOpen(false);
+        } else setPlaceOpen(true);
+      })
+      .catch(() => live && setPlaceOpen(true))
+      .finally(() => live && setLooking(false));
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [a.pincode]);
+
   const save = async () => {
+    if (!a.city.trim()) {
+      setPlaceOpen(true);
+      setError("Enter your city");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -87,58 +130,90 @@ export function AddressForm({
         void save();
       }}
     >
-      <div className="field-row">
-        <label className="field">
-          <span>Full name</span>
-          <input value={a.name} onChange={set("name")} autoComplete="name" required maxLength={80} />
-        </label>
-        <label className="field">
-          <span>Mobile</span>
-          <small className="field-hint">10 digits, for the courier</small>
-          <input value={a.phone} onChange={set("phone")} type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={15} />
-        </label>
-      </div>
+      {whoOpen ? (
+        <div className="field-row">
+          <label className="field">
+            <span>Full name</span>
+            <input value={a.name} onChange={set("name")} autoComplete="name" required maxLength={80} />
+          </label>
+          <label className="field">
+            <span>Mobile</span>
+            <small className="field-hint">10 digits, for the courier</small>
+            <input value={a.phone} onChange={set("phone")} type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={15} />
+          </label>
+        </div>
+      ) : (
+        <p className="addr-line">
+          <span>
+            Deliver to <strong>{a.name}</strong> · {a.phone}
+          </span>
+          <button type="button" className="co-link" onClick={() => setWhoOpen(true)}>
+            Change
+          </button>
+        </p>
+      )}
+      <label className="field">
+        <span>PIN code</span>
+        <input
+          value={a.pincode}
+          onChange={(e) => change((x) => ({ ...x, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) }))}
+          inputMode="numeric"
+          autoComplete="postal-code"
+          placeholder="6 digits"
+          required
+          pattern="\d{6}"
+          title="6-digit PIN code"
+        />
+      </label>
+      {looking ? (
+        <p className="addr-line is-quiet">Finding your city…</p>
+      ) : !placeOpen && a.city && a.state ? (
+        <p className="addr-line">
+          <span>
+            {a.city}, {a.state}
+          </span>
+          <button type="button" className="co-link" onClick={() => setPlaceOpen(true)}>
+            Change
+          </button>
+        </p>
+      ) : placeOpen || a.city ? (
+        <div className="field-row">
+          <label className="field">
+            <span>City</span>
+            <input value={a.city} onChange={set("city")} autoComplete="address-level2" required maxLength={60} />
+          </label>
+          <label className="field">
+            <span>State</span>
+            <select value={a.state} onChange={set("state")} autoComplete="address-level1" required>
+              {STATES.map((st) => (
+                <option key={st}>{st}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
       <label className="field">
         <span>House / flat, street</span>
         <small className="field-hint">e.g. 22-7-176, Moghalpura</small>
         <input value={a.line1} onChange={set("line1")} autoComplete="address-line1" required maxLength={120} />
       </label>
-      <label className="field">
-        <span>Area, colony (optional)</span>
-        <input value={a.line2 ?? ""} onChange={set("line2")} autoComplete="address-line2" maxLength={120} />
-      </label>
-      <label className="field">
-        <span>Landmark (optional)</span>
-        <small className="field-hint">e.g. near Charminar</small>
-        <input value={a.landmark ?? ""} onChange={set("landmark")} maxLength={80} />
-      </label>
-      <div className="field-row field-row-3">
-        <label className="field">
-          <span>City</span>
-          <input value={a.city} onChange={set("city")} autoComplete="address-level2" required maxLength={60} />
-        </label>
-        <label className="field">
-          <span>State</span>
-          <select value={a.state} onChange={set("state")} autoComplete="address-level1" required>
-            {STATES.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>PIN code</span>
-          <small className="field-hint">6 digits</small>
-          <input
-            value={a.pincode}
-            onChange={(e) => change((x) => ({ ...x, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) }))}
-            inputMode="numeric"
-            autoComplete="postal-code"
-            required
-            pattern="\d{6}"
-            title="6-digit PIN code"
-          />
-        </label>
-      </div>
+      {moreOpen ? (
+        <div className="field-row">
+          <label className="field">
+            <span>Area, colony (optional)</span>
+            <input value={a.line2 ?? ""} onChange={set("line2")} autoComplete="address-line2" maxLength={120} />
+          </label>
+          <label className="field">
+            <span>Landmark (optional)</span>
+            <small className="field-hint">e.g. near Charminar</small>
+            <input value={a.landmark ?? ""} onChange={set("landmark")} maxLength={80} />
+          </label>
+        </div>
+      ) : (
+        <button type="button" className="co-link addr-more" onClick={() => setMoreOpen(true)}>
+          + Add area or landmark (optional)
+        </button>
+      )}
       {error ? (
         <p className="co-error" role="alert">
           {error}
