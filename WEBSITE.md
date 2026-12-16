@@ -585,7 +585,8 @@ newest); custom tailoring with step icons; Recently viewed.
   to MAQDOOM'S Big Mall", then on. "Resend code" with a countdown ("Resend in 0:24") and "Change
   number" under it. One real input underneath (typing, paste, the phone's code autofill). Used for
   sign-in, adding a mobile at checkout and forgot password. "Reduce motion": the same without the
-  movement. Checked 16 Dec at 390, 340 and 1440 px with a fake ERP (wrong and right codes).
+  movement. Checked 16 Dec at 390, 340 and 1440 px with a fake ERP (wrong and right codes). Live 16 Dec
+  (version a39cc41f).
 - **Sign-in (7 Dec 2026):** a mobile number or an email and a one-time code; WhatsApp for a mobile,
   email for an email (only when the ERP offers it). **No SMS** (owner), even if the ERP offers it.
   A country picker sits in front of the number, with the countries the ERP lists (India first);
