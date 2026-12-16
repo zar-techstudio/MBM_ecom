@@ -577,6 +577,15 @@ newest); custom tailoring with step icons; Recently viewed.
   button and the Undo bar move above it). Checkout has the same bar with the Pay / Place order
   button once an address is chosen. The address form shows a short example under Mobile, House,
   Landmark and PIN code.
+- **Code boxes (owner's reference reel, 16 Dec 2026; `CodeInput`, `code-input.css`):** the one-time
+  code is two pills of three. Maroon ink fills each pill as digits come (a caret in the next slot);
+  at 6 digits the pills join (the dash becomes a dot) and a gold shimmer runs while it is checked;
+  a wrong code drains the ink, grey digits, a red "!", a shake and the message, then the boxes clear;
+  a right code bends the pill into a tick that turns green in a circle, "Verified · You're signed in
+  to MAQDOOM'S Big Mall", then on. "Resend code" with a countdown ("Resend in 0:24") and "Change
+  number" under it. One real input underneath (typing, paste, the phone's code autofill). Used for
+  sign-in, adding a mobile at checkout and forgot password. "Reduce motion": the same without the
+  movement. Checked 16 Dec at 390, 340 and 1440 px with a fake ERP (wrong and right codes).
 - **Sign-in (7 Dec 2026):** a mobile number or an email and a one-time code; WhatsApp for a mobile,
   email for an email (only when the ERP offers it). **No SMS** (owner), even if the ERP offers it.
   A country picker sits in front of the number, with the countries the ERP lists (India first);

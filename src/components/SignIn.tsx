@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, mergeAfterSignIn, refreshMe, setMe, type Me } from "@/lib/account";
 import { useTurnstile } from "@/lib/turnstile";
+import { CodeInput, type CodeState } from "./CodeInput";
 import { PasswordField } from "./PasswordField";
 
 // No SMS for now (owner): a mobile gets its code by WhatsApp, an email by email.
@@ -42,6 +43,10 @@ function askForNewPassword(go: (path: string) => void) {
   }
   if (window.location.pathname.startsWith("/account")) go("/account/profile");
 }
+
+/** Long enough to see the code checked, wrong or right (CodeInput); at once for "reduce motion". */
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pause = (ms: number) => new Promise((r) => window.setTimeout(r, still() ? 0 : ms));
 
 /** A country's flag from its two letters (shown as letters where flags are not drawn). */
 const flag = (code: string) => String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
@@ -107,6 +112,7 @@ export function SignIn({
   const [password, setPassword] = useState("");
   const [reset, setReset] = useState(false); // "Forgot password?": a new one after the code
   const [code, setCode] = useState("");
+  const [codeState, setCodeState] = useState<CodeState>("typing");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -174,6 +180,7 @@ export function SignIn({
       });
       setStep("code");
       setCode("");
+      setCodeState("typing");
       setWait(30);
       window.setTimeout(() => codeInput.current?.focus(), 50);
     } catch (e) {
@@ -183,10 +190,21 @@ export function SignIn({
     }
   };
 
+  /** A wrong code: the ink drains with a red "!", then the boxes clear for another try. */
+  const wrongCode = async (message: string) => {
+    setCodeState("wrong");
+    setError(message);
+    await pause(950);
+    setCode("");
+    setCodeState("typing");
+    codeInput.current?.focus();
+  };
+
   const verify = async (value = code) => {
-    if (value.length < 4) return;
+    if (value.length < 6 || busy) return;
     setBusy(true);
     setError(null);
+    setCodeState("checking");
     try {
       if (phoneOnly) {
         const r = await api<{ ok: boolean; me?: Me; joined?: boolean; error?: string }>("verify-phone", {
@@ -194,9 +212,11 @@ export function SignIn({
           code: value,
         });
         if (!r.ok) {
-          setError(r.error ?? "That code didn't work. Please try again.");
+          await wrongCode(r.error ?? "That code didn't work. Please try again.");
           return;
         }
+        setCodeState("right");
+        await pause(1300);
         if (r.me) setMe(r.me);
         else await refreshMe();
         onDone?.({ joined: Boolean(r.joined) });
@@ -207,14 +227,18 @@ export function SignIn({
         code: value,
       });
       if (!r.ok) {
-        setError(r.error ?? "That code didn't work. Please try again.");
+        await wrongCode(r.error ?? "That code didn't work. Please try again.");
         return;
       }
+      setCodeState("right");
+      await pause(1300);
       await mergeAfterSignIn();
       if (reset) askForNewPassword(router.push);
       if (r.needs_name) setStep("name");
       else onDone?.();
     } catch (e) {
+      // not a wrong code (network, too many tries): keep the digits and say what happened
+      setCodeState("typing");
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -264,7 +288,7 @@ export function SignIn({
   };
 
   const heading =
-    step === "name" ? "Welcome! What should we call you?" : withPassword ? "Sign in with your password" : title;
+    step === "name" ? "Welcome! What should we call you?" : step === "code" && codeState === "right" ? "Verified" : step === "code" ? "Enter the code" : withPassword ? "Sign in with your password" : title;
 
   return (
     <div className="signin">
@@ -378,44 +402,44 @@ export function SignIn({
             void verify();
           }}
         >
-          <label className="field">
-            <span>
-              Enter the 6-digit code sent by {CHANNEL_TEXT[way]} to {shown}
-            </span>
-            <input
-              ref={codeInput}
-              className="field-code"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={code}
-              onChange={(e) => {
-                const v = e.target.value.replace(/\D/g, "").slice(0, 6);
-                setCode(v);
-                if (v.length === 6) void verify(v);
-              }}
-              placeholder="••••••"
-              required
-            />
-          </label>
-          <button className="co-btn" disabled={busy || code.length < 4}>
-            {busy ? "Checking…" : "Continue"}
-          </button>
-          <p className="co-small">
-            <button type="button" className="co-link" onClick={() => setStep("target")}>
-              {email ? "Change email" : "Change number"}
-            </button>
-            {" · "}
-            {wait > 0 ? (
-              <span>Send again in {wait}s</span>
+          <p className="otp-sent">
+            {codeState === "right" ? (
+              <>You&rsquo;re signed in to MAQDOOM&rsquo;S Big Mall.</>
             ) : (
               <>
-                <button type="button" className="co-link" onClick={() => void send()} disabled={busy}>
-                  Send again
-                </button>
+                Enter the 6-digit code we sent by {CHANNEL_TEXT[way]} to <strong>{shown}</strong>
               </>
             )}
           </p>
+          <CodeInput
+            ref={codeInput}
+            value={code}
+            state={codeState}
+            label={`6-digit code sent to ${shown}`}
+            onChange={(v) => {
+              setCode(v);
+              if (error) setError(null);
+              if (v.length === 6) void verify(v);
+            }}
+          />
+          {codeState === "right" ? null : (
+            <>
+              <p className="otp-resend">
+                <button type="button" onClick={() => void send()} disabled={busy || wait > 0}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" />
+                  </svg>
+                  Resend code
+                </button>
+                {wait > 0 ? <span>Resend in 0:{String(wait).padStart(2, "0")}</span> : null}
+              </p>
+              <p className="co-small otp-change">
+                <button type="button" className="co-link" onClick={() => setStep("target")}>
+                  {email ? "Change email" : "Change number"}
+                </button>
+              </p>
+            </>
+          )}
         </form>
       ) : (
         <form
