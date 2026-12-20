@@ -37,8 +37,9 @@ const actions: Record<string, (b: Body, req: Request) => Promise<unknown>> = {
     const ip = clientIp(req);
     const channel = str(b.channel) === "email" ? "email" : "whatsapp";
     await checkHuman(str(b.turnstile, 4096), ip);
-    // "phone" asks for a code to add a mobile number to the signed-in account (before checkout).
-    const session = b.purpose === "phone" ? await requireSession() : undefined;
+    // "phone" / "email" ask for a code to add a mobile number or an email to the signed-in account
+    // (checkout, My profile; WEBSITE.md 6, item 36).
+    const session = b.purpose === "phone" || b.purpose === "email" ? await requireSession() : undefined;
     return erpPost("/api/shop/otp", { target: str(b.target, 120), channel, ...(session ? { session } : {}) }, ip);
   },
   async verify(b) {
@@ -69,6 +70,14 @@ const actions: Record<string, (b: Body, req: Request) => Promise<unknown>> = {
     return rpc("storefront_verify_phone", {
       p_session: await requireSession(),
       p_phone: str(b.phone, 20),
+      p_code: str(b.code, 10),
+    });
+  },
+  /** Makes an email the account's sign-in email; an empty email-only account with it joins this one. */
+  async "verify-email"(b) {
+    return rpc("storefront_verify_email", {
+      p_session: await requireSession(),
+      p_email: str(b.email, 120),
       p_code: str(b.code, 10),
     });
   },

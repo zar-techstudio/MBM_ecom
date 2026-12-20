@@ -88,21 +88,28 @@ const WA = (
  * same number or email and a password; "Forgot password?" signs in with a code and then asks for
  * a new one. Then (first time only) the shopper's name.
  * With mode "phone": add and confirm a mobile number on the signed-in account (needed before
- * checkout); if that number already has showroom bills, the account joins that customer.
+ * checkout); if that number already has an account, this one joins it.
+ * With mode "email": add, confirm or change the signed-in account's email (My profile); it then opens
+ * this account by code, password and Google, and an empty account with that email joins this one.
  */
 export function SignIn({
   title = "Sign in",
   onDone,
   mode = "signin",
+  initial = "",
 }: {
   title?: string;
   onDone?: (info?: { joined?: boolean }) => void;
-  mode?: "signin" | "phone";
+  mode?: "signin" | "phone" | "email";
+  /** What the box starts with (an email typed earlier, to confirm). */
+  initial?: string;
 }) {
   const phoneOnly = mode === "phone";
+  const emailOnly = mode === "email";
+  const adding = phoneOnly || emailOnly; // to the signed-in account, not signing in
   const router = useRouter();
   const [step, setStep] = useState<"target" | "code" | "name">("target");
-  const [target, setTarget] = useState("");
+  const [target, setTarget] = useState(initial);
   const [channels, setChannels] = useState<Channel[]>(["whatsapp"]);
   const [countries, setCountries] = useState<Country[]>([INDIA]);
   const [country, setCountry] = useState<Country>(INDIA);
@@ -148,8 +155,8 @@ export function SignIn({
     return () => window.clearTimeout(t);
   }, [wait]);
 
-  const email = !phoneOnly && isEmail(target);
-  const emailOffered = !phoneOnly && channels.includes("email");
+  const email = emailOnly || (!phoneOnly && isEmail(target));
+  const emailOffered = emailOnly || (!phoneOnly && channels.includes("email"));
   // The way the code goes for what was typed.
   const way: Channel = email ? "email" : "whatsapp";
   const sendTo = email ? target.trim() : fullNumber(target, country);
@@ -176,7 +183,7 @@ export function SignIn({
         target: sendTo,
         channel: way,
         turnstile,
-        ...(phoneOnly ? { purpose: "phone" } : {}),
+        ...(adding ? { purpose: mode } : {}),
       });
       setStep("code");
       setCode("");
@@ -206,11 +213,11 @@ export function SignIn({
     setError(null);
     setCodeState("checking");
     try {
-      if (phoneOnly) {
-        const r = await api<{ ok: boolean; me?: Me; joined?: boolean; error?: string }>("verify-phone", {
-          phone: sendTo,
-          code: value,
-        });
+      if (adding) {
+        const r = await api<{ ok: boolean; me?: Me; joined?: boolean; error?: string }>(
+          phoneOnly ? "verify-phone" : "verify-email",
+          phoneOnly ? { phone: sendTo, code: value } : { email: sendTo, code: value },
+        );
         if (!r.ok) {
           await wrongCode(r.error ?? "That code didn't work. Please try again.");
           return;
@@ -301,7 +308,7 @@ export function SignIn({
           }}
         >
           <label className="field">
-            <span>{phoneOnly ? "Mobile number" : emailOffered ? "Mobile number or email" : "Mobile number"}</span>
+            <span>{emailOnly ? "Email" : phoneOnly ? "Mobile number" : emailOffered ? "Mobile number or email" : "Mobile number"}</span>
             <div className={`field-phone${email ? " is-email" : ""}`}>
               {email ? null : (
                 <span className="field-cc">
@@ -322,14 +329,14 @@ export function SignIn({
                 </span>
               )}
               <input
-                type={emailOffered ? "text" : "tel"}
+                type={emailOnly ? "email" : emailOffered ? "text" : "tel"}
                 inputMode={emailOffered ? "email" : "numeric"}
-                autoComplete={emailOffered || withPassword ? "username" : "tel-national"}
+                autoComplete={emailOnly ? "email" : emailOffered || withPassword ? "username" : "tel-national"}
                 autoCapitalize="none"
                 spellCheck={false}
                 value={target}
                 onChange={(e) => changeTarget(e.target.value)}
-                placeholder={emailOffered ? "Mobile number or email" : country.code === "IN" ? "10-digit number" : "Mobile number"}
+                placeholder={emailOnly ? "name@example.com" : emailOffered ? "Mobile number or email" : country.code === "IN" ? "10-digit number" : "Mobile number"}
                 required
               />
             </div>
@@ -360,13 +367,13 @@ export function SignIn({
           ) : (
             <>
               <p className="co-small signin-note">
-                We&rsquo;ll send a one-time code by {CHANNEL_TEXT[way]}.{passwords ? null : " No password needed."}
+                We&rsquo;ll send a one-time code by {CHANNEL_TEXT[way]}.{passwords || adding ? null : " No password needed."}
               </p>
               <button className="co-btn signin-send" disabled={busy || !valid}>
                 {way === "whatsapp" ? WA : null}
                 {busy ? "Sending…" : "Send Verification Code"}
               </button>
-              {passwords && !phoneOnly ? (
+              {passwords && !adding ? (
                 <p className="co-small signin-alt">
                   <button
                     type="button"
@@ -383,7 +390,7 @@ export function SignIn({
               ) : null}
             </>
           )}
-          {google && !phoneOnly ? (
+          {google && !adding ? (
             <>
               <p className="signin-or">
                 <span>or</span>
@@ -404,7 +411,11 @@ export function SignIn({
         >
           <p className="otp-sent">
             {codeState === "right" ? (
-              <>You&rsquo;re signed in to MAQDOOM&rsquo;S Big Mall.</>
+              adding ? (
+                <>Confirmed. It&rsquo;s on your account now.</>
+              ) : (
+                <>You&rsquo;re signed in to MAQDOOM&rsquo;S Big Mall.</>
+              )
             ) : (
               <>
                 Enter the 6-digit code we sent by {CHANNEL_TEXT[way]} to <strong>{shown}</strong>

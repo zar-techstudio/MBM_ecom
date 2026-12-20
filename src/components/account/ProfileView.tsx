@@ -6,10 +6,11 @@ import { api, refreshMe, setMe, type Me } from "@/lib/account";
 import { usePoints } from "@/lib/account-data";
 import { formatINR, formatMobile } from "@/lib/site";
 import { PASSWORD_RULE, PasswordField, passwordProblem } from "../PasswordField";
-import { NEW_PASSWORD_KEY, signInOptions } from "../SignIn";
+import { NEW_PASSWORD_KEY, SignIn, signInOptions } from "../SignIn";
 import { AccountShell, Chevron, SignOutButton, shopWhatsApp } from "./AccountShell";
 
-/** My profile: details shown plainly with an Edit button, points at a glance, and the data controls. */
+/** My profile: details shown plainly with an Edit button, points at a glance, and the data controls.
+ *  The mobile and the email are added, confirmed or changed with a code (WEBSITE.md 6, item 36). */
 export function ProfileView() {
   return (
     <AccountShell title="My profile" intro="Your details and your account.">
@@ -20,17 +21,28 @@ export function ProfileView() {
 
 function Profile({ me }: { me: Me }) {
   const points = usePoints(true);
-  const [form, setForm] = useState<{ name: string; email: string } | null>(null);
+  const [form, setForm] = useState<{ name: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // adding (or changing) the mobile or the email with a code, and what happened last
+  const [adding, setAdding] = useState<"phone" | "email" | null>(null);
+  const [added, setAdded] = useState<{ what: "phone" | "email"; joined: boolean } | null>(null);
   const mobile = me.phone ? formatMobile(me.phone) : null;
+  const emailAction = !me.email ? "Add email" : me.email_verified ? "Change" : "Confirm";
+
+  const open = (what: "phone" | "email") => {
+    setForm(null);
+    setAdded(null);
+    setAdding(what);
+  };
 
   const save = async () => {
     if (!form) return;
     setError(null);
     setSaving(true);
     try {
-      setMe(await api<Me>("profile", { name: form.name, email: me.email_verified ? null : form.email }));
+      // the email is changed only with a code (below), so it is sent back as it is
+      setMe(await api<Me>("profile", { name: form.name, email: me.email }));
       setForm(null);
     } catch (e) {
       setError((e as Error).message);
@@ -44,8 +56,8 @@ function Profile({ me }: { me: Me }) {
       <section className="ac-section" aria-label="Personal details">
         <div className="ac-section-head">
           <h2>Personal details</h2>
-          {form ? null : (
-            <button type="button" className="ac-link" onClick={() => setForm({ name: me.name ?? "", email: me.email ?? "" })}>
+          {form || adding ? null : (
+            <button type="button" className="ac-link" onClick={() => setForm({ name: me.name ?? "" })}>
               Edit
             </button>
           )}
@@ -62,17 +74,6 @@ function Profile({ me }: { me: Me }) {
               <span>Name</span>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value.slice(0, 80) })} autoComplete="name" required />
             </label>
-            {me.email_verified ? (
-              <p className="field">
-                <span>Email</span>
-                <span className="acc-readonly">{me.email} · used to sign in, so it can’t be changed here</span>
-              </p>
-            ) : (
-              <label className="field">
-                <span>Email (optional, for invoices)</span>
-                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value.slice(0, 120) })} autoComplete="email" />
-              </label>
-            )}
             <div className="ac-form-actions">
               <button className="ac-btn" disabled={saving}>
                 {saving ? "Saving…" : "Save"}
@@ -94,15 +95,69 @@ function Profile({ me }: { me: Me }) {
               <dd>
                 {mobile ?? "Not added yet"}
                 {mobile && me.phone_verified !== false ? <span className="ac-chip is-good">Verified</span> : null}
+                {mobile || adding ? null : (
+                  <button type="button" className="ac-link ac-dd-action" onClick={() => open("phone")}>
+                    Add mobile number
+                  </button>
+                )}
               </dd>
             </div>
             <div>
               <dt>Email</dt>
-              <dd>{me.email || "Not added (optional, for invoices)"}</dd>
+              <dd>
+                {me.email || "Not added yet"}
+                {me.email ? (
+                  me.email_verified ? (
+                    <span className="ac-chip is-good">Verified</span>
+                  ) : (
+                    <span className="ac-chip is-moving">Not confirmed</span>
+                  )
+                ) : null}
+                {adding ? null : (
+                  <button type="button" className="ac-link ac-dd-action" onClick={() => open("email")}>
+                    {emailAction}
+                  </button>
+                )}
+              </dd>
             </div>
           </dl>
         )}
-        <p className="ac-muted">Your mobile number links your online orders and showroom bills, and your points.</p>
+        {adding ? (
+          <div className="ac-add">
+            <p className="ac-muted">
+              {adding === "phone"
+                ? "We’ll send a code by WhatsApp to confirm your number. If it already has an account with us (showroom bills or points), the two join into one."
+                : me.email_verified
+                  ? "We’ll send a code to your new email. After that, your old email no longer signs you in."
+                  : "We’ll send a code to confirm your email. Then you can sign in with it too, and an empty account with this email joins this one."}
+            </p>
+            <SignIn
+              key={adding}
+              title=""
+              mode={adding}
+              initial={adding === "email" && me.email && !me.email_verified ? me.email : ""}
+              onDone={(i) => {
+                setAdded({ what: adding, joined: Boolean(i?.joined) });
+                setAdding(null);
+              }}
+            />
+            <button type="button" className="ac-link is-quiet" onClick={() => setAdding(null)}>
+              Cancel
+            </button>
+          </div>
+        ) : null}
+        {added ? (
+          <p className="ac-ok" role="status">
+            {added.joined
+              ? "Your accounts are now joined: everything is in this one."
+              : added.what === "phone"
+                ? "Mobile number added."
+                : "Email confirmed. You can sign in with it now."}
+          </p>
+        ) : null}
+        <p className="ac-muted">
+          Your mobile number links your online orders and showroom bills, and your points. A confirmed email signs you in to the same account.
+        </p>
       </section>
 
       <PasswordSection hasPassword={me.has_password === true} signInAs={signInIds(me)} />

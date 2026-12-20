@@ -299,9 +299,10 @@ the owner asks.
 8. **Delete my account by the shopper** (owner, 8 Dec 2026; ERP item 34): today "Delete my account"
    on My profile opens WhatsApp to ask the shop; the owner deletes in the ERP (Customer care). To do:
    the shopper deletes it there with a code on WhatsApp (see item 34; the ERP part is live since 8 Dec).
-9. **One account for a mobile and an email** (owner's test, 20 Dec 2026; ERP item 36): an email
-   added in My profile is not verified, so signing in with it opens a second account. Waiting on the
-   ERP (`storefront_verify_email`); then My profile gets Add/Change email and Add mobile with a code.
+9. **One account for a mobile and an email** (owner's test, 20 Dec 2026; ERP item 36): ERP part live
+   20 Dec. **Website built 20 Dec, not deployed yet** (My profile: Add / Confirm / Change email and Add
+   mobile number with a code; section 6, item 36). After deploying: try it signed in on a phone, and
+   join the owner's two test accounts in the ERP (Customer care → Join another account).
 10. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
 
 **ERP session** (section 6): items 4 and 29 to 33 are **built and live (8 Dec 2026)**. Left: item 36
@@ -724,6 +725,7 @@ newest); custom tailoring with step icons; Recently viewed.
      `storefront_products_page` (not used yet), `storefront_home_featured`, `storefront_product`,
      `storefront_looks` (outfits; each piece has an optional dot `x`, `y` in % of the photo).
    - Sign-in: `storefront_sign_in_options`, `storefront_verify_code`, `storefront_verify_phone`,
+     `storefront_verify_email`,
      `storefront_sign_out`.
    - Account, quote, orders, invoices, points: `storefront_me`, `storefront_quote`,
      `storefront_place_order`, `storefront_order`, `storefront_invoice`, `storefront_points`, …
@@ -1182,9 +1184,16 @@ the existing storefront functions (same names and arguments).
    the same day: after "Save password", My profile no longer says the email works with it unless the
    email is verified, and the phone's password manager saves the password under the mobile number
    (a hidden `username` field), not under the contact email. Live 20 Dec 2026 (version d5e79819).
-   Website (once the ERP has it): My profile's email becomes "Add email" / "Change email" with a code
-   (the same CodeInput boxes), "Add mobile number" for email-only accounts, "Verified" chips on both,
-   and a "Your accounts are now joined" note on `joined`.
+   **ERP: live 20 Dec 2026** (ERP Worker `ae378775`; `storefront_verify_email`, joins in both
+   directions, the Owner's "Join another account into this one" in Customer care, which also finds
+   a customer by email; bills, jobs, the points history and reviews never move).
+   **Website: built 20 Dec 2026, not deployed yet.** My profile's Edit changes the name only. The
+   Mobile row has "Add mobile number" (email-only accounts) and the Email row "Add email" /
+   "Confirm" (an email typed earlier, "Not confirmed" chip) / "Change" (verified), each opening the
+   code step under the details (`SignIn` modes `"phone"` and `"email"`; the same CodeInput boxes and
+   Turnstile), "Verified" chips on both, and "Your accounts are now joined: everything is in this
+   one." on `joined`. Server: `otp` takes `purpose: "email"`, new action `verify-email`. Checked
+   with faked account answers at 390, 340 and 1280 px; not yet with a real signed-in shopper.
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---

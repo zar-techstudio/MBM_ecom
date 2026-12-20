@@ -172,6 +172,12 @@
 .ac-details div:first-child { border-top: 0; }
 .ac-details dt { font-size: 0.88rem; color: #7a7066; }
 .ac-details dd { display: flex; flex-wrap: wrap; align-items: center; margin: 0; font-size: 0.95rem; font-weight: 600; color: #2a211b; overflow-wrap: anywhere; }
+/* My profile: Add / Confirm / Change at the end of the mobile and email rows, the code step under them (item 36) */
+.ac-details dd .ac-dd-action { margin-left: auto; min-height: 32px; padding-left: 12px; font-size: 0.86rem; }
+.ac-add { margin-top: 8px; padding: 14px 16px 6px; border: 1px solid #eadfcd; border-radius: 14px; background: #fffaf2; }
+.ac-add > .ac-muted { margin: 0 0 4px; }
+.ac-add > .ac-link { margin-top: 2px; }
+.ac-ok { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: #e5f2e8; font-size: 0.9rem; font-weight: 600; line-height: 1.45; color: #1f6b3e; }
 
 /* Silver and Gold under the member card (TierPanel): the level, its rate, the way to the next one */
 .ac-tier { max-width: 480px; margin: -8px auto 16px; padding: 16px; border-radius: 14px; background: #f7ecd6; }
