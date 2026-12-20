@@ -299,6 +299,9 @@ the owner asks.
 8. **Delete my account by the shopper** (owner, 8 Dec 2026; ERP item 34): today "Delete my account"
    on My profile opens WhatsApp to ask the shop; the owner deletes in the ERP (Customer care). To do:
    the shopper deletes it there with a code on WhatsApp (see item 34; the ERP part is live since 8 Dec).
+10. **One account for a mobile and an email** (owner's test, 20 Dec 2026; ERP item 36): an email
+   added in My profile is not verified, so signing in with it opens a second account. Waiting on the
+   ERP (`storefront_verify_email`); then My profile gets Add/Change email and Add mobile with a code.
 9. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
 
 **ERP session** (section 6): items 4 and 29 to 33 are **built and live (8 Dec 2026)**. Left: item 34
@@ -1151,6 +1154,32 @@ the existing storefront functions (same names and arguments).
    bill). Website side done 8 Dec (receipt and its saved picture; the invoice shows the B number's
    barcode). ERP side being built 8 Dec (`web_order_lookup`: the Counter scan box and the Orders search find
    the order, and its bill once shipped; the B-number scan places also take a shipped order's W number).
+36. **One account for a mobile and an email (owner's test, 20 Dec 2026).** The owner signed in with a
+   mobile, added an email in My profile, then signed in with that email: a second, email-only account
+   opened, without the number. Cause: the email typed in My profile is saved by
+   `storefront_upsert_profile` as a contact detail only (`email_verified` stays false), and sign-in by
+   email (code, password or Google) only finds an account whose email is verified. The other way
+   round works only at checkout (`storefront_verify_phone`, "mobile before checkout"). Wanted:
+   - **Verify an email on the signed-in account:** `POST /api/shop/otp { target: "<email>", channel:
+     "email", session }` sends a code to that email for the account (as `session` already does for a
+     mobile), and `storefront_verify_email(p_session, p_email, p_code)` → `{ ok: true, me, joined? }` or
+     `{ ok: false, error }` sets `email_verified`, so from then on the email (code, password, Google)
+     opens this same account.
+   - **Joining:** if that email already has an email-only account with nothing in it (no orders, no
+     points, no bills), it joins this one: its bag, wishlist and addresses move over, its sign-ins
+     (password, Google link) move or are dropped, and the empty account is removed (`joined: true`).
+     If that account has its own mobile, orders or points, refuse with "This email belongs to another
+     account. Sign in with that email", the same rule as for numbers; staff sort it out.
+   - **Mobile on My profile, not only at checkout:** the website will offer "Add mobile number" on My
+     profile for email-only accounts with the existing `storefront_verify_phone`. Please confirm it
+     joins an *empty* mobile-only website account the same way (today it joins a number with showroom
+     bills or points; unclear for a number that only signed in on the website).
+   - **Changing a verified email** later: same code step to the new email (the old one stops working).
+   - **Staff:** a way to merge two accounts of the same person (Customer care), for the owner's test
+     accounts and for real shoppers who already split.
+   Website (once the ERP has it): My profile's email becomes "Add email" / "Change email" with a code
+   (the same CodeInput boxes), "Add mobile number" for email-only accounts, "Verified" chips on both,
+   and a "Your accounts are now joined" note on `joined`.
 Done: home featured for both sections (staff pick any piece; the website shows exactly those).
 
 ---
