@@ -1181,7 +1181,7 @@ the existing storefront functions (same names and arguments).
    and the Google account for that same email (no mobile, 0 points) stay apart. Website fix done
    the same day: after "Save password", My profile no longer says the email works with it unless the
    email is verified, and the phone's password manager saves the password under the mobile number
-   (a hidden `username` field), not under the contact email.
+   (a hidden `username` field), not under the contact email. Live 20 Dec 2026 (version d5e79819).
    Website (once the ERP has it): My profile's email becomes "Add email" / "Change email" with a code
    (the same CodeInput boxes), "Add mobile number" for email-only accounts, "Verified" chips on both,
    and a "Your accounts are now joined" note on `joined`.
