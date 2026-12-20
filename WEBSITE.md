@@ -304,8 +304,8 @@ the owner asks.
    ERP (`storefront_verify_email`); then My profile gets Add/Change email and Add mobile with a code.
 10. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
 
-**ERP session** (section 6): items 4 and 29 to 33 are **built and live (8 Dec 2026)**. Left: item 34
-(delete my account by the shopper, with a code), item 17 (addresses abroad); WhatsApp templates
+**ERP session** (section 6): items 4 and 29 to 33 are **built and live (8 Dec 2026)**. Left: item 36
+(one account for a mobile and an email: verify an email on the account, asked 20 Dec 2026), item 17 (addresses abroad); WhatsApp templates
 waiting for Meta: `cod_confirm`, `order_out_for_delivery`, `points_earned_img`,
 `order_out_for_delivery_img`; `measurements_confirm` not yet submitted (ERP
 `docs/WHATSAPP_TEMPLATES_NEW.md`). Older "later" items: 6 (review stars and tags), 7 (questions and
