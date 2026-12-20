@@ -299,10 +299,10 @@ the owner asks.
 8. **Delete my account by the shopper** (owner, 8 Dec 2026; ERP item 34): today "Delete my account"
    on My profile opens WhatsApp to ask the shop; the owner deletes in the ERP (Customer care). To do:
    the shopper deletes it there with a code on WhatsApp (see item 34; the ERP part is live since 8 Dec).
-10. **One account for a mobile and an email** (owner's test, 20 Dec 2026; ERP item 36): an email
+9. **One account for a mobile and an email** (owner's test, 20 Dec 2026; ERP item 36): an email
    added in My profile is not verified, so signing in with it opens a second account. Waiting on the
    ERP (`storefront_verify_email`); then My profile gets Add/Change email and Add mobile with a code.
-9. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
+10. **Small, if wanted:** the footer's one-line links touch at 130% phone text (left as designed).
 
 **ERP session** (section 6): items 4 and 29 to 33 are **built and live (8 Dec 2026)**. Left: item 34
 (delete my account by the shopper, with a code), item 17 (addresses abroad); WhatsApp templates
