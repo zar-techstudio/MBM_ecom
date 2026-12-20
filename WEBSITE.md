@@ -1177,6 +1177,11 @@ the existing storefront functions (same names and arguments).
    - **Changing a verified email** later: same code step to the new email (the old one stops working).
    - **Staff:** a way to merge two accounts of the same person (Customer care), for the owner's test
      accounts and for real shoppers who already split.
+   Owner's videos (20 Dec 2026) show it end to end: the mobile account (100 points, email typed in)
+   and the Google account for that same email (no mobile, 0 points) stay apart. Website fix done
+   the same day: after "Save password", My profile no longer says the email works with it unless the
+   email is verified, and the phone's password manager saves the password under the mobile number
+   (a hidden `username` field), not under the contact email.
    Website (once the ERP has it): My profile's email becomes "Add email" / "Change email" with a code
    (the same CodeInput boxes), "Add mobile number" for email-only accounts, "Verified" chips on both,
    and a "Your accounts are now joined" note on `joined`.

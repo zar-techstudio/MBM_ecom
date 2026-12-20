@@ -105,7 +105,7 @@ function Profile({ me }: { me: Me }) {
         <p className="ac-muted">Your mobile number links your online orders and showroom bills, and your points.</p>
       </section>
 
-      <PasswordSection hasPassword={me.has_password === true} />
+      <PasswordSection hasPassword={me.has_password === true} signInAs={signInIds(me)} />
 
       {points ? (
         <Link href="/account/rewards" className="ac-strip is-green">
@@ -157,7 +157,18 @@ function Profile({ me }: { me: Me }) {
  * An optional password, on top of codes (launch plan E4). Shown only once the ERP offers passwords.
  * The current password isn't needed for the first one, or within 15 minutes of signing in with a code.
  */
-function PasswordSection({ hasPassword }: { hasPassword: boolean }) {
+/** What opens this account with a password: the verified mobile, and the email only once it is verified
+ *  (an email typed in the profile is a contact detail; WEBSITE.md 6, item 36). */
+function signInIds(me: Me): { id: string | null; words: string } {
+  const phone = me.phone && me.phone_verified !== false ? me.phone : null;
+  const email = me.email && me.email_verified ? me.email : null;
+  return {
+    id: phone ?? email,
+    words: phone && email ? "your mobile number or email" : phone ? "your mobile number" : email ? "your email" : "your mobile number",
+  };
+}
+
+function PasswordSection({ hasPassword, signInAs }: { hasPassword: boolean; signInAs: { id: string | null; words: string } }) {
   const [offered, setOffered] = useState(false);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
@@ -245,6 +256,8 @@ function PasswordSection({ hasPassword }: { hasPassword: boolean }) {
             void save();
           }}
         >
+          {/* tells the phone's password manager which name to save the password under, not the contact email */}
+          {signInAs.id ? <input type="text" name="username" autoComplete="username" value={signInAs.id} readOnly hidden /> : null}
           {fresh ? <p className="ac-muted">You&rsquo;re signed in with a code. Choose a new password; the old one isn&rsquo;t needed.</p> : null}
           {hasPassword && !fresh ? (
             <PasswordField
@@ -270,7 +283,7 @@ function PasswordSection({ hasPassword }: { hasPassword: boolean }) {
       ) : (
         <p className="ac-muted">
           {saved
-            ? "Password saved. Sign in with your mobile number or email and this password, or with a code as before."
+            ? `Password saved. Sign in with ${signInAs.words} and this password, or with a code as before.`
             : hasPassword
               ? "You can sign in with your password or with a code."
               : "Optional. You can always sign in with a code instead."}
